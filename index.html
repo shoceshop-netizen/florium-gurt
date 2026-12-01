@@ -776,10 +776,20 @@ function setQty(sku,q){
 
 /* ---------- images ---------- */
 var NOPACK={}, FILLQ={};
+/* Окремий сайт: фото складені в кілька великих файлів без папок (m1.json…, f1.json…). null — звичайні папки img/ і big/. */
+var PACKMAP={"t":{"0":1,"1":1,"2":[1,2],"3":2,"4":2,"5":2,"6":2,"7":2,"8":3,"9":3,"10":3,"11":3,"12":3,"13":3,"14":3,"15":3,"16":3,"17":3,"18":3,"19":3,"20":[3,4],"21":4,"22":4,"23":4,"24":4,"25":4,"26":4,"27":[4,5],"28":5,"29":5,"30":5,"31":5,"32":5,"33":5,"34":[5,6],"35":6,"36":6,"37":6,"38":6,"39":6,"40":6,"41":6,"42":6,"43":6,"44":6,"45":6,"46":6,"47":6,"48":6,"49":6,"50":6,"51":6,"52":6,"53":6,"54":6,"55":6,"56":6,"57":6,"58":6,"59":6,"60":6,"61":[6,7],"62":7,"63":7,"64":7,"65":7,"66":7,"67":7,"68":7,"69":7,"70":7,"71":7,"72":7,"73":7,"74":7,"75":7,"76":7,"77":[7,8,9,10],"78":10,"79":10,"80":10,"81":[10,11],"82":11,"83":11,"84":11,"85":11,"86":11,"87":11,"88":11,"89":11,"90":12,"91":12,"92":12,"93":12,"94":12,"95":12,"96":12,"97":12,"98":12,"99":12,"100":12,"101":12,"102":12,"103":12,"104":12,"105":12,"106":12,"107":12,"108":12,"109":12,"110":12,"111":12,"112":12,"113":12,"114":12,"115":[12,13],"116":13,"117":13,"118":13,"119":13,"120":13,"121":13,"122":13,"123":13,"124":13,"125":13,"126":13,"127":13,"128":13,"129":13,"130":13,"131":13,"132":13,"133":13,"134":13,"135":13,"136":13,"137":13,"138":13,"139":13,"140":13,"141":13,"142":13,"143":13},"b":{"p1":1,"p2":1,"p3":1,"p4":2,"p5":2,"p6":2,"p7":2,"p8":3,"p9":3,"p10":3,"p11":3,"p12":4,"p13":4,"p14":4,"p15":5,"p16":5,"p17":5,"p18":6,"p19":6,"p20":6,"p21":7,"p22":7,"p23":7,"p24":8,"p25":8,"p26":8,"p27":9,"p28":9,"p29":9,"p30":10,"p31":10,"p32":10,"p33":11,"p34":11,"p35":11,"p36":12,"p37":12,"p38":12,"p39":12,"p40":13,"p41":13,"p42":13,"p43":13,"p44":13,"p45":14,"p46":14,"p47":14,"p48":15,"p49":15,"p50":15,"p51":16,"p52":16,"p53":16,"p54":17,"p55":17,"p56":18,"p57":18,"p58":19,"p59":19,"p60":20,"p61":20,"p62":21,"p63":21,"p64":22,"p65":22,"p66":23,"p67":23,"p68":23,"p69":23,"p70":24,"p71":24,"p72":24,"p73":24,"p74":24,"p75":25,"p76":25,"p77":25,"p78":25,"p79":26,"p80":26,"p81":27,"p82":27,"p83":27,"p84":27,"p85":28,"p86":28,"p87":28,"p88":29,"p89":29,"p90":29,"p91":30,"p92":30,"p93":30,"p94":31,"extra":31},"cover":1};
+function packUrls(c){ return PACKMAP ? [].concat(PACKMAP.t[c]).map(function(k){ return 'm'+k+'.json'; }) : ['img/c'+c+'.json']; }
+function bigUrl(pg){ return PACKMAP ? 'f'+PACKMAP.b[pg]+'.json' : 'big/'+pg+'.json'; }
+var JSONP={};
+function getPack(url,sink){
+  if(!JSONP[url]) JSONP[url]=fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(o){ Object.keys(o).forEach(function(k){ sink[k]=o[k]; }); })
+    .catch(function(e){ delete JSONP[url]; throw e; });
+  return JSONP[url];
+}
 function loadPack(c){
   if(PACKS[c]) return PACKS[c];
-  PACKS[c]=fetch('img/c'+c+'.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(o){
-    Object.keys(o).forEach(function(k){ IMG[k]=o[k]; });
+  PACKS[c]=Promise.all(packUrls(c).map(function(u){ return getPack(u, IMG); })).then(function(){
     document.querySelectorAll('[data-img][data-c="'+c+'"]').forEach(function(el){
       var src=IMG[el.getAttribute('data-img')]; if(!src) return;
       var im=document.createElement('img'); im.src=src; im.alt=el.getAttribute('data-alt')||''; im.className=el.getAttribute('data-cls')||''; im.loading='lazy';
@@ -810,7 +820,7 @@ function gallery(it){ var g=[]; if(it.i) g.push(it.i); (it.x||[]).forEach(functi
 function bigPack(id){ return id.charAt(0)==='x' ? 'extra' : id.split('_')[0]; }
 var BIGP={};
 function loadBig(pg){
-  if(!BIGP[pg]) BIGP[pg]=fetch('big/'+pg+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(o){ Object.keys(o).forEach(function(k){ BIG[k]=o[k]; }); }).catch(function(){ BIGP[pg]=null; });
+  if(!BIGP[pg]) BIGP[pg]=getPack(bigUrl(pg), BIG).catch(function(){ BIGP[pg]=null; });
   return BIGP[pg]||Promise.resolve();
 }
 
@@ -862,8 +872,20 @@ function stepsBand(){
 }
 
 /* ---------- LOGIN ---------- */
+/* Фото на сторінці входу: на окремому сайті беруться з маленького файлу m0.json, щоб не вантажити цілі розділи. */
+function coverHTML(it){
+  if(!PACKMAP || !PACKMAP.cover || !it.i || IMG[it.i]) return imgHTML(it);
+  var alt=esc((it.s?it.s+' ':'')+it.t);
+  getPack('m0.json', IMG).then(function(){
+    document.querySelectorAll('[data-cover]').forEach(function(el){
+      var src=IMG[el.getAttribute('data-cover')]; if(!src) return;
+      var im=document.createElement('img'); im.src=src; im.alt=el.getAttribute('data-alt')||''; el.replaceWith(im);
+    });
+  }, function(){ loadPack(it.c); });
+  return '<div class="noimg" data-cover="'+esc(it.i)+'" data-img="'+esc(it.i)+'" data-c="'+esc(it.c)+'" data-alt="'+alt+'" data-cls=""></div>';
+}
 function bentoHTML(){
-  function ph(k,cls){ var it=MOSAIC[k]; return '<figure class="bt '+cls+'">'+(it?imgHTML(it)+'<figcaption>'+esc(it.t)+'</figcaption>':'<div class="noimg">'+FLOWER+'</div>')+'</figure>'; }
+  function ph(k,cls){ var it=MOSAIC[k]; return '<figure class="bt '+cls+'">'+(it?coverHTML(it)+'<figcaption>'+esc(it.t)+'</figcaption>':'<div class="noimg">'+FLOWER+'</div>')+'</figure>'; }
   return ph(0,'bt-big')+ph(1,'')+
     '<div class="bt fact"><b>'+int(totalPositions())+'</b><span>позицій у прайсі</span></div>'+
     '<div class="bt fact pk"><b>−10%</b><span>знижка від 15 000</span></div>'+
