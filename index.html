@@ -667,6 +667,53 @@ h1,h2,h3{text-wrap:balance}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .okmark path{stroke-dashoffset:0}
 }
+
+/* ---------- перша сторінка: світлий банер ---------- */
+.hero-pic{position:relative;isolation:isolate;background-color:#F4F1E7;background-image:var(--hero);background-position:center bottom;background-size:cover;background-repeat:no-repeat;color:var(--forest)}
+.hero-pic::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(244,241,231,.95) 0%,rgba(244,241,231,.78) 32%,rgba(244,241,231,0) 58%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,transparent 80%);mask-image:linear-gradient(180deg,#000 0%,#000 52%,transparent 80%)}
+.hero-pic .hgrid{grid-template-areas:"intro card";align-items:start;min-height:clamp(560px,44vw,700px);padding-bottom:clamp(120px,14vw,220px)}
+.hero-pic h1{color:var(--forest);font-size:clamp(34px,4.4vw,58px)}
+.hero-pic .lead{color:#3E5546}
+.eyebrow{display:inline-block;margin:0 0 16px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.8);color:var(--pink);font:700 12.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.hfacts{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.hfacts li{display:flex;flex-direction:column;gap:2px;min-width:132px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hfacts b{font:800 22px/1.1 var(--disp);color:var(--forest);white-space:nowrap}
+.hfacts .pk b{color:var(--pink)}
+.hfacts span{font-size:13px;color:#4B6153}
+.hero-pic .lcard{background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 28px 60px -28px rgba(14,59,35,.4)}
+@media (max-width:1020px){
+  .hero-pic{background-size:100% auto}
+  .hero-pic::before{background:linear-gradient(180deg,rgba(244,241,231,.96) 0%,rgba(244,241,231,.85) 55%,rgba(244,241,231,0) 80%)}
+  .hero-pic .hgrid{grid-template-areas:"intro" "card";min-height:0;padding-bottom:48vw}
+}
+@media (max-width:600px){.hfacts{gap:8px}.hfacts li{min-width:0;flex:1 1 28%;padding:10px 11px}.hfacts b{font-size:16px}.hfacts span{font-size:12px}}
+
+/* ---------- перша сторінка, варіант «скло» ---------- */
+.hero-glass{position:relative;display:grid;place-items:center;min-height:clamp(620px,calc(100svh - 64px),900px);padding:clamp(32px,6vw,72px) var(--gut);background-color:#8EC3EE;background-image:var(--hero);background-position:center;background-size:cover;background-repeat:no-repeat}
+.gpanel{width:min(780px,100%);text-align:center;padding:clamp(26px,4vw,46px);border-radius:32px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);box-shadow:0 30px 80px -30px rgba(14,59,35,.45);color:var(--forest)}
+.gpanel .eyebrow{background:rgba(255,255,255,.85)}
+.gpanel h1{margin:0;font:700 clamp(28px,3.8vw,46px)/1.06 var(--disp);letter-spacing:-.02em;color:var(--forest)}
+.glead{margin:14px auto 0;max-width:46ch;font-size:16.5px;color:#1E3527}
+.glead b{font-weight:800}
+.gfacts{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gfacts li{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13.5px;color:#2C4536}
+.gfacts b{color:var(--pink);font-weight:800}
+.gform{display:flex;gap:10px;margin:22px auto 0;max-width:520px}
+.gform input{flex:1;min-width:0;height:54px;padding:0 18px;border-radius:999px;border:1px solid rgba(14,59,35,.18);background:#fff;font:500 16px var(--body);color:var(--ink)}
+.gform .btn{border-radius:999px;white-space:nowrap;padding:0 26px}
+.gpanel .alert.err{margin:12px auto 0;max-width:520px;text-align:left}
+.gnote{margin:16px 0 0;font-size:13px;color:#2C4536}
+.gnote a{font-weight:700;color:var(--green-d)}
+.gform .btn.big{width:auto}
+@media (max-width:760px){.hero-glass,.hero-pic{background-image:var(--hero-m)}}
+@media (max-width:600px){
+  .hero-glass{min-height:calc(100svh - 64px);padding:20px 14px;align-items:center}
+  .gpanel{border-radius:26px;padding:24px 18px}
+  .gform{flex-direction:column}
+  .gform input{flex:none;width:100%}
+  .gfacts li{font-size:12.5px;padding:6px 10px}
+  .gform .btn,.gform .btn.big{height:54px;width:100%}
+}
 </style>
 </head>
 <body>
@@ -676,6 +723,12 @@ h1,h2,h3{text-wrap:balance}
 'use strict';
 /* Окремий сайт (GitHub Pages): посилання на розгорнутий Apps Script, що закінчується на /exec. Порожньо — замовлення йдуть у базу сторінки Claude. */
 var ORDERS_URL='https://script.google.com/macros/s/AKfycbw4mcSPwA-qimEVp8Lz3o5Zr3RBnKaxSGt_a6qhdcBjhHUonZOCEosaEjN3oWvLvF79/exec';
+/* Картинка першої сторінки (банер зі світлим верхом). */
+var HERO_IMG='hero.jpg';
+/* Окрема вертикальна картинка для телефона; порожньо — та сама, що й для комп'ютера. */
+var HERO_IMG_M='hero-m.jpg';
+/* Вигляд першої сторінки: 'side' — текст ліворуч і вхід праворуч; 'glass' — фото на весь екран і скляна плашка по центру. */
+var HERO_STYLE='glass';
 var RATE=49, MIN=250, PAGE=48;
 var TIERS=[[800,2],[1500,4],[4000,6],[8000,8],[15000,10]];
 var LADDER=[[0,''],[250,'250 мін.'],[800,'800 · −2%'],[1500,'1 500 · −4%'],[4000,'4 000 · −6%'],[8000,'8 000 · −8%'],[15000,'15 000 · −10%']];
@@ -894,8 +947,10 @@ function bentoHTML(){
 }
 function viewLogin(){
   var L=S.login;
-  var h=header('auth')+'<main><section class="hero"><div class="hgrid">';
-  h+='<div class="intro"><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники. Ціни відкриваються після входу.</p></div>';
+  if(HERO_STYLE==='glass') return viewLoginGlass();
+  var h=header('auth')+'<main><section class="hero hero-pic" style="'+heroVars()+'"><div class="hgrid">';
+  h+='<div class="intro"><span class="eyebrow">Весна 2026 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники. Ціни відкриваються після входу.</p>'+
+    '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімальне замовлення</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
   h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>';
   h+='<form id="loginf" novalidate style="display:flex;flex-direction:column;gap:14px">';
   h+='<div class="f"><label for="lphone">Номер телефону</label><input id="lphone" type="tel" inputmode="tel" placeholder="+380 __ ___ __ __" value="'+esc(L.phone)+'" autocomplete="tel"></div>';
@@ -903,7 +958,23 @@ function viewLogin(){
   if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
   h+='<div class="alert demo">Тестова версія: вхід лише за номером телефону, без пароля і SMS.</div></form>';
   h+='<div class="alert ok"><b>Ще не працюєте з нами?</b><br>Залиште заявку — менеджер перевірить дані та відкриє доступ до цін.<br><a href="#register" style="font-weight:700">Подати заявку на гуртовий доступ →</a></div></section>';
-  h+='<div class="bento" id="bento">'+bentoHTML()+'</div>';
+  h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
+  return h;
+}
+function heroVars(){ return '--hero:url('+HERO_IMG+');--hero-m:url('+(HERO_IMG_M||HERO_IMG)+')'; }
+/* Перша сторінка, варіант «скло»: фото на весь екран, у центрі матова скляна плашка з входом. */
+function viewLoginGlass(){
+  var L=S.login;
+  var h=header('auth')+'<main><section class="hero-glass" style="'+heroVars()+'"><div class="gpanel">';
+  h+='<span class="eyebrow">Весна 2026 · гуртовий прайс</span>';
+  h+='<h1>Гуртові замовлення посадкового матеріалу</h1>';
+  h+='<p class="glead"><b id="poscount">'+int(totalPositions())+'</b> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>';
+  h+='<ul class="gfacts"><li>мінімальне замовлення <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
+  h+='<form id="loginf" class="gform" novalidate><label class="sr" for="lphone">Номер телефону</label>';
+  h+='<input id="lphone" type="tel" inputmode="tel" placeholder="Ваш номер +380 __ ___ __ __" value="'+esc(L.phone)+'" autocomplete="tel">';
+  h+='<button class="btn big" type="submit">Увійти до прайсу</button></form>';
+  if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
+  h+='<p class="gnote">Тестова версія: вхід лише за номером, без пароля і SMS. Ще не працюєте з нами? <a href="#register">Подати заявку →</a></p>';
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
 }
@@ -1720,7 +1791,7 @@ fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); ret
   var pick=['Coral Charm','Star Gazer','Cafe Au Lait','Autumn Frost','Arabian Night','Kio'];
   MOSAIC=pick.map(function(n){ return D.items.find(function(it){ return it.t===n && it.i; }); }).filter(Boolean);
   var v=current();
-  if(v==='login'||v==='register'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); }
+  if(v==='login'||v==='register'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
   else render();
 }).catch(function(){
   app.insertAdjacentHTML('afterbegin','<div class="alert err" role="alert" style="margin:12px var(--gut)">Не вдалося завантажити каталог. Оновіть сторінку.</div>');
