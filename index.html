@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-emz8DSH9vLBUCwb6xIbc8OGeI5LKKtnm4PaLtDb7UtQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HmecNY9N1n9VmykgE93InhDTZ1eZ3zNf5HeW4u/K35w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -254,7 +254,7 @@ h1,h2,h3{text-wrap:balance}
 .dempty{margin:auto 0;padding:32px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--ink2)}
 .dempty p{margin:0}
 
-/* hero (login, register) */
+/* hero (login) */
 .hero{background:var(--forest);color:#fff}
 .hgrid{max-width:var(--maxw);margin:0 auto;padding:clamp(28px,5vw,60px) var(--gut);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,440px);grid-template-areas:"intro card" "pic card";gap:26px 48px;align-items:start}
 .intro{grid-area:intro}
@@ -706,7 +706,13 @@ h1,h2,h3{text-wrap:balance}
 .gnote{margin:16px 0 0;font-size:13px;color:#2C4536}
 .gnote a{font-weight:700;color:var(--green-d)}
 .gform .btn.big{width:auto}
-@media (max-width:760px){.hero-glass,.hero-pic{background-image:var(--hero-m)}}
+@media (max-width:760px){
+  .hero-pic,.hero-glass.hm{background-image:var(--hero-m)}
+  /* вертикальна картинка (центр банера): на весь екран, квіти внизу завжди в кадрі */
+  .hero-glass.hm{background-position:50% 100%;background-size:cover;align-items:start}
+  /* без окремої вертикальної картинки: широкий банер смугою зверху в натуральних пропорціях, нижче — небо */
+  .hero-glass:not(.hm){--hz:1.6;--hh:calc(100vw * var(--hz) / 2.357);background-image:linear-gradient(180deg,rgba(143,196,238,0) 84%,#8FC4EE 100%),var(--hero),linear-gradient(180deg,#8FC4EE 0%,#BFDDF5 38%,#E6F0F2 72%,#F4F6F1 100%);background-size:100% var(--hh),auto var(--hh),100% 100%;background-position:top center,50% 0,center;background-repeat:no-repeat,no-repeat,no-repeat;align-items:start;padding-top:calc(var(--hh) - 38px) !important}
+}
 @media (max-width:600px){
   .hero-glass{min-height:calc(100svh - 64px);padding:20px 14px;align-items:center}
   .gpanel{border-radius:26px;padding:24px 18px}
@@ -736,6 +742,40 @@ html{touch-action:manipulation}
 button,a,input,select,textarea,label{touch-action:manipulation}
 @media (max-width:760px){input,select,textarea{font-size:16px}}
 .hpf{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+
+/* ---------- вхід: ім'я, телефон, код із SMS ---------- */
+.lform{display:flex;flex-direction:column;gap:14px;text-align:left}
+.lform .lfrow{display:flex;flex-direction:column;gap:14px}
+.lform.glass{width:100%;max-width:580px;margin:22px auto 0}
+.lform.glass .lfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+#codef.glass .lfrow{grid-template-columns:1fr auto}
+.lform.glass .f label{font-size:13px;font-weight:600;color:var(--forest);padding-left:8px}
+.lform.glass .f input{height:54px;border-radius:999px;padding:0 20px}
+.lform.glass .phx-pre{border-radius:999px 0 0 999px;padding-left:18px}
+.lform.glass .phx input{padding-left:66px !important}
+.lform.glass .btn.big{width:100%;height:54px;border-radius:999px}
+#codef.glass .btn.big{width:auto;padding:0 30px}
+.lform .otp{letter-spacing:.45em;font-size:22px !important;font-weight:700;text-align:center}
+.lsent{margin:0;font-size:14.5px;color:#1E3527;text-align:center}
+.lform .gnote{text-align:center}
+.lform .alert{margin:0}
+@media (max-width:600px){
+  .lform.glass .lfrow,#codef.glass .lfrow{grid-template-columns:1fr}
+  #codef.glass .btn.big{width:100%}
+}
+
+/* телефон: компактніший перший екран, шапка в один рядок */
+@media (max-width:600px){
+  .gpanel h1{font-size:24px}
+  .glead{font-size:14.5px;margin-top:10px}
+  .gfacts{margin-top:12px;gap:6px}
+  .gfacts li{font-size:12px;padding:5px 10px}
+  .gpanel .eyebrow{margin-bottom:12px;font-size:11px}
+  .lform.glass{margin-top:16px}
+}
+@media (max-width:400px){
+  .hdr .hlink[href^="tel:"]{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -791,7 +831,7 @@ var DB=null, USER=null, UID=null, ADMIN=false, TBL={unsub:null, docs:[], state:'
 var MIXED=['Багаторічники','Інші цибулинні'];
 function blankForm(){ return {name:'', phone:'', email:'', org:'', dl:'wh', city:'', cityRef:'', wh:'', addr:'', note:'', subst:true, extras:false, prepay:false}; }
 var S={ session:null, cart:new Map(), group:0, cat:null, q:'', pack:'all', sort:'list', onlyCart:false, limit:PAGE, sel:{}, drawer:false, view:'grid', annHidden:false,
-  login:{mode:'pass', phone:'', codeSent:false, err:''}, reg:{done:false, err:{}},
+  login:{step:'phone', name:'', phone:'', code:'', err:'', sending:false, resendAt:0}, token:null, clientName:'',
   form:blankForm(), ferr:{}, lastOrder:null };
 var app=document.getElementById('app');
 function $(id){ return document.getElementById(id); }
@@ -806,7 +846,7 @@ function ukey(s){ return KEY+':u:'+s; }
 var PII=['name','phone','email','org','city','cityRef','wh','addr','note'];
 function skey(s){ return KEY+':s:'+s; }
 function save(){ try{
-  localStorage.setItem(KEY, JSON.stringify({session:S.session, view:S.view, ann:S.annHidden}));
+  localStorage.setItem(KEY, JSON.stringify({session:S.session, token:S.token, name:S.clientName, view:S.view, ann:S.annHidden}));
   if(S.session){
     var keepF={}, pii={};
     Object.keys(S.form).forEach(function(k){ if(PII.indexOf(k)>=0) pii[k]=S.form[k]; else keepF[k]=S.form[k]; });
@@ -828,7 +868,8 @@ function loadUser(){
 function load(){
   var old=null;
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(o){ S.session=o.session?local10(o.session):null; S.view=o.view==='list'?'list':'grid'; S.annHidden=!!o.ann;
+    if(o){ S.session=o.session?local10(o.session):null; S.token=o.token||null; S.clientName=o.name||''; S.view=o.view==='list'?'list':'grid'; S.annHidden=!!o.ann;
+      if(ORDERS_URL && S.session && !S.token) S.session=null;
       if(o.cart||o.form||o.orders||o.fav) old=o; }
   }catch(e){}
   if(old && S.session){ try{ localStorage.setItem(ukey(S.session), JSON.stringify({cart:old.cart||[], form:old.form||{}, fav:old.fav||[], orders:old.orders||[]})); sessionStorage.setItem(skey(S.session), JSON.stringify(old.form||{})); }catch(e){} }
@@ -951,7 +992,7 @@ function header(kind){
   if(S.session && kind==='catalog') h+='<div class="search">'+I_SEARCH+'<label class="sr" for="q">Пошук</label><input id="q" type="search" placeholder="Сорт, категорія або артикул" value="'+esc(S.q)+'" autocomplete="off"></div>';
   h+='<div class="hr"><button type="button" class="hlink" data-act="terms" aria-haspopup="dialog" aria-label="Умови співпраці">'+I_INFO+'<span class="t">Умови</span></button>';
   if(S.session){
-    h+='<div class="who"><span class="av" aria-hidden="true">'+esc(digits(S.session).slice(-2))+'</span><span class="phn">'+esc(phoneFmt(S.session))+'</span><button type="button" class="hlink" data-act="logout">Вийти</button></div>';
+    h+='<div class="who"><span class="av" aria-hidden="true">'+esc(S.clientName?S.clientName.trim().charAt(0).toUpperCase():digits(S.session).slice(-2))+'</span><span class="phn">'+esc(S.clientName?S.clientName+' · '+phoneFmt(S.session):phoneFmt(S.session))+'</span><button type="button" class="hlink" data-act="logout">Вийти</button></div>';
     var inner=I_CART+'<span class="cb-sum" id="cbsum">'+fmt(t.sum)+'</span><span class="badge" id="cbadge"'+(t.lines?'':' hidden')+'>'+t.lines+'</span><span class="sr">Кошик</span>';
     h+= kind==='cart' ? '<a class="cartbtn" id="cartbtn" href="#cart" aria-current="page">'+inner+'</a>' : '<button type="button" class="cartbtn" id="cartbtn" data-act="drawer" aria-haspopup="dialog">'+inner+'</button>';
   } else {
@@ -960,7 +1001,7 @@ function header(kind){
   return h+'</div></div></header>';
 }
 function footer(){
-  var links=S.session?'<a href="#catalog">Каталог</a><br><a href="#orders">Мої замовлення</a><br><a href="#cart">Оформлення замовлення</a>'+(ADMIN?'<br><a href="#table">Таблиця замовлень</a>':''):'<a href="#login">Вхід для клієнтів</a><br><a href="#register">Заявка на гуртовий доступ</a>';
+  var links=S.session?'<a href="#catalog">Каталог</a><br><a href="#orders">Мої замовлення</a><br><a href="#cart">Оформлення замовлення</a>'+(ADMIN?'<br><a href="#table">Таблиця замовлень</a>':''):'<a href="#login">Вхід для клієнтів</a>';
   return '<footer class="ft"><div class="ftw"><p class="ft-big" aria-hidden="true">FLORIUM<span>.</span></p><div class="ft-cols">'+
     '<div><h3>Гуртовий відділ</h3><p><a href="tel:+380661481902">066-148-19-02</a><br><a href="mailto:plants@florium.com.ua">plants@florium.com.ua</a></p></div>'+
     '<div><h3>Умови</h3><p>Мінімальна сума замовлення 250<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2026</p></div>'+
@@ -983,11 +1024,11 @@ function termsBand(){
     '</div><div class="plus2"><b>−2%</b><span>за повну передплату передзамовлення — додається до знижки від обсягу</span></div></div></div></div></section>';
 }
 function stepsBand(){
-  return '<section class="sband"><div class="wrap"><h2>Як отримати доступ до цін</h2><div class="route">'+
-    '<div class="station"><i>'+I_FORM+'</i><div><b>Заявка</b><span>Контакти, компанія або ФОП, місто</span></div></div>'+
-    '<div class="station"><i>'+I_CALL+'</i><div><b>Дзвінок менеджера</b><span>Перевіряє дані й відкриває доступ</span></div></div>'+
-    '<div class="station"><i>'+I_SMS+'</i><div><b>SMS для входу</b><span>Ціни й кошик відкриваються одразу</span></div></div>'+
-    '<a class="btn" href="#register">Подати заявку на доступ</a></div></div></section>';
+  return '<section class="sband"><div class="wrap"><h2>Як замовити</h2><div class="route">'+
+    '<div class="station"><i>'+I_SMS+'</i><div><b>Вхід за SMS-кодом</b><span>Ім’я, номер телефону і код із SMS</span></div></div>'+
+    '<div class="station"><i>'+I_FORM+'</i><div><b>Кошик</b><span>Сорти й кількість, знижка рахується сама</span></div></div>'+
+    '<div class="station"><i>'+I_CALL+'</i><div><b>Дзвінок менеджера</b><span>Підтверджує замовлення й доставку</span></div></div>'+
+    '<a class="btn" href="#login" data-act="totop">Увійти</a></div></div></section>';
 }
 
 /* ---------- LOGIN ---------- */
@@ -1011,96 +1052,96 @@ function bentoHTML(){
     ph(2,'')+ph(3,'bt-wide')+
     '<div class="bt fact lf"><b>250</b><span>мінімальне замовлення</span></div>'+ph(4,'');
 }
+/* Форма входу: ім'я і номер → код із SMS → вхід. Без адреси скрипта (сторінка в Claude) — вхід лише за номером. */
+function loginFormHTML(glass){
+  var L=S.login, h='';
+  if(L.step==='code'){
+    var left=Math.max(0, Math.ceil((L.resendAt-Date.now())/1000));
+    h+='<form id="codef" class="lform'+(glass?' glass':'')+'" novalidate>';
+    h+='<p class="lsent">Код надіслано на <b>'+esc(phoneFmt(L.phone))+'</b>. <button type="button" class="linkbtn" data-act="lback">Змінити номер</button></p>';
+    h+='<div class="lfrow"><div class="f"><label for="lcode">Код із SMS</label><input id="lcode" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="'+esc(L.code)+'"></div>';
+    h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Перевіряю…':'Увійти')+'</button></div>';
+    if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
+    h+='<p class="gnote" id="rsnd">'+(left>0?'Надіслати код ще раз можна через '+left+' с':'<button type="button" class="linkbtn" data-act="lresend">Надіслати код ще раз</button>')+'</p></form>';
+    return h;
+  }
+  h+='<form id="loginf" class="lform'+(glass?' glass':'')+'" novalidate><div class="lfrow">';
+  h+='<div class="f"><label for="lname">Ваше ім’я</label><input id="lname" type="text" maxlength="80" autocomplete="off" placeholder="Як до вас звертатися" value="'+esc(L.name)+'"></div>';
+  h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
+  h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Надсилаю SMS…':(ORDERS_URL?'Отримати код в SMS':'Увійти до прайсу'))+'</button>';
+  if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
+  h+='<p class="gnote">'+(ORDERS_URL?'Ми надішлемо SMS з кодом для входу на цей номер.':'Тестова версія: вхід лише за номером, без SMS.')+'</p></form>';
+  return h;
+}
 function viewLogin(){
-  var L=S.login;
   if(HERO_STYLE==='glass') return viewLoginGlass();
   var h=header('auth')+'<main><section class="hero hero-pic" style="'+heroVars()+'"><div class="hgrid">';
-  h+='<div class="intro"><span class="eyebrow">Весна 2026 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники. Ціни відкриваються після входу.</p>'+
+  h+='<div class="intro"><span class="eyebrow">Весна 2026 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>'+
     '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімальне замовлення</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
-  h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>';
-  h+='<form id="loginf" novalidate style="display:flex;flex-direction:column;gap:14px">';
-  h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div>';
-  h+='<button class="btn big" type="submit">Увійти до кабінету</button>';
-  if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
-  h+='<div class="alert demo">Тестова версія: вхід лише за номером телефону, без пароля і SMS.</div></form>';
-  h+='<div class="alert ok"><b>Ще не працюєте з нами?</b><br>Залиште заявку — менеджер перевірить дані та відкриє доступ до цін.<br><a href="#register" style="font-weight:700">Подати заявку на гуртовий доступ →</a></div></section>';
+  h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>'+loginFormHTML(false)+'</section>';
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
 }
 function heroVars(){ return '--hero:url('+HERO_IMG+');--hero-m:url('+(HERO_IMG_M||HERO_IMG)+')'; }
 /* Перша сторінка, варіант «скло»: фото на весь екран, у центрі матова скляна плашка з входом. */
 function viewLoginGlass(){
-  var L=S.login;
-  var h=header('auth')+'<main><section class="hero-glass" style="'+heroVars()+'"><div class="gpanel">';
+  var h=header('auth')+'<main><section class="hero-glass'+(HERO_IMG_M?' hm':'')+'" style="'+heroVars()+'"><div class="gpanel">';
   h+='<span class="eyebrow">Весна 2026 · гуртовий прайс</span>';
   h+='<h1>Гуртові замовлення посадкового матеріалу</h1>';
   h+='<p class="glead"><b id="poscount">'+int(totalPositions())+'</b> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>';
   h+='<ul class="gfacts"><li>мінімальне замовлення <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
-  h+='<form id="loginf" class="gform" novalidate><label class="sr" for="lphone">Номер телефону</label>';
-  h+=phoneInput('lphone', L.phone, ' aria-label="Ваш номер телефону"');
-  h+='<button class="btn big" type="submit">Увійти до прайсу</button></form>';
-  if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
-  h+='<p class="gnote">Тестова версія: вхід лише за номером, без пароля і SMS. Ще не працюєте з нами? <a href="#register">Подати заявку →</a></p>';
+  h+=loginFormHTML(true);
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
 }
+function loginErr(e, fallback){
+  var m=e && e.message;
+  return m==='too_many'?'Забагато спроб. Спробуйте пізніше або зателефонуйте 066-148-19-02.':
+    m==='sms_off'?'Вхід за SMS ще не налаштовано. Зателефонуйте 066-148-19-02.':
+    m==='bad_phone'?'Перевірте номер телефону.':
+    m==='bad_code'?'Невірний код. Перевірте SMS і спробуйте ще раз.':
+    m==='expired'?'Код застарів. Надішліть новий.':
+    m==='tries'?'Забагато невдалих спроб. Надішліть новий код.':fallback;
+}
 function submitLogin(){
-  var L=S.login, ph=$('lphone').value; L.phone=ph; L.err='';
-  if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(); }
-  S.session=local10(ph); loadUser(); if(!S.form.phone) S.form.phone=phoneFmt(ph); L.phone='';
+  var L=S.login, ph=$('lphone').value, nm=($('lname').value||'').trim(); L.phone=ph; L.name=nm; L.err='';
+  if(nm.length<2){ L.err='Вкажіть ім’я — так менеджер знатиме, як до вас звертатися.'; return render(function(){ $('lname').focus(); }); }
+  if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(function(){ $('lphone').focus(); }); }
+  if(!ORDERS_URL){ finishLogin(ph, nm, null); return; }
+  requestCode();
+}
+function requestCode(){
+  var L=S.login; L.sending=true; L.err=''; render();
+  sendToSheet({type:'code', phone:phoneFmt(L.phone), name:L.name}).then(function(){
+    L.sending=false; L.step='code'; L.code=''; L.resendAt=Date.now()+60000; render(function(){ var c=$('lcode'); if(c) c.focus(); }); resendTick();
+  }, function(e){ L.sending=false; L.err=loginErr(e,'Не вдалося надіслати SMS. Спробуйте ще раз.'); render(); });
+}
+function submitCode(){
+  var L=S.login, code=digits(($('lcode')||{}).value); L.code=code; L.err='';
+  if(code.length<4){ L.err='Введіть код із SMS.'; return render(function(){ $('lcode').focus(); }); }
+  L.sending=true; render();
+  sendToSheet({type:'verify', phone:phoneFmt(L.phone), code:code}).then(function(j){
+    L.sending=false; finishLogin(L.phone, j.name||L.name, j.token);
+  }, function(e){ L.sending=false; L.err=loginErr(e,'Не вдалося перевірити код. Спробуйте ще раз.'); L.code=''; render(function(){ var c=$('lcode'); if(c) c.focus(); }); });
+}
+function finishLogin(ph, nm, token){
+  var L=S.login;
+  S.session=local10(ph); S.token=token; S.clientName=nm; loadUser();
+  if(!S.form.phone) S.form.phone=phoneFmt(ph);
+  if(!S.form.name) S.form.name=nm;
+  S.login={step:'phone', name:'', phone:'', code:'', err:'', sending:false, resendAt:0};
   save(); go('catalog');
 }
-
-/* ---------- REGISTER ---------- */
-function viewRegister(){
-  var R=S.reg, e=R.err||{};
-  function fld(id,label,type,extra){ return '<div class="f'+(e[id]?' bad':'')+'"><label for="r-'+id+'">'+label+'</label><input id="r-'+id+'" type="'+(type||'text')+'" '+(extra||'')+'>'+(e[id]?'<span class="err">'+e[id]+'</span>':'')+'</div>'; }
-  function fldPh(id,label){ return '<div class="f'+(e[id]?' bad':'')+'"><label for="r-'+id+'">'+label+'</label>'+phoneInput('r-'+id,'')+(e[id]?'<span class="err">'+e[id]+'</span>':'')+'</div>'; }
-  var h=header('auth')+'<main><section class="hero"><div class="hgrid">';
-  h+='<div class="intro"><h1>Заявка на гуртовий доступ</h1><p class="lead">Менеджер перевірить дані й зателефонує, щоб узгодити умови співпраці.</p><ol class="hsteps">';
-  h+='<li><i>'+I_FORM+'</i><div><b>Заповніть заявку</b><span>Контакти, компанія або ФОП, місто.</span></div></li>';
-  h+='<li><i>'+I_CALL+'</i><div><b>Менеджер підтверджує</b><span>Телефонує, уточнює умови та відкриває доступ.</span></div></li>';
-  h+='<li><i>'+I_SMS+'</i><div><b>Входите за своїм номером</b><span>Ціни, кошик і замовлення в один клік.</span></div></li></ol></div>';
-  h+='<section class="lcard" aria-labelledby="rh">';
-  if(R.done){
-    h+='<h2 id="rh">Заявку надіслано</h2><div class="alert ok" role="status">Дякуємо! Наш менеджер зв’яжеться з вами, щоб підтвердити дані та відкрити доступ до цін.</div><a class="btn ghost" href="#login">Повернутися до входу</a>';
-  } else {
-    h+='<h2 id="rh">Дані для заявки</h2><form id="regf" novalidate style="display:flex;flex-direction:column;gap:14px"><div class="fgrid">';
-    h+=fld('name','ПІБ контактної особи','text','autocomplete="off"')+fldPh('phone','Телефон');
-    h+=fld('email','E-mail','email','autocomplete="off"')+fld('org','Компанія або ФОП')+fld('city','Місто');
-    h+=fld('code','ЄДРПОУ або ІПН — необов’язково');
-    h+='</div><fieldset style="border:0;margin:0;padding:0"><legend class="lbl" style="margin-bottom:8px">Тип бізнесу</legend><div class="radios">';
-    ['Садовий центр','Квітковий магазин','Інтернет-магазин','Розсадник','Інше'].forEach(function(t,i){ h+='<label><input type="radio" name="biz" value="'+t+'"'+(i===0?' checked':'')+'>'+t+'</label>'; });
-    h+='</div></fieldset>';
-    h+='<label class="chk"><input type="checkbox" id="r-agree"> <span>Ознайомився з <button type="button" class="linkbtn" data-act="terms" aria-haspopup="dialog" style="color:var(--green)">умовами співпраці</button> та погоджуюсь на обробку контактних даних</span></label>';
-    if(e.agree) h+='<span class="err">'+e.agree+'</span>';
-    h+='<div class="hpf" aria-hidden="true"><label>Сайт компанії<input id="r-hp" type="text" tabindex="-1" autocomplete="off"></label></div>';
-    if(R.sendErr) h+='<div class="alert err" role="alert">'+esc(R.sendErr)+'</div>';
-    h+='<button class="btn big" type="submit"'+(R.sending?' disabled':'')+'>'+(R.sending?'Надсилаю…':'Надіслати заявку')+'</button>';
-    h+='<p class="hint" style="margin:0;text-align:center">Вже маєте доступ? <a href="#login">Увійти</a></p></form>';
-  }
-  h+='</section></div></section>'+termsBand()+'</main>'+footer();
-  return h;
-}
-function submitReg(){
-  var v=function(id){ return ($('r-'+id)||{}).value||''; }, e={};
-  var keep={}; ['name','phone','email','org','city','code'].forEach(function(k){ keep[k]=v(k); });
-  if(!keep.name.trim()) e.name='Вкажіть ім’я';
-  if(!phoneOk(keep.phone)) e.phone='Потрібно 10 цифр, наприклад 067 123 45 67';
-  if(keep.email && !/^\S+@\S+\.\S+$/.test(keep.email)) e.email='Перевірте адресу';
-  if(!keep.city.trim()) e.city='Вкажіть місто';
-  if(!$('r-agree').checked) e.agree='Потрібна згода з умовами';
-  S.reg.err=e;
-  if(Object.keys(e).length){ render(function(){ Object.keys(keep).forEach(function(k){ var el=$('r-'+k); if(el) el.value=keep[k]; }); var b=document.querySelector('.f.bad input'); if(b) b.focus(); }); return; }
-  var biz=document.querySelector('input[name=biz]:checked');
-  var app={type:'application', hp:v('hp'), name:keep.name.trim(), phone:phoneFmt(keep.phone), email:keep.email.trim(), org:keep.org.trim(), city:keep.city.trim(), code:keep.code.trim(), biz:biz?biz.value:''};
-  if(!ORDERS_URL){ S.reg.done=true; return render(); }
-  var restore=function(){ Object.keys(keep).forEach(function(k){ var el=$('r-'+k); if(el) el.value=k==='phone'?localFmt(keep[k]):keep[k]; });
-    var r=app.biz && document.querySelector('input[name=biz][value="'+app.biz+'"]'); if(r) r.checked=true; var ag=$('r-agree'); if(ag) ag.checked=true; };
-  S.reg.sending=true; S.reg.sendErr=''; render(restore);
-  sendToSheet(app).then(function(){ S.reg.sending=false; S.reg.done=true; render(); },
-    function(err){ S.reg.sending=false; S.reg.sendErr=(err && err.message==='too_many')?'Забагато заявок з цього номера. Спробуйте пізніше або зателефонуйте 066-148-19-02.':'Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте 066-148-19-02.';
-      render(restore); });
+var RTM=null;
+function resendTick(){
+  clearInterval(RTM);
+  RTM=setInterval(function(){
+    var L=S.login, el=$('rsnd');
+    if(L.step!=='code' || !el){ clearInterval(RTM); return; }
+    var left=Math.ceil((L.resendAt-Date.now())/1000);
+    if(left>0) el.textContent='Надіслати код ще раз можна через '+left+' с';
+    else { el.innerHTML='<button type="button" class="linkbtn" data-act="lresend">Надіслати код ще раз</button>'; clearInterval(RTM); }
+  }, 1000);
 }
 
 /* ---------- CATALOG ---------- */
@@ -1454,7 +1495,7 @@ function buildOrder(draft){
   var no=draft?'чернетка':'Г-'+String(now.getFullYear()).slice(2)+p(now.getMonth()+1)+p(now.getDate())+'-'+p(now.getHours())+p(now.getMinutes());
   var lines=[]; S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(r) lines.push({sku:sku, orig:r.v[6]||'', note:r.v[7]||'', name:(r.it.s?r.it.s+' ':'')+r.it.t, category:D.cats[r.it.c], packing:packName(r.v[1]), size:r.v[2], pcs_in_pack:r.v[3], price_pc:r.v[4], price_pack:r.v[5], packs:q, sum:Math.round(q*r.v[5]*100)/100}); });
   var hp=$('c-hp');
-  return { hp:hp?hp.value:'', number:no, created:now.toISOString(), client_phone:S.session, recipient:{name:F.name.trim(), phone:F.phone.trim()?phoneFmt(F.phone):'', email:F.email.trim(), company:''},
+  return { hp:hp?hp.value:'', token:S.token, client_name:S.clientName, number:no, created:now.toISOString(), client_phone:S.session, recipient:{name:F.name.trim(), phone:F.phone.trim()?phoneFmt(F.phone):'', email:F.email.trim(), company:''},
     delivery:(F.dl==='pick'?{service:'Самовивіз', type:'', city:'', point:''}:{service:'Нова Пошта', type:F.dl==='wh'?'відділення':'кур\'єр', city:F.city.trim(), point:F.dl==='wh'?F.wh.trim():F.addr.trim()}), comment:F.note.trim(), substitution_allowed:!!F.subst, pictures_and_boxes:!!F.extras, payment:(t.pp?'Повна передплата (−2%)':'Передоплата 40%, решта 60% перед відправкою'),
     lines:lines, totals:{sum:Math.round(t.sum*100)/100, discount_pct:t.d, discount:Math.round(t.save*100)/100, prepay_discount_pct:t.pp, prepay_discount:Math.round(t.psave*100)/100, total:Math.round(t.fin*100)/100, uah_estimate:Math.round(t.fin*RATE*100)/100, rate:RATE} };
 }
@@ -1668,13 +1709,14 @@ function clearTable(){
 }
 
 /* ---------- router ---------- */
-var VIEWS={login:viewLogin, register:viewRegister, catalog:viewCatalog, cart:viewCart, done:viewDone, orders:viewOrders, table:viewTable, notfound:viewNotFound};
+var VIEWS={login:viewLogin, catalog:viewCatalog, cart:viewCart, done:viewDone, orders:viewOrders, table:viewTable, notfound:viewNotFound};
 function current(){
   var h=(location.hash||'').slice(1);
+  if(h==='register') h='login';
   if(h && !VIEWS[h]) return 'notfound';
   if(!h) h=S.session?'catalog':'login';
   if(!S.session && (h==='catalog'||h==='cart'||h==='done'||h==='orders')) h='login';
-  if(S.session && (h==='login'||h==='register')) h='catalog';
+  if(S.session && h==='login') h='catalog';
   return h;
 }
 function go(v){ if(location.hash==='#'+v) render(); else location.hash=v; }
@@ -1830,8 +1872,10 @@ function onClick(e){
   else if(a==='more'){ S.limit+=PAGE; rerenderList(); var g=$('grid'); var cards=g&&g.querySelectorAll('.card'); var nx=cards&&cards[S.limit-PAGE]; if(nx){ var f=nx.querySelector('button'); if(f) f.focus({preventScroll:true}); } }
   else if(a==='drawer'){ openDrawer(); }
   else if(a==='drawer-close'){ closeDrawer(b.tagName==='A'); }
-  else if(a==='lmode'){ var ph=$('lphone'); if(ph) S.login.phone=ph.value; S.login.mode=b.getAttribute('data-m'); S.login.err=''; S.login.codeSent=false; render(); }
-  else if(a==='logout'){ save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} S.session=null; loadUser(); S.login.phone=''; S.login.err=''; save(); go('login'); }
+  else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
+  else if(a==='lback'){ S.login.step='phone'; S.login.err=''; render(function(){ $('lphone').focus(); }); }
+  else if(a==='lresend'){ if(Date.now()>=S.login.resendAt) requestCode(); }
+  else if(a==='logout'){ save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.clientName=''; loadUser(); S.login.phone=''; S.login.err=''; save(); go('login'); }
   else if(a==='submit'){ submitOrder(); }
   else if(a==='xlsx-done'){ if(S.lastOrder) downloadOrder(S.lastOrder,'copymsg'); }
   else if(a==='xlsx-cart'){ if(S.cart.size) downloadOrder(buildOrder(true),'cartmsg'); }
@@ -1904,7 +1948,7 @@ function phoneMask(el){
   var n=0, i=0; while(i<f.length && n<before){ if(/\d/.test(f[i])) n++; i++; }
   try{ el.setSelectionRange(i,i); }catch(x){}
 }
-app.addEventListener('submit', function(e){ e.preventDefault(); if(e.target.id==='loginf') submitLogin(); if(e.target.id==='regf') submitReg(); });
+app.addEventListener('submit', function(e){ e.preventDefault(); if(e.target.id==='loginf') submitLogin(); if(e.target.id==='codef') submitCode(); });
 app.addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.matches('input[type=number][data-sku]')) e.target.blur(); });
 window.addEventListener('resize', measureTop);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(measureTop);
@@ -1990,7 +2034,7 @@ fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); ret
   var pick=['Coral Charm','Star Gazer','Cafe Au Lait','Autumn Frost','Arabian Night','Kio'];
   MOSAIC=pick.map(function(n){ return D.items.find(function(it){ return it.t===n && it.i; }); }).filter(Boolean);
   var v=current();
-  if(v==='login'||v==='register'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
+  if(v==='login'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
   else render();
 }).catch(function(){
   app.insertAdjacentHTML('afterbegin','<div class="alert err" role="alert" style="margin:12px var(--gut)">Не вдалося завантажити каталог. Оновіть сторінку.</div>');
