@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d0SnBgFLiRI3UJRv7o9t3rUvDEi0Oks/oq+HGpzNV9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IYSw2SBoBA0DjoPhiKu5I8LnPIpLMM8CfZLO9Y3HYic='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -824,7 +824,7 @@ var HERO_IMG='hero.jpg';
 var HERO_IMG_M='hero-m.jpg';
 /* Вигляд першої сторінки: 'side' — текст ліворуч і вхід праворуч; 'glass' — фото на весь екран і скляна плашка по центру. */
 var HERO_STYLE='glass';
-var RATE=49, MIN=250, PAGE=48;
+var RATE=50, MIN=250, PAGE=48;
 var TIERS=[[800,2],[1500,4],[4000,6],[8000,8],[15000,10]];
 var LADDER=[[0,''],[250,'250 мін.'],[800,'800 · −2%'],[1500,'1 500 · −4%'],[4000,'4 000 · −6%'],[8000,'8 000 · −8%'],[15000,'15 000 · −10%']];
 var LOGO='<svg width="30" height="30" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><ellipse cx="17" cy="9" rx="5" ry="7"/><ellipse cx="17" cy="25" rx="5" ry="7"/><ellipse cx="9" cy="17" rx="7" ry="5"/><ellipse cx="25" cy="17" rx="7" ry="5"/><circle cx="17" cy="17" r="3" fill="#D94B85" stroke="none"/></svg>';
@@ -955,7 +955,7 @@ function termsModalHTML(){
   h+='<ul class="tm-list">'+
     '<li><i>'+I_COINS+'</i><span><b>250</b> — мінімальна сума замовлення</span></li>'+
     '<li><i>'+I_CARD+'</i><span><b>40% / 60%</b> — передоплата 40%, решта 60% перед відправкою зі складу в Україні</span></li>'+
-    '<li><i>'+I_TRUCK+'</i><span>Доставка Новою Поштою після <b>15.03.2026</b>, за рахунок покупця</span></li>'+
+    '<li><i>'+I_TRUCK+'</i><span>Доставка Новою Поштою після <b>15.03.2027</b>, за рахунок покупця</span></li>'+
     '<li><i>'+I_BOX20+'</i><span>Пакування дрібного гурту та ящиків — <b>безкоштовно</b></span></li></ul>';
   return h+'<button type="button" class="btn tm-ok">Зрозуміло</button>';
 }
@@ -982,7 +982,7 @@ function setQty(sku,q){
 /* ---------- images ---------- */
 var NOPACK={}, FILLQ={};
 /* Окремий сайт: фото складені в кілька великих файлів без папок (m1.json…, f1.json…). null — звичайні папки img/ і big/. */
-var PACKMAP={"t":{"0":1,"1":1,"2":[1,2],"3":2,"4":2,"5":2,"6":2,"7":2,"8":3,"9":3,"10":3,"11":3,"12":3,"13":3,"14":3,"15":3,"16":3,"17":3,"18":3,"19":3,"20":[3,4],"21":4,"22":4,"23":4,"24":4,"25":4,"26":4,"27":[4,5],"28":5,"29":5,"30":5,"31":5,"32":5,"33":5,"34":[5,6],"35":6,"36":6,"37":6,"38":6,"39":6,"40":6,"41":6,"42":6,"43":6,"44":6,"45":6,"46":6,"47":6,"48":6,"49":6,"50":6,"51":6,"52":6,"53":6,"54":6,"55":6,"56":6,"57":6,"58":6,"59":6,"60":6,"61":[6,7],"62":7,"63":7,"64":7,"65":7,"66":7,"67":7,"68":7,"69":7,"70":7,"71":7,"72":7,"73":7,"74":7,"75":7,"76":7,"77":[7,8,9,10],"78":10,"79":10,"80":10,"81":[10,11],"82":11,"83":11,"84":11,"85":11,"86":11,"87":11,"88":11,"89":11,"90":12,"91":12,"92":12,"93":12,"94":12,"95":12,"96":12,"97":12,"98":12,"99":12,"100":12,"101":12,"102":12,"103":12,"104":12,"105":12,"106":12,"107":12,"108":12,"109":12,"110":12,"111":12,"112":12,"113":12,"114":12,"115":[12,13],"116":13,"117":13,"118":13,"119":13,"120":13,"121":13,"122":13,"123":13,"124":13,"125":13,"126":13,"127":13,"128":13,"129":13,"130":13,"131":13,"132":13,"133":13,"134":13,"135":13,"136":13,"137":13,"138":13,"139":13,"140":13,"141":13,"142":13,"143":13},"b":{"p1":1,"p2":1,"p3":1,"p4":2,"p5":2,"p6":2,"p7":2,"p8":3,"p9":3,"p10":3,"p11":3,"p12":4,"p13":4,"p14":4,"p15":5,"p16":5,"p17":5,"p18":6,"p19":6,"p20":6,"p21":7,"p22":7,"p23":7,"p24":8,"p25":8,"p26":8,"p27":9,"p28":9,"p29":9,"p30":10,"p31":10,"p32":10,"p33":11,"p34":11,"p35":11,"p36":12,"p37":12,"p38":12,"p39":12,"p40":13,"p41":13,"p42":13,"p43":13,"p44":13,"p45":14,"p46":14,"p47":14,"p48":15,"p49":15,"p50":15,"p51":16,"p52":16,"p53":16,"p54":17,"p55":17,"p56":18,"p57":18,"p58":19,"p59":19,"p60":20,"p61":20,"p62":21,"p63":21,"p64":22,"p65":22,"p66":23,"p67":23,"p68":23,"p69":23,"p70":24,"p71":24,"p72":24,"p73":24,"p74":24,"p75":25,"p76":25,"p77":25,"p78":25,"p79":26,"p80":26,"p81":27,"p82":27,"p83":27,"p84":27,"p85":28,"p86":28,"p87":28,"p88":29,"p89":29,"p90":29,"p91":30,"p92":30,"p93":30,"p94":31,"extra":31},"cover":1};
+var PACKMAP={"t":{"0":1,"1":1,"2":1,"3":1,"4":[1,2],"5":2,"6":2,"7":2,"8":2,"9":2,"10":2,"11":[2,3],"12":3,"13":3,"14":3,"15":3,"16":3,"17":3,"18":3,"19":3,"20":3,"21":3,"22":3,"23":4,"24":4,"25":4,"26":4,"27":4,"28":4,"29":[4,5],"30":5,"31":5,"32":5,"33":5,"34":5,"35":5,"36":5,"37":5,"38":[],"39":5,"40":[5,6],"41":6,"42":6,"43":6,"44":6,"45":6,"46":6,"47":6,"48":6,"49":6,"50":6,"51":6,"52":6,"53":6,"54":6,"55":6,"56":6,"57":6,"58":6,"59":6,"60":6,"61":6,"62":6,"63":6,"64":6,"65":6,"66":6,"67":6,"68":6,"69":6,"70":6,"71":6,"72":6,"73":[],"74":6,"75":6,"76":6,"77":6,"78":6,"79":[6,7],"80":7,"81":7,"82":7,"83":[],"84":[7,8,9,10],"85":[10,11],"86":11,"87":11,"88":[11,12],"89":[],"90":[],"91":12,"92":12,"93":12,"94":12,"95":12,"96":12,"97":12,"98":12,"99":12,"100":12,"101":12,"102":12,"103":12,"104":12,"105":12,"106":12,"107":12,"108":12,"109":13,"110":[],"111":13,"112":13,"113":13,"114":13,"115":13,"116":13,"117":[],"118":13,"119":13,"120":13,"121":13,"122":13,"123":13,"124":13,"125":13,"126":13,"127":13,"128":13,"129":13,"130":13,"131":13,"132":[],"133":[],"134":[],"135":[],"136":[],"137":[],"138":13,"139":[],"140":[],"141":[],"142":[],"143":13,"144":[],"145":[],"146":13,"147":[]},"b":{"p1":1,"p2":1,"p3":1,"p4":2,"p5":2,"p6":2,"p7":2,"p8":3,"p9":3,"p10":3,"p11":3,"p12":4,"p13":4,"p14":4,"p15":5,"p16":5,"p17":5,"p18":6,"p19":6,"p20":6,"p21":7,"p22":7,"p23":7,"p24":8,"p25":8,"p26":8,"p27":9,"p28":9,"p29":9,"p30":10,"p31":10,"p32":10,"p33":11,"p34":11,"p35":11,"p36":12,"p37":12,"p38":12,"p39":12,"p40":13,"p41":13,"p42":13,"p43":13,"p44":13,"p45":14,"p46":14,"p47":14,"p48":15,"p49":15,"p50":15,"p51":16,"p52":16,"p53":16,"p54":17,"p55":17,"p56":18,"p57":18,"p58":19,"p59":19,"p60":20,"p61":20,"p62":21,"p63":21,"p64":22,"p65":22,"p66":23,"p67":23,"p68":23,"p69":23,"p70":24,"p71":24,"p72":24,"p73":24,"p74":24,"p75":25,"p76":25,"p77":25,"p78":25,"p79":26,"p80":26,"p81":27,"p82":27,"p83":27,"p84":27,"p85":28,"p86":28,"p87":28,"p88":29,"p89":29,"p90":29,"p91":30,"p92":30,"p93":30,"p94":31,"extra":31},"cover":1};
 function packUrls(c){ return PACKMAP ? [].concat(PACKMAP.t[c]).map(function(k){ return 'm'+k+'.json'; }) : ['img/c'+c+'.json']; }
 function bigUrl(pg){ return PACKMAP ? 'f'+PACKMAP.b[pg]+'.json' : 'big/'+pg+'.json'; }
 var JSONP={};
@@ -1049,9 +1049,9 @@ function footer(){
   var links=S.session?'<a href="#catalog">Каталог</a><br><a href="#orders">Мої замовлення</a><br><a href="#cart">Оформлення замовлення</a>'+(ADMIN?'<br><a href="#table">Таблиця замовлень</a>':''):'<a href="#login">Вхід для клієнтів</a>';
   return '<footer class="ft"><div class="ftw"><p class="ft-big" aria-hidden="true">FLORIUM<span>.</span></p><div class="ft-cols">'+
     '<div><h3>Гуртовий відділ</h3><p><a href="tel:+380661481902">066-148-19-02</a><br><a href="mailto:plants@florium.com.ua">plants@florium.com.ua</a></p></div>'+
-    '<div><h3>Умови</h3><p>Мінімальна сума замовлення 250<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2026</p></div>'+
+    '<div><h3>Умови</h3><p>Мінімальна сума замовлення 250<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2027</p></div>'+
     '<div><h3>Кабінет</h3><p>'+links+'<br><button type="button" class="linkbtn" data-act="terms">Усі умови співпраці</button></p></div>'+
-    '</div><div class="ft-bot"><span>Florium · гуртовий прайс весна 2026</span><span>© 2026 Florium</span></div></div></footer>';
+    '</div><div class="ft-bot"><span>Florium · гуртовий прайс весна 2027</span><span>© 2026 Florium</span></div></div></footer>';
 }
 function stepper(sku,q,zero){
   return '<div class="step'+(zero?' zero':'')+'"><button type="button" aria-label="Менше упаковок" data-act="dec" data-sku="'+esc(sku)+'">−</button><input type="number" min="0" inputmode="numeric" aria-label="Кількість упаковок" data-sku="'+esc(sku)+'" value="'+q+'"><button type="button" aria-label="Більше упаковок" data-act="inc" data-sku="'+esc(sku)+'">+</button></div>';
@@ -1061,7 +1061,7 @@ function termsBand(){
   return '<section class="tband"><div class="wrap"><h2>Умови співпраці</h2><div class="tlay"><div class="tgrid">'+
     '<div class="ttile"><b>250</b><span>Мінімальна сума замовлення</span></div>'+
     '<div class="ttile"><b>40 / 60</b><span>Передоплата 40%, решта 60% — перед відправкою зі складу в Україні</span></div>'+
-    '<div class="ttile"><b>15.03</b><span>Доставка Новою Поштою після 15.03.2026, за рахунок покупця</span></div>'+
+    '<div class="ttile"><b>15.03</b><span>Доставка Новою Поштою після 15.03.2027, за рахунок покупця</span></div>'+
     '<div class="ttile"><b>0 грн</b><span>Пакування дрібного гурту та ящиків — безкоштовно</span></div>'+
     '</div><div class="disc"><h3>Знижка росте разом із сумою</h3><p>Від 2% при замовленні понад 800 до 10% понад 15 000. Рахується автоматично в кошику.</p>'+
     '<div class="stairs" role="img" aria-label="Знижка 2% від 800, 4% від 1 500, 6% від 4 000, 8% від 8 000, 10% від 15 000">'+
@@ -1121,7 +1121,7 @@ function loginFormHTML(glass){
 function viewLogin(){
   if(HERO_STYLE==='glass') return viewLoginGlass();
   var h=header('auth')+'<main><section class="hero hero-pic" style="'+heroVars()+'"><div class="hgrid">';
-  h+='<div class="intro"><span class="eyebrow">Весна 2026 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>'+
+  h+='<div class="intro"><span class="eyebrow">Весна 2027 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>'+
     '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімальне замовлення</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
   h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>'+loginFormHTML(false)+'</section>';
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
@@ -1131,7 +1131,7 @@ function heroVars(){ return '--hero:url('+HERO_IMG+');--hero-m:url('+(HERO_IMG_M
 /* Перша сторінка, варіант «скло»: фото на весь екран, у центрі матова скляна плашка з входом. */
 function viewLoginGlass(){
   var h=header('auth')+'<main><section class="hero-glass'+(HERO_IMG_M?' hm':'')+'" style="'+heroVars()+'"><div class="gpanel">';
-  h+='<span class="eyebrow">Весна 2026 · гуртовий прайс</span>';
+  h+='<span class="eyebrow">Весна 2027 · гуртовий прайс</span>';
   h+='<h1>Гуртові замовлення посадкового матеріалу</h1>';
   h+='<p class="glead"><b id="poscount">'+int(totalPositions())+'</b> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>';
   h+='<ul class="gfacts"><li>мінімальне замовлення <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
@@ -1357,7 +1357,7 @@ function updateStrip(){
 }
 function annHTML(){
   if(S.annHidden) return '';
-  return '<div class="ann" id="ann"><div class="aw"><span><b>Знижка до −10%</b> від суми замовлення</span><span class="m2" aria-hidden="true">·</span><span class="m2">Пакування дрібного гурту та ящиків — безкоштовно</span><span class="m2" aria-hidden="true">·</span><span class="m2">Відправка Новою Поштою після 15.03.2026</span><button type="button" class="icon-btn x" data-act="ann-x" aria-label="Сховати оголошення">'+I_X+'</button></div></div>';
+  return '<div class="ann" id="ann"><div class="aw"><span><b>Знижка до −10%</b> від суми замовлення</span><span class="m2" aria-hidden="true">·</span><span class="m2">Пакування дрібного гурту та ящиків — безкоштовно</span><span class="m2" aria-hidden="true">·</span><span class="m2">Відправка Новою Поштою після 15.03.2027</span><button type="button" class="icon-btn x" data-act="ann-x" aria-label="Сховати оголошення">'+I_X+'</button></div></div>';
 }
 function viewCatalog(){
   var list=itemsForView();
@@ -1526,7 +1526,7 @@ function viewCart(){
   h+='<section class="panel"><h2 style="margin-bottom:4px">Отримувач</h2><p class="hint" style="margin:0 0 14px">Можна не заповнювати — якщо дані зміняться, менеджер уточнить їх під час дзвінка.</p><div class="fgrid">'+fld('name','ПІБ','text','Прізвище Ім’я По батькові','off')+fldPh('phone','Телефон')+fld('email','E-mail','email','name@company.ua','off')+'</div></section>';
   h+='<section class="panel"><h2>Доставка</h2><div class="radios" style="margin-bottom:14px"><label><input type="radio" name="dl" value="wh" data-f="dl"'+(F.dl==='wh'?' checked':'')+'>Нова Пошта — у відділення</label><label><input type="radio" name="dl" value="cour" data-f="dl"'+(F.dl==='cour'?' checked':'')+'>Нова Пошта — кур’єром</label><label><input type="radio" name="dl" value="pick" data-f="dl"'+(F.dl==='pick'?' checked':'')+'>Самовивіз</label></div>'+(F.dl==='pick'
     ? '<p class="hint" style="margin:0">Самовивіз зі складу. Адресу складу і час менеджер узгодить з вами під час дзвінка.</p>'
-    : '<div class="fgrid">'+fldNp('city','Місто','Почніть вводити назву')+(F.dl==='wh'?fldNp('wh','Відділення або поштомат','Номер або вулиця'):fld('addr','Адреса доставки','text','Вулиця, будинок, квартира'))+'</div><p class="hint" style="margin:12px 0 0">Відправка по Україні після 15.03.2026, доставка за рахунок покупця.</p>')+'</section>';
+    : '<div class="fgrid">'+fldNp('city','Місто','Почніть вводити назву')+(F.dl==='wh'?fldNp('wh','Відділення або поштомат','Номер або вулиця'):fld('addr','Адреса доставки','text','Вулиця, будинок, квартира'))+'</div><p class="hint" style="margin:12px 0 0">Відправка по Україні після 15.03.2027, доставка за рахунок покупця.</p>')+'</section>';
   h+='<section class="panel"><div class="f"><label for="c-note" style="font:700 18px/1.25 var(--disp);color:var(--forest)">Коментар до замовлення</label><textarea id="c-note" data-f="note" rows="3" placeholder="Побажання щодо фасування, терміну відправки тощо">'+esc(F.note)+'</textarea></div><label class="chk" style="margin-top:14px"><input type="checkbox" data-f="subst"'+(F.subst?' checked':'')+'> <span>Якщо сорту не буде — можна замінити на схожий після погодження зі мною</span></label></section>';
   h+='<div class="hpf" aria-hidden="true"><label>Сайт компанії<input id="c-hp" type="text" tabindex="-1" autocomplete="off"></label></div>';
   h+='</div><aside class="slip" id="summary" aria-label="Підсумок замовлення">'+summaryHTML()+'</aside></div></main>'+footer();
@@ -1567,7 +1567,7 @@ function viewDone(){
   var o=S.lastOrder;
   if(!o) return header('done')+'<main class="done"><div class="empty">'+POT+'<h2>Немає надісланого замовлення</h2><p>Замовлення з’явиться тут одразу після надсилання.</p><a class="btn" href="#catalog">До каталогу</a></div></main>'+footer();
   var dt=new Date(o.created);
-  var h=header('done')+'<main class="done"><section class="receipt"><div class="rhero"><span class="okmark">'+I_OK+'</span><h1>Дякуємо! Замовлення прийнято</h1><p class="mgr">Наш менеджер зв’яжеться з вами</p><p style="margin:0;color:var(--ink2)">щоб підтвердити наявність сортів, узгодити оплату та доставку.</p><span class="no">Замовлення № '+esc(o.number)+' · '+dt.toLocaleDateString('uk-UA')+', '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
+  var h=header('done')+'<main class="done"><section class="receipt"><div class="rhero"><span class="okmark">'+I_OK+'</span><h1>Дякуємо! Замовлення прийнято</h1><p class="mgr">Наш менеджер зв’яжеться з вами</p><p style="margin:0;color:var(--ink2)">щоб підтвердити наявність сортів, узгодити оплату та доставку.</p><span class="no">'+(ORDERS_URL&&!o.sent&&!o.failed?'Надсилаю замовлення…':'Замовлення № '+esc(o.number))+' · '+dt.toLocaleDateString('uk-UA')+', '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
   h+='<div class="rlines">'+o.lines.map(function(l){ return '<div class="rl"><div><b>'+esc(l.name)+'</b><small>'+esc(l.packing)+' · '+esc(l.size)+' · '+esc(l.pcs_in_pack)+' шт</small></div><div style="display:flex;gap:20px;align-items:center"><span>'+qtyUnit(l.packs,l.packing)+'</span><b class="num" style="min-width:80px;text-align:right">'+fmt(l.sum)+'</b></div></div>'; }).join('')+(o.pictures_and_boxes?'<div class="rl"><div><b>Картинки і коробки</b></div></div>':'')+'</div>';
   h+='<div class="rtot"><div class="row"><span>Сума замовлення</span><b>'+fmt(o.totals.sum)+'</b></div>'+(o.totals.discount_pct?'<div class="row"><span>Знижка від обсягу −'+o.totals.discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.discount)+'</b></div>':'')+(o.totals.prepay_discount_pct?'<div class="row"><span>Повна передплата −'+o.totals.prepay_discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.prepay_discount)+'</b></div>':'')+'<div class="grand"><b style="font:700 16px/1.2 var(--body)">Разом зі знижкою</b><b>'+fmt(o.totals.total)+'</b></div><div class="hint" style="text-align:right">≈ '+fmt(o.totals.uah_estimate)+' грн за курсом '+o.totals.rate+'</div><div class="hint" style="text-align:right">Оплата: '+esc(o.payment)+'</div></div>';
   h+='<div class="actions"><a class="btn" href="#catalog">Повернутися до каталогу</a><a class="btn ghost" href="#orders">Мої замовлення</a><button type="button" class="btn ghost" data-act="xlsx-done">Завантажити замовлення (Excel)</button></div><div id="copymsg" class="hint" role="status" aria-live="polite" style="text-align:center"></div>'+(S.saveState?'<p id="savestat" class="savestat '+S.saveState.cls+'" role="status">'+esc(S.saveState.msg)+'</p>':'<p id="savestat" class="savestat" role="status" hidden></p>');
@@ -1746,13 +1746,16 @@ function saveOrderToDb(o){
   if(ORDERS_URL){
     setSave('','Надсилаю замовлення…');
     sendToSheet(o).then(function(j){
-        if(j && j.number && j.number!==o.number){   /* сервер дав унікальний номер (два замовлення в одну хвилину) */
+        var lo=S.lastOrder&&S.lastOrder.number===o.number?S.lastOrder:null;
+        if(j && j.number && j.number!==o.number){   /* номер замовлення видає сервер: 1, 2, 3 … */
           ORD.forEach(function(x){ if(x.number===o.number) x.number=j.number; });
-          if(S.lastOrder && S.lastOrder.number===o.number){ S.lastOrder.number=j.number; if(location.hash==='#done') render(); }
+          if(lo) lo.number=j.number;
           save();
         }
+        if(lo){ lo.sent=true; if(location.hash==='#done') render(); }
         setSave('ok','Замовлення надіслано — воно вже в таблиці замовлень.'); },
       function(e){ var m=e && e.message;
+        if(S.lastOrder && S.lastOrder.number===o.number){ S.lastOrder.failed=true; if(location.hash==='#done' && m!=='auth') render(); }
         if(m==='auth'){   // ключ входу вже не дійсний: повертаємо позиції в кошик і просимо увійти знову
           var back=new Map(); (o.lines||[]).forEach(function(l){ back.set(Number(l.sku), Number(l.packs)||0); });
           ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back;
