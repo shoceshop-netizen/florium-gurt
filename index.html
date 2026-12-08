@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-smSI0ISHfqVM04BXusmNIzyhgNEzc15sOTteKEB8K/E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-l/FPU/XsUMTpJf0HycLy8XRs3/s8qD/LSdYuJkmutVo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -897,15 +897,17 @@ function save(){ try{
   if(S.session){
     var keepF={}, pii={};
     Object.keys(S.form).forEach(function(k){ if(PII.indexOf(k)>=0) pii[k]=S.form[k]; else keepF[k]=S.form[k]; });
-    localStorage.setItem(ukey(S.session), JSON.stringify({cart:Array.from(S.cart.entries()), form:keepF, fav:Array.from(FAV), orders:ORD}));
+    localStorage.setItem(ukey(S.session), JSON.stringify({cart:Array.from(S.cart.entries()), form:keepF, fav:Array.from(FAV), orders:ORD, cs:CSY.sig, cv:CSY.ver}));
     sessionStorage.setItem(skey(S.session), JSON.stringify(pii));
   }
 }catch(e){} cartSync(); }
 function loadUser(){
   S.cart=new Map(); S.form=blankForm(); FAV=new Set(); ORD=[];
+  clearTimeout(CSY.t); CSY.sig=null; CSY.pend=null; CSY.ver=0; CSY.pulled=false; CSY.pullAt=0;
   if(!S.session) return;
   try{ var u=JSON.parse(localStorage.getItem(ukey(S.session))||'null');
     if(u){ S.cart=new Map(u.cart||[]); FAV=new Set(Array.isArray(u.fav)?u.fav.map(String):[]); ORD=Array.isArray(u.orders)?u.orders:[];
+      CSY.sig=typeof u.cs==='string'?u.cs:null; CSY.ver=Number(u.cv)||0;
       if(u.form) Object.keys(u.form).forEach(function(k){ if(PII.indexOf(k)<0) S.form[k]=u.form[k]; }); }
   }catch(e){}
   try{ var pi=JSON.parse(sessionStorage.getItem(skey(S.session))||'null');
@@ -992,25 +994,58 @@ function setQty(sku,q){
   if(q===0) S.cart.delete(sku); else S.cart.set(sku,q);
   save();
 }
-/* Кошик на сервері (лише артикули й кількості): менеджер бачить, хто поклав товар у кошик і не замовив, і може передзвонити.
-   Надсилається через кілька секунд після зміни і лише поки клієнт увійшов. */
-var CSY={t:0, sig:null, pend:null};
+/* Кошик і «Обране» живуть в акаунті на сервері: на будь-якому пристрої однакові, а менеджер бачить, хто щось поклав у кошик і не замовив.
+   Зміни йдуть на сервер через кілька секунд; при вході, відкритті сайту й поверненні на вкладку кошик підтягується з сервера.
+   У замовлення кошик іде лише після «Замовити». CSY.sig — стан, який сервер уже має; CSY.ver — версія (час) серверного кошика. */
+var CSY={t:0, sig:null, pend:null, ver:0, pulled:false, pulling:false, pullAt:0};
+function cartSig(){ var c=[]; S.cart.forEach(function(q,k){ if(q>0) c.push([String(k),q]); }); c.sort(); return JSON.stringify([c, Array.from(FAV).map(String).sort()]); }
+function cartOn(){ return !!(ORDERS_URL && S.token && S.session && !loginExpired()); }
 function cartSync(){
-  if(!ORDERS_URL || !D || !S.token || !S.session || loginExpired()) return;
-  var sig=S.session+'|'+JSON.stringify(Array.from(S.cart.entries()).sort());
+  if(!cartOn() || !CSY.pulled || !D) return;
+  var sig=cartSig();
   if(sig===CSY.sig || sig===CSY.pend) return;
-  CSY.pend=sig; clearTimeout(CSY.t); CSY.t=setTimeout(function(){ cartFlush(false); }, 6000);
+  CSY.pend=sig; clearTimeout(CSY.t); CSY.t=setTimeout(function(){ cartFlush(false); }, 5000);
 }
 function cartFlush(beacon){
   clearTimeout(CSY.t); var sig=CSY.pend; CSY.pend=null;
-  if(!sig || !S.token || sig.indexOf(S.session+'|')!==0) return;
-  var lines=[]; S.cart.forEach(function(q,sku){ if(SKU[sku] && q>0) lines.push({sku:String(sku), packs:q}); });
-  var body=JSON.stringify({type:'c.cart', token:S.token, lines:lines, sum:Math.round(totals().sum*100)/100});
-  if(beacon && navigator.sendBeacon){ try{ if(navigator.sendBeacon(ORDERS_URL, new Blob([body],{type:'text/plain;charset=utf-8'}))){ CSY.sig=sig; return; } }catch(e){} }
-  fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, keepalive:true})
-    .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) CSY.sig=sig; }).catch(function(){});
+  if(!sig || !cartOn()) return Promise.resolve();
+  var lines=[]; S.cart.forEach(function(q,sku){ if(q>0) lines.push({sku:String(sku), packs:q}); });
+  var body=JSON.stringify({type:'c.cart', token:S.token, lines:lines, fav:Array.from(FAV).map(String), sum:D?Math.round(totals().sum*100)/100:0});
+  if(beacon && navigator.sendBeacon){ try{ if(navigator.sendBeacon(ORDERS_URL, new Blob([body],{type:'text/plain;charset=utf-8'}))){ CSY.sig=sig; return Promise.resolve(); } }catch(e){} }
+  var who=S.session;
+  return fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, keepalive:true})
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if(j && j.ok && S.session===who){ CSY.sig=sig; if(j.at>CSY.ver) CSY.ver=j.at; save(); } })
+    .catch(function(){});
 }
-document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden' && CSY.pend) cartFlush(true); });
+function cartPull(){
+  if(!cartOn() || CSY.pulling) return;
+  CSY.pulling=true; var who=S.session;
+  sendToSheet({type:'c.cartget', token:S.token}).then(function(j){
+    CSY.pulling=false; CSY.pullAt=Date.now();
+    if(S.session!==who) return;
+    var at=Number(j.at)||0, srv=new Map(), sfav=(j.fav||[]).map(String);
+    (j.cart||[]).forEach(function(x){ var q=Math.floor(Number(x[1])||0); if(q>0) srv.set(Number(x[0]), q); });
+    if(at>CSY.ver){
+      if(cartSig()!==CSY.sig){   /* на цьому пристрої є зміни, яких сервер ще не бачив: об'єднуємо, нічого не губимо */
+        srv.forEach(function(q,k){ if(q>(S.cart.get(k)||0)) S.cart.set(k,q); });
+        sfav.forEach(function(k){ FAV.add(k); });
+      } else { S.cart=srv; FAV=new Set(sfav); CSY.sig=cartSig(); }
+      CSY.ver=at;
+      if(D) S.cart.forEach(function(q,k){ if(!SKU[k]) S.cart.delete(k); });
+      CSY.pulled=true; save();
+      if(D){ curD=totals().d; afterBulk(); var fn=$('favn'); if(fn) fn.textContent=FAV.size; }
+    } else { CSY.pulled=true; save(); }
+  }, function(e){
+    CSY.pulling=false;
+    if(e && e.message==='auth'){ expireLogin(); return; }
+    setTimeout(function(){ if(S.session===who) cartPull(); }, 30000);
+  });
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState==='hidden'){ if(CSY.pend) cartFlush(true); }
+  else if(cartOn() && Date.now()-CSY.pullAt>60000) cartPull();
+});
 
 /* ---------- images ---------- */
 var NOPACK={}, FILLQ={};
@@ -1279,7 +1314,7 @@ function finishLogin(ph, nm, token){
   if(!S.form.name && nm) S.form.name=nm;
   S.login=blankLogin('in','');
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
-  save(); go('catalog'); loadStock(true);
+  save(); go('catalog'); loadStock(true); cartPull();
 }
 var RTM=null;
 function resendTick(){
@@ -1378,7 +1413,7 @@ function myHTML(){
   return '<div class="sbox my" id="mybox"><h2>Мій кабінет</h2>'+
     '<button type="button" class="mybtn qo" data-act="quick" aria-haspopup="dialog">'+I_BOLT+'<span>Швидке замовлення<small>за артикулами або з Excel</small></span></button>'+
     '<button type="button" class="mybtn'+(favOn?' on':'')+'" data-act="favs" aria-pressed="'+favOn+'">'+I_HEART+'<span>Обране</span><b class="n" id="favn">'+FAV.size+'</b></button>'+
-    '<a class="mybtn" href="#orders">'+I_HIST+'<span>Мої замовлення</span><b class="n">'+ORD.length+'</b></a>'+
+    '<a class="mybtn" href="#orders">'+I_HIST+'<span>Мої замовлення</span>'+(function(){ var n=(ORDERS_URL&&S.token)?(MY.data?MY.data.orders.length:''):ORD.length; return n===''?'':'<b class="n">'+n+'</b>'; })()+'</a>'+
     (ADMIN?'<a class="mybtn" href="#table">'+I_TABLE+'<span>Таблиця замовлень<small>усі тестові замовлення</small></span></a>':'')+'</div>';
 }
 function sideHTML(){
@@ -1660,7 +1695,8 @@ function submitOrder(){
   if(Object.keys(E).length){ render(function(){ var first=document.querySelector('.f.bad input'); if(first) first.focus(); }); return; }
   S.lastOrder=buildOrder(false);
   var lo=S.lastOrder; ORD.unshift({number:lo.number, created:lo.created, total:lo.totals.total, d:lo.totals.discount_pct, pp:lo.totals.prepay_discount_pct||0, lines:lo.lines.map(function(l){ return {sku:l.sku, name:l.name, packing:l.packing, size:l.size, packs:l.packs, sum:l.sum}; })}); if(ORD.length>30) ORD.length=30;
-  S.cart=new Map(); S.form.note=''; S.form.extras=false; S.form.prepay=false; S.saveState=null; save(); go('done');
+  S.cart=new Map(); CSY.sig=cartSig(); CSY.pend=null; clearTimeout(CSY.t);   /* сервер очистить кошик сам, коли прийме замовлення */
+  S.form.note=''; S.form.extras=false; S.form.prepay=false; S.saveState=null; save(); go('done');
   saveOrderToDb(JSON.parse(JSON.stringify(S.lastOrder)));
 }
 
@@ -1827,7 +1863,7 @@ function viewMyServer(){
     var ed=o.editable, E=MY.edit[o.no]||{};
     var x='<article class="ocard myo"><div class="oh"><div><h2>Замовлення № '+esc(o.no)+'</h2><p>'+esc(new Date(o.time).toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+' · '+esc(o.payment||'')+'</p></div>'+
       '<span class="ost s-'+esc(o.status.split(' ')[0])+'">'+esc(MY_ST[o.status]||o.status)+'</span><div class="tot">'+fmt(o.fact)+'</div></div>';
-    if(ed) x+='<p class="hint">Поки менеджер не прийняв замовлення, ви можете змінити кількість або скасувати його.</p>';
+    if(ed) x+='<p class="hint">Поки менеджер не прийняв замовлення, ви можете змінити кількість. Щоб скасувати замовлення, зателефонуйте менеджеру.</p>';
     x+='<div class="mylines">'+o.lines.map(function(l){
       var q=E[l.sku]!=null?E[l.sku]:l.ordered;
       return '<div class="ml'+(l.ordered-l.cancelled<=0&&!ed?' off':'')+'"><div class="mn"><b>'+esc(l.name)+'</b><small>'+esc(l.packing)+' · '+esc(l.size)+' · арт. '+esc(l.sku)+(l.replaces?' · заміна замість '+esc(l.replaces):'')+'</small></div>'+
@@ -1836,8 +1872,7 @@ function viewMyServer(){
     x+='<div class="acts">';
     if(ed){
       var dirty=Object.keys(E).length>0;
-      x+='<button type="button" class="btn" data-act="mysave" data-no="'+esc(o.no)+'"'+(dirty?'':' disabled')+'>Зберегти зміни</button>'+
-        '<button type="button" class="btn ghost xcancel" data-act="mycancel" data-no="'+esc(o.no)+'">'+(MY.cancelAsk===o.no?'Так, скасувати замовлення':'Скасувати замовлення')+'</button>';
+      x+='<button type="button" class="btn" data-act="mysave" data-no="'+esc(o.no)+'"'+(dirty?'':' disabled')+'>Зберегти зміни</button>';
     }
     x+='<button type="button" class="btn ghost" data-act="myreorder" data-no="'+esc(o.no)+'">'+I_REPEAT+'Повторити</button></div></article>';
     return x; }).join('')+'</div>';
@@ -2122,7 +2157,16 @@ function onClick(e){
   else if(a==='lmode'){ var L0=S.login, ph0=$('lphone')?$('lphone').value:L0.phone, nm0=$('lname')?$('lname').value:L0.name; S.login=blankLogin(b.getAttribute('data-m'),''); S.login.phone=ph0; S.login.name=nm0; render(function(){ var f=$(S.login.mode==='reg'?'lname':'lphone'); if(f) f.focus(); }); }
   else if(a==='pweye'){ var fm=b.closest('form'), on=b.getAttribute('aria-pressed')!=='true'; if(fm) fm.querySelectorAll('.pwx input').forEach(function(x){ x.type=on?'text':'password'; }); fm.querySelectorAll('.pweye').forEach(function(x){ x.setAttribute('aria-pressed', on?'true':'false'); x.setAttribute('aria-label', on?'Сховати пароль':'Показати пароль'); x.classList.toggle('on', on); }); }
   else if(a==='lresend'){ if(Date.now()>=S.login.resendAt) requestCode(); }
-  else if(a==='logout'){ MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; if(CSY.pend) cartFlush(false); save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser(); S.login=blankLogin('in',''); save(); go('login'); }
+  else if(a==='logout'){
+    /* Вихід: незбережені зміни кошика — на сервер, а з браузера стираємо все, що стосується цього номера */
+    var tok=S.token, ses=S.session, sent=Promise.resolve();
+    if(CSY.pulled && cartOn() && cartSig()!==CSY.sig){ CSY.pend=cartSig(); sent=cartFlush(false); }
+    MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
+    try{ if(ses){ localStorage.removeItem(ukey(ses)); sessionStorage.removeItem(skey(ses)); } }catch(x){}
+    S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; S.lastOrder=null; loadUser(); S.login=blankLogin('in',''); save(); go('login');
+    var bye=function(){ if(tok && ORDERS_URL) sendToSheet({type:'logout', token:tok}).catch(function(){}); };
+    sent.then(bye, bye);
+  }
   else if(a==='submit'){ submitOrder(); }
   else if(a==='xlsx-done'){ if(S.lastOrder) downloadOrder(S.lastOrder,'copymsg'); }
   else if(a==='xlsx-cart'){ if(S.cart.size) downloadOrder(buildOrder(true),'cartmsg'); }
@@ -2147,7 +2191,6 @@ function onClick(e){
   }
   else if(a==='myreq'){ myAct({type:'c.req', want:b.getAttribute('data-w')}, b.getAttribute('data-w')==='ship'?'Запит надіслано — менеджер сформує відправку.':b.getAttribute('data-w')==='wait'?'Добре, почекаємо.':'Запит скасовано.'); }
   else if(a==='mysave'){ var no=b.getAttribute('data-no'), E=MY.edit[no]||{}; myAct({type:'c.edit', no:no, lines:Object.keys(E).map(function(k){ return {sku:k, qty:E[k]}; })}, 'Замовлення змінено.'); }
-  else if(a==='mycancel'){ var no2=b.getAttribute('data-no'); if(MY.cancelAsk!==no2){ MY.cancelAsk=no2; render(); return; } myAct({type:'c.edit', no:no2, cancel:true}, 'Замовлення скасовано.'); }
   else if(a==='myreorder'){
     var mo=(MY.data&&MY.data.orders||[]).filter(function(x){ return x.no===b.getAttribute('data-no'); })[0]; if(!mo || !D) return;
     var ad=0, ms=0;
@@ -2289,6 +2332,7 @@ if(window.claude && window.claude.use){
 }
 load();
 render();
+cartPull();
 fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
   D=d; D.gcount=D.groups.map(function(){ return 0; }); D.gcats=D.groups.map(function(){ return []; }); D.ccount=D.cats.map(function(){ return 0; });
   D.items.forEach(function(it,i){
