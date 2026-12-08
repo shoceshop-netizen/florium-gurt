@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3ND2+JV1b3UBhiwxtAfVhOe2m/5JK5cJCjXd/ZuZK+I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-smSI0ISHfqVM04BXusmNIzyhgNEzc15sOTteKEB8K/E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -900,7 +900,7 @@ function save(){ try{
     localStorage.setItem(ukey(S.session), JSON.stringify({cart:Array.from(S.cart.entries()), form:keepF, fav:Array.from(FAV), orders:ORD}));
     sessionStorage.setItem(skey(S.session), JSON.stringify(pii));
   }
-}catch(e){} }
+}catch(e){} cartSync(); }
 function loadUser(){
   S.cart=new Map(); S.form=blankForm(); FAV=new Set(); ORD=[];
   if(!S.session) return;
@@ -992,6 +992,25 @@ function setQty(sku,q){
   if(q===0) S.cart.delete(sku); else S.cart.set(sku,q);
   save();
 }
+/* Кошик на сервері (лише артикули й кількості): менеджер бачить, хто поклав товар у кошик і не замовив, і може передзвонити.
+   Надсилається через кілька секунд після зміни і лише поки клієнт увійшов. */
+var CSY={t:0, sig:null, pend:null};
+function cartSync(){
+  if(!ORDERS_URL || !D || !S.token || !S.session || loginExpired()) return;
+  var sig=S.session+'|'+JSON.stringify(Array.from(S.cart.entries()).sort());
+  if(sig===CSY.sig || sig===CSY.pend) return;
+  CSY.pend=sig; clearTimeout(CSY.t); CSY.t=setTimeout(function(){ cartFlush(false); }, 6000);
+}
+function cartFlush(beacon){
+  clearTimeout(CSY.t); var sig=CSY.pend; CSY.pend=null;
+  if(!sig || !S.token || sig.indexOf(S.session+'|')!==0) return;
+  var lines=[]; S.cart.forEach(function(q,sku){ if(SKU[sku] && q>0) lines.push({sku:String(sku), packs:q}); });
+  var body=JSON.stringify({type:'c.cart', token:S.token, lines:lines, sum:Math.round(totals().sum*100)/100});
+  if(beacon && navigator.sendBeacon){ try{ if(navigator.sendBeacon(ORDERS_URL, new Blob([body],{type:'text/plain;charset=utf-8'}))){ CSY.sig=sig; return; } }catch(e){} }
+  fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, keepalive:true})
+    .then(function(r){ return r.json(); }).then(function(j){ if(j && j.ok) CSY.sig=sig; }).catch(function(){});
+}
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden' && CSY.pend) cartFlush(true); });
 
 /* ---------- images ---------- */
 var NOPACK={}, FILLQ={};
@@ -2103,7 +2122,7 @@ function onClick(e){
   else if(a==='lmode'){ var L0=S.login, ph0=$('lphone')?$('lphone').value:L0.phone, nm0=$('lname')?$('lname').value:L0.name; S.login=blankLogin(b.getAttribute('data-m'),''); S.login.phone=ph0; S.login.name=nm0; render(function(){ var f=$(S.login.mode==='reg'?'lname':'lphone'); if(f) f.focus(); }); }
   else if(a==='pweye'){ var fm=b.closest('form'), on=b.getAttribute('aria-pressed')!=='true'; if(fm) fm.querySelectorAll('.pwx input').forEach(function(x){ x.type=on?'text':'password'; }); fm.querySelectorAll('.pweye').forEach(function(x){ x.setAttribute('aria-pressed', on?'true':'false'); x.setAttribute('aria-label', on?'Сховати пароль':'Показати пароль'); x.classList.toggle('on', on); }); }
   else if(a==='lresend'){ if(Date.now()>=S.login.resendAt) requestCode(); }
-  else if(a==='logout'){ MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser(); S.login=blankLogin('in',''); save(); go('login'); }
+  else if(a==='logout'){ MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; if(CSY.pend) cartFlush(false); save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser(); S.login=blankLogin('in',''); save(); go('login'); }
   else if(a==='submit'){ submitOrder(); }
   else if(a==='xlsx-done'){ if(S.lastOrder) downloadOrder(S.lastOrder,'copymsg'); }
   else if(a==='xlsx-cart'){ if(S.cart.size) downloadOrder(buildOrder(true),'cartmsg'); }
@@ -2279,6 +2298,7 @@ fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); ret
     it.v.forEach(function(v,vi){ SKU[v[0]]={it:it, v:v, vi:vi}; });
   });
   S.cart.forEach(function(q,sku){ if(!SKU[sku]) S.cart.delete(sku); });
+  cartSync();
   var pick=['Coral Charm','Star Gazer','Cafe Au Lait','Autumn Frost','Arabian Night','Kio'];
   MOSAIC=pick.map(function(n){ return D.items.find(function(it){ return it.t===n && it.i; }); }).filter(Boolean);
   var v=current();
