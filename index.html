@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qjnz1JoHUny/tc+3tY/XzNcbl+iDS3iojRJYKokabyM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3ND2+JV1b3UBhiwxtAfVhOe2m/5JK5cJCjXd/ZuZK+I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -759,6 +759,20 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .lsent{margin:0;font-size:14.5px;color:#1E3527;text-align:center}
 .lform .gnote{text-align:center}
 .lform .alert{margin:0}
+.ltabs{display:flex;justify-content:center;gap:4px;margin:22px auto 0;padding:4px;width:max-content;max-width:100%;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(14,59,35,.12)}
+.ltabs.one{background:none;border:0;padding:0}
+.ltabs .ltab{flex:none;border:0;background:none;box-shadow:none;min-height:44px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--body);color:var(--forest);cursor:pointer}
+.ltabs .ltab.on{background:var(--forest);color:#fff;box-shadow:0 2px 6px rgba(14,59,35,.25)}
+.ltab:focus-visible,.pweye:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ltitle{font:700 17px/1.2 var(--disp);color:var(--forest)}
+.lcard .ltabs{margin-top:0}
+.pwx{position:relative}
+.pwx input{width:100%;padding-right:52px !important}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#4A6152;border-radius:999px;display:grid;place-items:center;cursor:pointer}
+.pweye.on{color:var(--green-d)}
+.lhint{margin:-4px 0 0;font-size:13px;color:#2C4536;text-align:center}
+.lform .lfrow.one{display:flex}
+.lform.glass .lfrow.one{display:grid;grid-template-columns:minmax(0,320px);justify-content:center}
 @media (max-width:600px){
   .lform.glass .lfrow,#codef.glass .lfrow{grid-template-columns:1fr}
   #codef.glass .btn.big{width:100%}
@@ -817,7 +831,7 @@ small.pre{display:block;color:var(--warn)}
 {
 'use strict';
 /* Окремий сайт (GitHub Pages): посилання на розгорнутий Apps Script, що закінчується на /exec. Порожньо — замовлення йдуть у базу сторінки Claude. */
-var ORDERS_URL='https://script.google.com/macros/s/AKfycbw4mcSPwA-qimEVp8Lz3o5Zr3RBnKaxSGt_a6qhdcBjhHUonZOCEosaEjN3oWvLvF79/exec';
+var ORDERS_URL='https://script.google.com/macros/s/AKfycbwuYV22kHxZ0YR3B_FITtgQmWp_0A9H71kcReIovcCfRM20xX5oHin13f3D7JbCc9gT3A/exec';
 /* Картинка першої сторінки (банер зі світлим верхом). */
 var HERO_IMG='hero.jpg';
 /* Окрема вертикальна картинка для телефона; порожньо — та сама, що й для комп'ютера. */
@@ -864,7 +878,7 @@ var DB=null, USER=null, UID=null, ADMIN=false, TBL={unsub:null, docs:[], state:'
 var MIXED=['Багаторічники','Інші цибулинні'];
 function blankForm(){ return {name:'', phone:'', email:'', org:'', dl:'wh', city:'', cityRef:'', wh:'', addr:'', note:'', subst:true, extras:false, prepay:false}; }
 var S={ session:null, cart:new Map(), group:0, cat:null, q:'', pack:'all', sort:'list', onlyCart:false, limit:PAGE, sel:{}, drawer:false, view:'grid', annHidden:false,
-  login:{step:'phone', name:'', phone:'', code:'', err:'', sending:false, resendAt:0}, token:null, clientName:'',
+  login:blankLogin('in',''), token:null, clientName:'',
   form:blankForm(), ferr:{}, lastOrder:null };
 var app=document.getElementById('app');
 function $(id){ return document.getElementById(id); }
@@ -918,7 +932,7 @@ function expireLogin(msg){
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
   save();
   S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser();
-  S.login={step:'phone', name:'', phone:'', code:'', err:msg||EXPIRED_MSG, sending:false, resendAt:0};
+  S.login=blankLogin('in', msg||EXPIRED_MSG);
   save(); go('login');
 }
 
@@ -1097,25 +1111,55 @@ function bentoHTML(){
     ph(2,'')+ph(3,'bt-wide')+
     '<div class="bt fact lf"><b>250</b><span>мінімальне замовлення</span></div>'+ph(4,'');
 }
-/* Форма входу: ім'я і номер → код із SMS → вхід. Без адреси скрипта (сторінка в Claude) — вхід лише за номером. */
+/* Вхід: дві вкладки.
+   «Вхід» — номер + пароль. «Реєстрація» — ім'я + номер → код у SMS → код + пароль (номер прив'язується до акаунта).
+   «Забули пароль?» — номер → код у SMS → новий пароль. Пароль ніде не зберігається на пристрої.
+   Без адреси скрипта (сторінка в Claude) — тестовий вхід лише за номером. */
+function blankLogin(mode, err){ return {mode:mode||'in', step:'form', name:'', phone:'', code:'', pw:'', pw2:'', err:err||'', sending:false, resendAt:0, ch:'sms'}; }
+var I_EYE=ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',20);
+var PW_RULE='Пароль: щонайменше 8 символів, літери й цифри.';
+function pwField(id, label, val, ac){
+  return '<div class="f"><label for="'+id+'">'+label+'</label><div class="pwx"><input id="'+id+'" type="password" maxlength="100" autocomplete="'+ac+'" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+esc(val||'')+'">'+
+    '<button type="button" class="pweye" data-act="pweye" aria-label="Показати пароль" aria-pressed="false">'+I_EYE+'</button></div></div>';
+}
 function loginFormHTML(glass){
-  var L=S.login, h='';
-  if(L.step==='code'){
-    var left=Math.max(0, Math.ceil((L.resendAt-Date.now())/1000));
-    h+='<form id="codef" class="lform'+(glass?' glass':'')+'" novalidate>';
-    h+='<p class="lsent">Код надіслано '+(L.ch==='viber'?'у Viber (або SMS, якщо Viber немає)':'в SMS')+' на <b>'+esc(phoneFmt(L.phone))+'</b>. <button type="button" class="linkbtn" data-act="lback">Змінити номер</button></p>';
-    h+='<div class="lfrow"><div class="f"><label for="lcode">Код для входу</label><input id="lcode" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="'+esc(L.code)+'"></div>';
-    h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Перевіряю…':'Увійти')+'</button></div>';
-    if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
-    h+='<p class="gnote" id="rsnd">'+(left>0?'Надіслати код ще раз можна через '+left+' с':'<button type="button" class="linkbtn" data-act="lresend">Надіслати код ще раз</button>')+'</p></form>';
+  var L=S.login, g=glass?' glass':'', h='', err=L.err?'<div class="alert err" role="alert">'+esc(L.err)+'</div>':'';
+  if(!ORDERS_URL){
+    h+='<form id="testf" class="lform'+g+'" novalidate><div class="lfrow">';
+    h+='<div class="f"><label for="lname">Ваше ім’я</label><input id="lname" type="text" maxlength="80" autocomplete="off" value="'+esc(L.name)+'"></div>';
+    h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
+    h+='<button class="btn big" type="submit">Увійти до прайсу</button>'+err+'<p class="gnote">Тестова версія: вхід лише за номером, без SMS.</p></form>';
     return h;
   }
-  h+='<form id="loginf" class="lform'+(glass?' glass':'')+'" novalidate><div class="lfrow">';
-  h+='<div class="f"><label for="lname">Ваше ім’я</label><input id="lname" type="text" maxlength="80" autocomplete="off" placeholder="Як до вас звертатися" value="'+esc(L.name)+'"></div>';
-  h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
-  h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Надсилаю код…':(ORDERS_URL?'Отримати код':'Увійти до прайсу'))+'</button>';
-  if(L.err) h+='<div class="alert err" role="alert">'+esc(L.err)+'</div>';
-  h+='<p class="gnote">'+(ORDERS_URL?'Надішлемо код для входу на цей номер.':'Тестова версія: вхід лише за номером, без SMS.')+'</p></form>';
+  if(L.mode==='reset') h+='<div class="ltabs one"><span class="ltitle">Відновлення пароля</span></div>';
+  else h+='<div class="ltabs" role="tablist" aria-label="Вхід або реєстрація">'+
+    '<button type="button" role="tab" class="ltab'+(L.mode==='in'?' on':'')+'" aria-selected="'+(L.mode==='in')+'" data-act="lmode" data-m="in">Вхід</button>'+
+    '<button type="button" role="tab" class="ltab'+(L.mode==='reg'?' on':'')+'" aria-selected="'+(L.mode==='reg')+'" data-act="lmode" data-m="reg">Реєстрація</button></div>';
+  if(L.mode==='in'){
+    h+='<form id="pwf" class="lform'+g+'" novalidate><div class="lfrow">';
+    h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div>';
+    h+=pwField('lpass','Пароль',L.pw,'current-password')+'</div>';
+    h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Перевіряю…':'Увійти')+'</button>'+err;
+    h+='<p class="gnote"><button type="button" class="linkbtn" data-act="lmode" data-m="reset">Забули пароль?</button> · Ще не маєте пароля? <button type="button" class="linkbtn" data-act="lmode" data-m="reg">Зареєструйтеся</button></p></form>';
+    return h;
+  }
+  if(L.step==='form'){
+    h+='<form id="'+(L.mode==='reg'?'regf':'resf')+'" class="lform'+g+'" novalidate><div class="lfrow'+(L.mode==='reg'?'':' one')+'">';
+    if(L.mode==='reg') h+='<div class="f"><label for="lname">Ваше ім’я</label><input id="lname" type="text" maxlength="80" autocomplete="off" placeholder="Як до вас звертатися" value="'+esc(L.name)+'"></div>';
+    h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
+    h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Надсилаю код…':'Отримати код')+'</button>'+err;
+    h+='<p class="gnote">'+(L.mode==='reg'?'Надішлемо код у SMS — так номер прив’яжеться до вашого акаунта. Далі ви придумаєте пароль.':'Надішлемо код у SMS на номер, з яким ви реєструвалися.')+
+      ' <button type="button" class="linkbtn" data-act="lmode" data-m="in">'+(L.mode==='reg'?'Уже маєте пароль? Увійти':'Повернутися до входу')+'</button></p></form>';
+    return h;
+  }
+  var left=Math.max(0, Math.ceil((L.resendAt-Date.now())/1000));
+  h+='<form id="'+(L.mode==='reg'?'reg2f':'res2f')+'" class="lform'+g+'" novalidate>';
+  h+='<p class="lsent">Код надіслано '+(L.ch==='viber'?'у Viber (або SMS, якщо Viber немає)':'в SMS')+' на <b>'+esc(phoneFmt(L.phone))+'</b>. <button type="button" class="linkbtn" data-act="lback">Змінити номер</button></p>';
+  h+='<div class="lfrow one"><div class="f"><label for="lcode">Код з SMS</label><input id="lcode" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="'+esc(L.code)+'"></div></div>';
+  h+='<div class="lfrow">'+pwField('lpass', L.mode==='reg'?'Придумайте пароль':'Новий пароль', L.pw, 'new-password')+pwField('lpass2','Повторіть пароль',L.pw2,'new-password')+'</div>';
+  h+='<p class="lhint">'+PW_RULE+'</p>';
+  h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Зберігаю…':(L.mode==='reg'?'Зареєструватися':'Зберегти пароль і увійти'))+'</button>'+err;
+  h+='<p class="gnote" id="rsnd">'+(left>0?'Надіслати код ще раз можна через '+left+' с':'<button type="button" class="linkbtn" data-act="lresend">Надіслати код ще раз</button>')+'</p></form>';
   return h;
 }
 function viewLogin(){
@@ -1142,40 +1186,79 @@ function viewLoginGlass(){
 function loginErr(e, fallback){
   var m=e && e.message;
   return m==='too_many'?'Забагато спроб. Спробуйте пізніше або зателефонуйте 066-148-19-02.':
-    m==='sms_off'?'Вхід за кодом ще не налаштовано. Зателефонуйте 066-148-19-02.':
+    m==='sms_off'?'SMS ще не налаштовано. Зателефонуйте 066-148-19-02.':
+    m==='sms_fail'?'Не вдалося надіслати SMS. Спробуйте ще раз за хвилину.':
     m==='bad_phone'?'Перевірте номер телефону.':
+    m==='bad_name'?'Вкажіть ім’я.':
     m==='bad_code'?'Невірний код. Перевірте повідомлення і спробуйте ще раз.':
     m==='expired'?'Код застарів. Надішліть новий.':
-    m==='tries'?'Забагато невдалих спроб. Надішліть новий код.':fallback;
+    m==='tries'?'Забагато невдалих спроб. Надішліть новий код.':
+    m==='bad_login'?'Невірний номер або пароль. Якщо ви ще не створювали пароль на цьому сайті — натисніть «Реєстрація».':
+    m==='locked'?'Забагато невдалих спроб — вхід для цього номера призупинено на 15 хвилин. Можна відновити пароль через «Забули пароль?».':
+    m==='exists'?'Цей номер уже зареєстровано. Увійдіть з паролем або відновіть пароль.':
+    m==='no_account'?'Цей номер ще не зареєстровано. Натисніть «Реєстрація».':
+    (m==='pw_short'||m==='pw_weak'||m==='pw_long')?PW_RULE+' Пароль не може бути вашим номером телефону.':
+    m==='old_site'?'Сайт оновився — оновіть сторінку (Ctrl+F5).':fallback;
 }
-function submitLogin(){
-  var L=S.login, ph=$('lphone').value, nm=($('lname').value||'').trim(); L.phone=ph; L.name=nm; L.err='';
-  if(nm.length<2){ L.err='Вкажіть ім’я — так менеджер знатиме, як до вас звертатися.'; return render(function(){ $('lname').focus(); }); }
+function pwCheck(pw, ph){
+  if(pw.length<8 || pw.length>100 || !/[A-Za-zА-Яа-яЁёІіЇїЄєҐґ]/.test(pw) || !/\d/.test(pw)) return PW_RULE;
+  var d=digits(ph); if(d.length>=9 && digits(pw).indexOf(d.slice(-9))>=0) return 'Пароль не може бути вашим номером телефону.';
+  return '';
+}
+function lval(id){ var el=$(id); return el?el.value:''; }
+function lfail(L, e, fallback, focus){ L.sending=false; L.err=loginErr(e, fallback); render(function(){ var f=$(focus); if(f) f.focus(); }); }
+/* тестова сторінка без скрипта */
+function submitTest(){
+  var L=S.login, ph=lval('lphone'), nm=lval('lname').trim(); L.phone=ph; L.name=nm; L.err='';
+  if(nm.length<2){ L.err='Вкажіть ім’я.'; return render(function(){ $('lname').focus(); }); }
   if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(function(){ $('lphone').focus(); }); }
-  if(!ORDERS_URL){ finishLogin(ph, nm, null); return; }
+  finishLogin(ph, nm, null);
+}
+/* вхід за паролем */
+function submitPw(){
+  var L=S.login, ph=lval('lphone'), pw=lval('lpass'); L.phone=ph; L.pw=pw; L.err='';
+  if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(function(){ $('lphone').focus(); }); }
+  if(!pw){ L.err='Введіть пароль.'; return render(function(){ $('lpass').focus(); }); }
+  L.sending=true; render();
+  sendToSheet({type:'login', phone:phoneFmt(ph), password:pw}).then(function(j){ finishLogin(ph, j.name||'', j.token); },
+    function(e){ L.pw=''; lfail(L, e, 'Не вдалося увійти. Спробуйте ще раз.', 'lpass'); });
+}
+/* реєстрація / забули пароль: крок 1 — код у SMS */
+function submitPhone(){
+  var L=S.login, ph=lval('lphone'); L.phone=ph; L.err='';
+  if(L.mode==='reg'){ L.name=lval('lname').trim(); if(L.name.length<2){ L.err='Вкажіть ім’я — так менеджер знатиме, як до вас звертатися.'; return render(function(){ $('lname').focus(); }); } }
+  if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(function(){ $('lphone').focus(); }); }
   requestCode();
 }
 function requestCode(){
   var L=S.login; L.sending=true; L.err=''; render();
-  sendToSheet({type:'code', phone:phoneFmt(L.phone), name:L.name}).then(function(j){
-    if(j && j.token){ L.sending=false; finishLogin(L.phone, j.name||L.name, j.token); return; }   /* номер без коду */
-    L.sending=false; L.ch=(j && j.ch==='viber')?'viber':'sms'; L.step='code'; L.code=''; L.resendAt=Date.now()+60000; render(function(){ var c=$('lcode'); if(c) c.focus(); }); resendTick();
-  }, function(e){ L.sending=false; L.err=loginErr(e,'Не вдалося надіслати код. Спробуйте ще раз.'); render(); });
+  var body=L.mode==='reg'?{type:'reg.code', phone:phoneFmt(L.phone), name:L.name}:{type:'reset.code', phone:phoneFmt(L.phone)};
+  sendToSheet(body).then(function(j){
+    L.sending=false; L.ch=(j && j.ch==='viber')?'viber':'sms'; L.step='code'; L.code=''; L.resendAt=Date.now()+60000;
+    render(function(){ var c=$('lcode'); if(c) c.focus(); }); resendTick();
+  }, function(e){ lfail(L, e, 'Не вдалося надіслати код. Спробуйте ще раз.', 'lphone'); });
 }
-function submitCode(){
-  var L=S.login, code=digits(($('lcode')||{}).value); L.code=code; L.err='';
-  if(code.length<4){ L.err='Введіть код із повідомлення.'; return render(function(){ $('lcode').focus(); }); }
+/* крок 2 — код + пароль */
+function submitNewPw(){
+  var L=S.login, code=digits(lval('lcode')), pw=lval('lpass'), pw2=lval('lpass2'); L.code=code; L.pw=pw; L.pw2=pw2; L.err='';
+  if(code.length<6){ L.err='Введіть 6 цифр коду з SMS.'; return render(function(){ $('lcode').focus(); }); }
+  var bad=pwCheck(pw, L.phone); if(bad){ L.err=bad; return render(function(){ $('lpass').focus(); }); }
+  if(pw!==pw2){ L.err='Паролі не збігаються.'; return render(function(){ $('lpass2').focus(); }); }
   L.sending=true; render();
-  sendToSheet({type:'verify', phone:phoneFmt(L.phone), code:code}).then(function(j){
-    L.sending=false; finishLogin(L.phone, j.name||L.name, j.token);
-  }, function(e){ L.sending=false; L.err=loginErr(e,'Не вдалося перевірити код. Спробуйте ще раз.'); L.code=''; render(function(){ var c=$('lcode'); if(c) c.focus(); }); });
+  sendToSheet({type:L.mode==='reg'?'reg.done':'reset.done', phone:phoneFmt(L.phone), code:code, password:pw}).then(function(j){
+    finishLogin(L.phone, j.name||L.name, j.token);
+  }, function(e){
+    var m=e && e.message;
+    if(m==='bad_code'||m==='expired'||m==='tries'){ L.code=''; lfail(L, e, '', 'lcode'); }
+    else if(m==='exists'||m==='no_account'){ L.sending=false; L.err=loginErr(e,''); L.mode=m==='exists'?'in':'reg'; L.step='form'; L.pw=''; L.pw2=''; render(); }
+    else lfail(L, e, 'Не вдалося зберегти пароль. Спробуйте ще раз.', 'lpass');
+  });
 }
 function finishLogin(ph, nm, token){
-  var L=S.login;
   S.session=local10(ph); S.token=token; S.tokenAt=token?Date.now():0; S.clientName=nm; loadUser();
   if(!S.form.phone) S.form.phone=phoneFmt(ph);
-  if(!S.form.name) S.form.name=nm;
-  S.login={step:'phone', name:'', phone:'', code:'', err:'', sending:false, resendAt:0};
+  if(!S.form.name && nm) S.form.name=nm;
+  S.login=blankLogin('in','');
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
   save(); go('catalog'); loadStock(true);
 }
@@ -2015,10 +2098,12 @@ function onClick(e){
   else if(a==='more'){ S.limit+=PAGE; rerenderList(); var g=$('grid'); var cards=g&&g.querySelectorAll('.card'); var nx=cards&&cards[S.limit-PAGE]; if(nx){ var f=nx.querySelector('button'); if(f) f.focus({preventScroll:true}); } }
   else if(a==='drawer'){ openDrawer(); }
   else if(a==='drawer-close'){ closeDrawer(b.tagName==='A'); }
-  else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
-  else if(a==='lback'){ S.login.step='phone'; S.login.err=''; render(function(){ $('lphone').focus(); }); }
+  else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lphone')||$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
+  else if(a==='lback'){ S.login.step='form'; S.login.err=''; S.login.pw=''; S.login.pw2=''; render(function(){ $('lphone').focus(); }); }
+  else if(a==='lmode'){ var L0=S.login, ph0=$('lphone')?$('lphone').value:L0.phone, nm0=$('lname')?$('lname').value:L0.name; S.login=blankLogin(b.getAttribute('data-m'),''); S.login.phone=ph0; S.login.name=nm0; render(function(){ var f=$(S.login.mode==='reg'?'lname':'lphone'); if(f) f.focus(); }); }
+  else if(a==='pweye'){ var fm=b.closest('form'), on=b.getAttribute('aria-pressed')!=='true'; if(fm) fm.querySelectorAll('.pwx input').forEach(function(x){ x.type=on?'text':'password'; }); fm.querySelectorAll('.pweye').forEach(function(x){ x.setAttribute('aria-pressed', on?'true':'false'); x.setAttribute('aria-label', on?'Сховати пароль':'Показати пароль'); x.classList.toggle('on', on); }); }
   else if(a==='lresend'){ if(Date.now()>=S.login.resendAt) requestCode(); }
-  else if(a==='logout'){ MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser(); S.login.phone=''; S.login.err=''; save(); go('login'); }
+  else if(a==='logout'){ MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; save(); try{ sessionStorage.removeItem(skey(S.session)); }catch(x){} if(S.token && ORDERS_URL) sendToSheet({type:'logout', token:S.token}).catch(function(){}); S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser(); S.login=blankLogin('in',''); save(); go('login'); }
   else if(a==='submit'){ submitOrder(); }
   else if(a==='xlsx-done'){ if(S.lastOrder) downloadOrder(S.lastOrder,'copymsg'); }
   else if(a==='xlsx-cart'){ if(S.cart.size) downloadOrder(buildOrder(true),'cartmsg'); }
@@ -2110,7 +2195,8 @@ function phoneMask(el){
   var n=0, i=0; while(i<f.length && n<before){ if(/\d/.test(f[i])) n++; i++; }
   try{ el.setSelectionRange(i,i); }catch(x){}
 }
-app.addEventListener('submit', function(e){ e.preventDefault(); if(e.target.id==='loginf') submitLogin(); if(e.target.id==='codef') submitCode(); });
+app.addEventListener('submit', function(e){ e.preventDefault(); var id=e.target.id;
+  if(id==='pwf') submitPw(); else if(id==='regf'||id==='resf') submitPhone(); else if(id==='reg2f'||id==='res2f') submitNewPw(); else if(id==='testf') submitTest(); });
 app.addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.matches('input[type=number][data-sku]')) e.target.blur(); });
 window.addEventListener('resize', measureTop);
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(measureTop);

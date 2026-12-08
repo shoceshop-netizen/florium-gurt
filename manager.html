@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PsKJ0c473yylcMdSoUQ+ju84Di5MLowoWf0PUb8SQ1A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9HuN/N9sOXfxx8IQ8xwERM/sw6BSr2wkmiAUvHc5rK4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -295,6 +295,23 @@ tr:last-child td{border-bottom:0}
 .phx span{padding:0 4px 0 12px;color:var(--muted);font-weight:700}
 .phx input{border:0;min-height:46px;flex:1;font-size:16px;outline:0;background:none;padding-right:10px}
 .err{color:var(--no);font-size:14px;font-weight:600}
+.pwb .eye{border:0;background:none;min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.pwb .eye.on{color:var(--green)}
+.pwb input{padding-left:12px}
+.imp{padding:18px;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.imp label{font-size:13px;font-weight:700;color:var(--muted)}
+.imp .igrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.imp .igrid>div{display:flex;flex-direction:column;gap:6px}
+.imp .chk{display:flex;gap:8px;align-items:center;color:var(--ink2);font-size:14px}
+.imp textarea{width:100%}
+.warnbox{background:#FFF3CD;border:1px solid #F0D98A;border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.tw{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:12px}
+.itab th,.itab td{padding:7px 10px;border-bottom:1px solid var(--line);font-size:13.5px;text-align:left}
+.itab th{position:sticky;top:0;background:#F3F7F4}
+.itab .ar{text-align:right;white-space:nowrap}
+.itot{margin:0;font-size:14px}
+.docs{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+@media (max-width:640px){.imp .igrid{grid-template-columns:1fr}}
 #print{display:none}
 @media (max-width:1000px){.ctiles{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.arr{grid-template-columns:1fr 1fr}.oc,.ln,.sc{grid-template-columns:1fr auto}.oc .mid,.ln .mid,.sc .mid{grid-column:1/-1;order:3}}
 @media (max-width:640px){.xpanel{margin-left:0;padding:10px}.rtb{width:100%;justify-content:space-between}.hbox{padding:10px 10px 14px}details.shd>summary{grid-template-columns:minmax(0,1fr) auto}.hrow .lbl{width:100%}.hrow .search{max-width:none!important;width:100%}.ctiles{grid-template-columns:1fr 1fr}.ct .n{font-size:22px}.stats{grid-template-columns:repeat(3,1fr)}.st b{font-size:19px}.ln2{grid-template-columns:1fr auto}.ln2 .acts{grid-column:1/-1;justify-content:flex-start}.shp{grid-template-columns:1fr}.shp .acts{justify-content:flex-start}.obox{margin:10px 8px}.shp{margin:10px 8px}.sfoot .btn{width:100%}.oc,.ln,.sc{grid-template-columns:1fr}.oc .mid,.ln .mid,.sc .mid{order:0}.tile{padding:14px 16px;gap:4px}.tile .n{font-size:28px}.oc .rt,.sc .rt{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}.ohead h1{font-size:20px}.act .btn{width:100%}.pkr{grid-template-columns:auto minmax(0,1fr) auto}.pkr .lb{grid-column:2/-1;justify-self:start}main{padding:14px 12px 150px}.top .in{padding:8px 12px;gap:8px}nav{order:3;width:100%}.me span{display:none}.tiles{grid-template-columns:1fr}.tile{min-height:0}.steps div{font-size:11px;padding:8px 4px}.actbar{padding:8px 12px}.actbar .hint{width:100%}.arr{grid-template-columns:1fr}.ln .acts{justify-content:flex-start}}
@@ -316,12 +333,12 @@ tr:last-child td{border-bottom:0}
 <div id="busy" hidden></div>
 <div id="print"></div>
 <script>
-var ORDERS_URL='https://script.google.com/macros/s/AKfycbw4mcSPwA-qimEVp8Lz3o5Zr3RBnKaxSGt_a6qhdcBjhHUonZOCEosaEjN3oWvLvF79/exec';
+var ORDERS_URL='https://script.google.com/macros/s/AKfycbwuYV22kHxZ0YR3B_FITtgQmWp_0A9H71kcReIovcCfRM20xX5oHin13f3D7JbCc9gT3A/exec';
 var CATALOG_URL='catalog.json';
 var SKEY='fgm1';
 var ST={token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, cc:{}, ccL:{}, need:[], q:'', sf:'pay', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
   order:null, edits:{}, add:[], editSku:null, cmSel:null, client:null, cship:{}, rsel:{}, catalog:null, arrPick:null, lastArr:null,
-  login:{step:'phone', name:'', phone:'', err:'', sending:false}};
+  login:{step:'pw', login:'', pw:'', err:'', sending:false}, imp:null, docs:null};
 
 /* кольори станів: один стан — один колір усюди */
 var OST={'Нове':['new','Нове — прийняти'],'Очікує поставки':['wait','Чекає поставки'],'Частково готове':['part','Частина готова'],'Готове до відправки':['ready','Готове до відправки'],
@@ -352,6 +369,7 @@ function legend(w,r,p,s,n){
   return '<div class="legend">'+a.join('')+'</div>';
 }
 var IC={
+  eye:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
   card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
@@ -359,7 +377,9 @@ var IC={
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
 };
-var ERR={too_many:'Забагато запитів, зачекайте хвилину.', bad_phone:'Перевірте номер телефону.', bad_code:'Невірний код.', expired:'Код застарів — отримайте новий.',
+var ERR={bad_login:'Невірний логін або пароль.', locked:'Забагато невдалих спроб — вхід призупинено на 15 хвилин.', must_change:'Придумайте новий пароль.',
+  pw_short:'Пароль: щонайменше 8 символів, літери й цифри.', pw_weak:'Пароль: щонайменше 8 символів, літери й цифри.', pw_long:'Пароль задовгий.', pw_same:'Новий пароль має відрізнятися від тимчасового.',
+  bad_name:'Вкажіть ім’я клієнта.', old_site:'Оновіть сторінку (Ctrl+F5).', too_many:'Забагато запитів, зачекайте хвилину.', bad_phone:'Перевірте номер телефону.', bad_code:'Невірний код.', expired:'Код застарів — отримайте новий.',
   tries:'Забагато спроб — отримайте новий код.', sms_off:'Вхід за кодом ще не налаштовано.', sms_fail:'Не вдалося надіслати код.', bad_order:'Перевірте дані.', server_error:'Помилка сервера, спробуйте ще раз.'};
 var BUSY=0; function busy(d){ BUSY=Math.max(0,BUSY+d); $('busy').hidden=!BUSY; }
 var TT=null; function toast(m,err){ var t=$('toast'); t.textContent=m; t.className=err?'err':''; t.hidden=false; clearTimeout(TT); TT=setTimeout(function(){ t.hidden=true; }, err?7000:4000); }
@@ -370,7 +390,7 @@ function api(type, data){
   return post(Object.assign({type:type, token:ST.token}, data||{})).then(function(j){ busy(-1);
       if(j && j.ok) return j;
       var e=j&&j.error;
-      if(e==='auth'||e==='forbidden'){ dropLogin(); render(); throw new Error(e==='forbidden'?'Цей номер не має доступу менеджера.':'Вхід закінчився — увійдіть знову.'); }
+      if(e==='auth'||e==='forbidden'){ dropLogin(); render(); throw new Error(e==='forbidden'?'Немає доступу менеджера.':'Вхід закінчився — увійдіть знову.'); }
       throw new Error((j&&j.message)||ERR[e]||'Помилка сервера, спробуйте ще раз.'); },
     function(){ busy(-1); throw new Error('Немає зв’язку з сервером. Перевірте інтернет.'); });
 }
@@ -379,7 +399,7 @@ function dropLogin(){ ST.token=''; ST.D={}; ST.order=null; ST.client=null; try{ 
 function loadLogin(){ try{ var o=JSON.parse(sessionStorage.getItem(SKEY)||'null'); if(o&&o.t){ ST.token=o.t; ST.name=o.n||''; ST.phone=o.p||''; } }catch(e){} }
 
 /* ---------- маршрути ---------- */
-var TABS=[['clients','Клієнти'],['ships','Відправки'],['stock','Склад і закупівля']];
+var TABS=[['clients','Клієнти'],['ships','Відправки'],['stock','Склад і закупівля'],['import','Excel → замовлення']];
 function go(h){ if(location.hash==='#'+h) route(); else location.hash=h; }
 function route(){
   var h=decodeURIComponent((location.hash||'').slice(1)), m=/^(\w+)(?:=(.*))?$/.exec(h)||[];
@@ -389,7 +409,8 @@ function route(){
   if(r==='home'||r==='orders'||r==='ready'){ location.replace('#clients'+(r==='ready'?'=ready':'')); return; }
   if(r==='clients') p=Promise.all([api('m.orders'),api('m.ships')]).then(function(a){ ST.D.orders=a[0].orders; ST.D.ships=a[1].ships; ST.cc={}; });
   else if(r==='order') p=api('m.order',{no:ST.arg}).then(function(j){ setOrder(j.order); });
-  else if(r==='client') p=api('m.client',{phone:ST.arg}).then(function(j){ setClient(j.client); });
+  else if(r==='client'){ ST.docs=null; p=Promise.all([api('m.client',{phone:ST.arg}), api('m.docs',{phone:ST.arg}).catch(function(){ return {}; })]).then(function(a){ setClient(a[0].client); ST.docs=a[1].docs||null; }); }
+  else if(r==='import'){ p=loadCat().then(function(){}); }
   else if(r==='ships') p=api('m.ships').then(function(j){ ST.D.ships=j.ships; });
   else if(r==='stock') p=Promise.all([api('m.stock'),api('m.buy')]).then(function(a){ ST.D.stock=a[0].stock; ST.D.arrivals=a[0].arrivals; ST.D.buy=a[1].rows; });
   else { location.replace('#clients'); return; }
@@ -432,6 +453,7 @@ function render(){
   else if(ST.route==='client') h=ST.client&&ST.client.phone===ST.arg?viewClient():wait();
   else if(ST.route==='ships') h=ST.D.ships?viewShips():wait();
   else if(ST.route==='stock') h=ST.D.stock?viewStock():wait();
+  else if(ST.route==='import') h=viewImport();
   else h=ST.D.orders&&ST.D.ships?viewClients():wait();
   var a=document.activeElement, keep=a&&a.id&&/^(cs|sq|bq|cq|pq|aq|hq)$/.test(a.id)?{id:a.id,s:a.selectionStart}:null;
   $('app').innerHTML=h;
@@ -441,18 +463,133 @@ function render(){
 }
 function wait(){ return '<div class="empty">Завантаження…</div>'; }
 
+function pwBox(id, label, ac){
+  return '<label for="'+id+'">'+label+'</label><div class="phx pwb"><input id="'+id+'" type="password" maxlength="100" autocomplete="'+ac+'" autocapitalize="off" spellcheck="false" required>'+
+    '<button type="button" class="eye" data-act="eye" aria-label="Показати пароль">'+IC.eye+'</button></div>';
+}
 function viewLogin(){
   var L=ST.login;
-  var h='<div class="login"><h1>Кабінет менеджера</h1><p class="sub" style="font-size:14px">Вхід за номером телефону з кодом.</p>';
-  if(L.step==='phone'){
-    h+='<form id="lf"><label for="ln">Ваше ім’я</label><input class="inp" id="ln" autocomplete="name" maxlength="60" value="'+esc(L.name)+'" required>'+
-      '<label for="lp">Номер телефону</label><div class="phx"><span>+38</span><input id="lp" inputmode="tel" autocomplete="off" placeholder="0XX XXX XX XX" value="'+esc(L.phone)+'" required></div>'+
-      (L.err?'<div class="err">'+esc(L.err)+'</div>':'')+'<button class="btn" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Надсилаю…':'Отримати код')+'</button></form>';
+  var h='<div class="login"><h1>Кабінет менеджера</h1>';
+  if(L.step==='pw'){
+    h+='<p class="sub" style="font-size:14px">Вхід за логіном і паролем.</p><form id="lf"><label for="ll">Логін</label><input class="inp" id="ll" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="32" value="'+esc(L.login)+'" required>'+
+      pwBox('lpw','Пароль','current-password')+
+      (L.err?'<div class="err">'+esc(L.err)+'</div>':'')+'<button class="btn" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Перевіряю…':'Увійти')+'</button>'+
+      '<p class="sub" style="font-size:13px;margin:4px 0 0">Немає логіна або забули пароль — зверніться до власника: він видасть новий тимчасовий пароль.</p></form>';
   } else {
-    h+='<form id="cf"><p>Код для <b>+38'+esc(L.phone)+'</b></p><label for="lc">Код</label><input class="inp" id="lc" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>'+
-      (L.err?'<div class="err">'+esc(L.err)+'</div>':'')+'<button class="btn" type="submit"'+(L.sending?' disabled':'')+'>Увійти</button><button type="button" class="btn ghost" data-act="lback">Змінити номер</button></form>';
+    h+='<p class="sub" style="font-size:14px">Перший вхід для <b>'+esc(L.login)+'</b>: придумайте свій пароль. Тимчасовий після цього перестане діяти.</p><form id="nf">'+
+      pwBox('np1','Новий пароль','new-password')+pwBox('np2','Повторіть пароль','new-password')+
+      '<p class="sub" style="font-size:13px;margin:0">Щонайменше 8 символів, літери й цифри.</p>'+
+      (L.err?'<div class="err">'+esc(L.err)+'</div>':'')+'<button class="btn" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Зберігаю…':'Зберегти і увійти')+'</button><button type="button" class="btn ghost" data-act="lback">Назад</button></form>';
   }
   return h+'</div>';
+}
+
+/* ---------- замовлення з Excel ---------- */
+var CAT=null, XLP=null, RATE=50, MIN=250;
+function disc(t){ return t>15000?10:t>8000?8:t>4000?6:t>1500?4:t>800?2:0; }
+function loadCat(){
+  if(!CAT) CAT=fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error('Не вдалося завантажити прайс.'); return r.json(); }).then(function(D){
+    var m={}; D.items.forEach(function(it){ it.v.forEach(function(v){ m[String(v[0])]={it:it, v:v}; }); }); D.SKU=m; return D; }).catch(function(e){ CAT=null; throw e; });
+  return CAT;
+}
+function loadXL(){
+  if(window.ExcelJS) return Promise.resolve();
+  if(!XLP) XLP=new Promise(function(ok,no){ var sc=document.createElement('script'); sc.src='exceljs.min.js'; sc.onload=ok; sc.onerror=function(){ XLP=null; no(new Error('Не вдалося завантажити модуль Excel.')); }; document.head.appendChild(sc); });
+  return XLP;
+}
+function cellText(c){ var v=c&&c.value; if(v==null) return ''; if(typeof v==='object'){ if(v.result!=null) return String(v.result); if(v.richText) return v.richText.map(function(x){ return x.text; }).join(''); if(v.text) return String(v.text); } return String(c.text!=null&&c.text!==''?c.text:v); }
+function parseOrderXlsx(buf, D){
+  var wb=new window.ExcelJS.Workbook();
+  return wb.xlsx.load(buf).then(function(){
+    var out=null;
+    wb.worksheets.forEach(function(ws){
+      if(out) return;
+      var hr=0, cs=0, cq=0;
+      for(var r=1; r<=Math.min(ws.rowCount, 80) && !hr; r++){
+        var row=ws.getRow(r), a=0, q=0;
+        row.eachCell({includeEmpty:false}, function(c, col){ var t=cellText(c).toLowerCase(); if(!a && /артикул/.test(t)) a=col; if(/замовлен/.test(t) && (!q || /упак/.test(t))) q=col; });
+        if(a && q){ hr=r; cs=a; cq=q; }
+      }
+      if(!hr) return;
+      var agg={}, order=[], warn=[], rowsN=0;
+      for(var r2=hr+1; r2<=ws.rowCount; r2++){
+        var rw=ws.getRow(r2), sku=cellText(rw.getCell(cs)).replace(/\D/g,''), qt=cellText(rw.getCell(cq)).replace(/\s/g,'').replace(',','.');
+        var q2=Math.floor(Number(qt)||0);
+        if(!sku || q2<=0) continue;
+        rowsN++;
+        if(!D.SKU[sku]){ warn.push('Рядок '+r2+': артикулу '+sku+' немає в прайсі ('+q2+' уп.) — пропущено.'); continue; }
+        if(!agg[sku]){ agg[sku]=0; order.push(sku); }
+        agg[sku]+=q2;
+      }
+      out={sheet:ws.name, header:hr, rows:rowsN, warn:warn, lines:order.map(function(sku){
+        var x=D.SKU[sku], it=x.it, v=x.v, q=agg[sku];
+        return {sku:sku, orig:v[6]||'', note:v[7]||'', name:(it.s?it.s+' ':'')+it.t, category:D.cats[it.c], packing:v[1]===0?'Дрібний гурт':'Ящик', size:v[2], pcs_in_pack:v[3], price_pc:v[4], price_pack:v[5], packs:q, sum:Math.round(q*v[5]*100)/100};
+      })};
+    });
+    if(!out) throw new Error('У файлі не знайшов заголовків «Артикул» і «Замовлення (упаковки)». Потрібен прайс у форматі сайту (.xlsx).');
+    return out;
+  });
+}
+function impTotals(I){
+  var sum=0, packs=0; I.lines.forEach(function(l){ sum+=l.sum; packs+=l.packs; });
+  var d=disc(sum), pp=(I.prepay && sum>=MIN)?2:0, sv=sum*d/100, psv=sum*pp/100, fin=sum-sv-psv;
+  var r=function(n){ return Math.round(n*100)/100; };
+  return {sum:r(sum), packs:packs, discount_pct:d, discount:r(sv), prepay_discount_pct:pp, prepay_discount:r(psv), total:r(fin), uah_estimate:r(fin*RATE), rate:RATE};
+}
+function viewImport(){
+  var I=ST.imp||(ST.imp={phone:'', name:'', prepay:false, comment:'', file:'', lines:[], warn:[], err:'', busy:false, done:null});
+  var h='<div class="ohead"><h1>Замовлення з Excel</h1></div><p class="lead">Клієнт надіслав прайс із заповненою колонкою «Замовлення (упаковки)» — завантажте файл сюди. Ціни й назви беруться з актуального прайсу сайту, а замовлення запишеться так само, як із сайту: у «Замовлення», в «Оригінал» і «Підтвердження» клієнта.</p>';
+  if(I.done){
+    var d=I.done.docs||{};
+    h+='<div class="box imp"><h2 style="margin:0 0 8px">Записано замовлення № '+esc(I.done.number)+'</h2><p class="sub">'+esc(I.done.client)+'</p><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
+      (d.folder?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.folder)+'">Папка клієнта</a>':'')+(d.orig?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.orig)+'">Оригінал</a>':'')+
+      (d.conf?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.conf)+'">Підтвердження</a>':'')+'<a class="btn sm" href="#order='+esc(I.done.number)+'">Відкрити замовлення</a><button type="button" class="btn sm ghost" data-act="impnew">Ще одне з Excel</button></div></div>';
+    return h;
+  }
+  h+='<form id="impf" class="box imp"><div class="igrid"><div><label for="ip">Телефон клієнта</label><div class="phx"><span>+38</span><input id="ip" inputmode="tel" autocomplete="off" placeholder="0XX XXX XX XX" value="'+esc(I.phone)+'"></div></div>'+
+    '<div><label for="in">Прізвище та ім’я клієнта</label><input class="inp" id="in" maxlength="80" autocomplete="off" value="'+esc(I.name)+'"></div></div>'+
+    '<label for="if">Файл замовлення (.xlsx)</label><input id="if" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">'+
+    (I.file?'<p class="sub">Файл: <b>'+esc(I.file)+'</b></p>':'')+
+    '<label class="chk"><input type="checkbox" id="ipp"'+(I.prepay?' checked':'')+'> Повна передплата (−2%)</label>'+
+    '<label for="ic">Коментар до замовлення</label><textarea id="ic" rows="2" maxlength="500">'+esc(I.comment)+'</textarea>';
+  if(I.warn.length) h+='<div class="warnbox">'+I.warn.map(function(w){ return '<div>'+esc(w)+'</div>'; }).join('')+'</div>';
+  if(I.lines.length){
+    var t=impTotals(I);
+    h+='<div class="tw"><table class="itab"><thead><tr><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="ar">Уп.</th><th class="ar">Ціна за уп.</th><th class="ar">Сума</th></tr></thead><tbody>'+
+      I.lines.map(function(l){ return '<tr><td>'+esc(l.sku)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.packing)+'</td><td>'+esc(l.size)+'</td><td class="ar">'+int(l.packs)+'</td><td class="ar">'+fmt(l.price_pack)+'</td><td class="ar">'+fmt(l.sum)+'</td></tr>'; }).join('')+
+      '</tbody></table></div><p class="itot">Позицій: <b>'+I.lines.length+'</b> · упаковок: <b>'+int(t.packs)+'</b> · сума: <b>'+fmt(t.sum)+'</b>'+(t.discount_pct?' · знижка −'+t.discount_pct+'%':'')+(t.prepay_discount_pct?' · передплата −2%':'')+' · до сплати: <b>'+fmt(t.total)+'</b>'+(t.sum<MIN?' <span class="err">(менше мінімальних '+MIN+')</span>':'')+'</p>';
+  }
+  if(I.err) h+='<div class="err">'+esc(I.err)+'</div>';
+  h+='<button class="btn" type="submit"'+(I.busy||!I.lines.length?' disabled':'')+'>'+(I.busy?'Записую…':'Записати замовлення')+'</button></form>';
+  return h;
+}
+function impRead(){ var I=ST.imp; if(!I) return; var a=$('ip'), b=$('in'), c=$('ic'), d=$('ipp'); if(a) I.phone=a.value; if(b) I.name=b.value; if(c) I.comment=c.value; if(d) I.prepay=d.checked; }
+function impFile(f){
+  var I=ST.imp; impRead(); I.err=''; I.warn=[]; I.lines=[]; I.file=f?f.name:''; if(!f){ render(); return; }
+  if(!/\.xlsx$/i.test(f.name)){ I.err='Потрібен файл .xlsx (Excel). Старий формат .xls спершу збережіть як .xlsx.'; render(); return; }
+  I.busy=true; render();
+  Promise.all([loadXL(), loadCat(), f.arrayBuffer()]).then(function(a){ return parseOrderXlsx(a[2], a[1]); }).then(function(res){
+    I.busy=false; I.lines=res.lines; I.warn=res.warn;
+    if(!res.lines.length) I.err='У файлі немає позицій із замовленням (колонка «Замовлення (упаковки)» порожня).';
+    render();
+  }).catch(function(e){ I.busy=false; I.err=(e&&e.message)||'Не вдалося прочитати файл.'; render(); });
+}
+function impSubmit(){
+  var I=ST.imp; impRead(); I.err='';
+  var d=I.phone.replace(/\D/g,'').replace(/^38/,'').slice(-10);
+  if(!/^0\d{9}$/.test(d)){ I.err='Телефон має бути з 10 цифр: 0XX XXX XX XX.'; render(); return; }
+  if(I.name.trim().length<2){ I.err='Вкажіть прізвище та ім’я клієнта.'; render(); return; }
+  if(!I.lines.length){ I.err='Спершу завантажте файл.'; render(); return; }
+  var t=impTotals(I);
+  I.busy=true; render();
+  api('m.import',{phone:'+38'+d, name:I.name.trim(), lines:I.lines, totals:t, comment:I.comment.trim(), substitution_allowed:true,
+    payment:t.prepay_discount_pct?'Повна передплата (−2%)':'Передоплата 40%, решта 60% перед відправкою'}).then(function(j){
+    I.busy=false; I.done={number:j.number, docs:j.docs, client:I.name.trim()+' · +38'+d}; render(); toast('Замовлення № '+j.number+' записано.');
+  }).catch(function(e){ I.busy=false; I.err=e.message; render(); });
+}
+function docsBar(){
+  var d=ST.docs; if(!d) return '';
+  return '<div class="docs">'+(d.folder?'<a class="lb" target="_blank" rel="noopener" href="'+esc(d.folder)+'">Папка клієнта</a>':'')+(d.orig?'<a class="lb" target="_blank" rel="noopener" href="'+esc(d.orig)+'">Оригінал</a>':'')+(d.conf?'<a class="lb" target="_blank" rel="noopener" href="'+esc(d.conf)+'">Підтвердження</a>':'')+'</div>';
 }
 
 /* ---------- клієнти: головний список ---------- */
@@ -627,7 +764,7 @@ function viewClient(){
   var c=ST.client, P=clientParts(), S=P.S;
   var h='<a class="back" href="#clients">← Усі клієнти</a>';
   h+='<div class="ohead"><h1>'+esc(c.name||c.phone)+'</h1><a href="tel:+38'+esc(c.phone)+'" class="btn sm ghost">'+esc(c.phone)+'</a>'+
-    (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>';
+    (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>'+docsBar();
   h+='<p class="lead" style="margin:6px 0 0">'+esc([c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · '))+'</p>';
   /* зведення */
   var stats=[['s1','c-new',S.new,'нові, не прийняті'],['s2','c-wait',S.wait,'чекають поставки'],['s3','c-ready',S.ready,'готово до відправки'],['s4','c-pick',S.pick,'у відправках'],['s5','c-sent',S.sent,'відправлено'],['s6','c-no',S.no,'не буде']];
@@ -1020,10 +1157,10 @@ function pickDone(){
 }
 
 function printShip(s){
-  var packs=0, rows=s.lines.map(function(l,i){ packs+=l.qty; return '<tr><td>'+(i+1)+'</td><td>'+esc(l.sku)+'</td><td>'+esc(l.name)+'</td><td>'+esc([l.packing,l.size].filter(String).join(' · '))+'</td><td>'+esc(l.order)+'</td><td class="r">'+int(l.qty)+'</td><td style="width:36pt"></td></tr>'; }).join('');
+  var packs=0, rows=s.lines.map(function(l,i){ packs+=l.qty; return '<tr><td>'+(i+1)+'</td><td>'+esc(l.sku)+'</td><td>'+esc(l.name)+'</td><td>'+esc([l.packing,l.size].filter(String).join(' · '))+'</td><td>'+esc(l.order)+'</td><td class="ar">'+int(l.qty)+'</td><td style="width:36pt"></td></tr>'; }).join('');
   $('print').innerHTML='<h1>Лист відбору '+esc(s.no)+'</h1><div class="meta"><b>Клієнт</b><span>'+esc(s.client)+' · '+esc(s.rphone||s.phone)+'</span><b>Доставка</b><span>'+esc([s.delivery,s.city,s.point].filter(String).join(', '))+'</span>'+
     '<b>Замовлення</b><span>'+esc(s.orders)+'</span><b>Створено</b><span>'+esc(dt(s.created))+'</span>'+(s.comment?'<b>Коментар</b><span>'+esc(s.comment)+'</span>':'')+(s.ttn?'<b>ТТН</b><span>'+esc(s.ttn)+'</span>':'')+'</div>'+
-    '<table><thead><tr><th>№</th><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Замовлення</th><th class="r">К-сть</th><th>✓</th></tr></thead><tbody>'+rows+'<tr><td colspan="5"><b>Разом</b></td><td class="r"><b>'+int(packs)+'</b></td><td></td></tr></tbody></table><div class="sign"><span>Зібрав: ____________</span><span>Перевірив: ____________</span></div>';
+    '<table><thead><tr><th>№</th><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Замовлення</th><th class="ar">К-сть</th><th>✓</th></tr></thead><tbody>'+rows+'<tr><td colspan="5"><b>Разом</b></td><td class="ar"><b>'+int(packs)+'</b></td><td></td></tr></tbody></table><div class="sign"><span>Зібрав: ____________</span><span>Перевірив: ____________</span></div>';
   setTimeout(function(){ window.print(); }, 60);
 }
 
@@ -1052,23 +1189,30 @@ document.addEventListener('submit', function(ev){
   ev.preventDefault();
   var L=ST.login;
   if(ev.target.id==='lf'){
-    L.name=$('ln').value.trim(); L.phone=$('lp').value.replace(/\D/g,'').replace(/^38/,'').slice(-10);
-    if(L.name.length<2){ L.err='Вкажіть ім’я.'; render(); return; }
-    if(!/^0\d{9}$/.test(L.phone)){ L.err='Номер має бути з 10 цифр: 0XX XXX XX XX.'; render(); return; }
+    L.login=$('ll').value.trim().toLowerCase(); L.pw=$('lpw').value;
+    if(!/^[a-z0-9._-]{3,32}$/.test(L.login)){ L.err='Логін — латинські літери, цифри, крапка або дефіс.'; render(); return; }
+    if(!L.pw){ L.err='Введіть пароль.'; render(); return; }
     L.err=''; L.sending=true; render();
-    post({type:'code',phone:'+38'+L.phone,name:L.name}).then(function(j){ L.sending=false; if(j&&j.ok){ if(j.token) L.err='Цей номер не має доступу менеджера.'; else L.step='code'; } else L.err=ERR[j&&j.error]||'Не вдалося надіслати код.'; render(); var c=$('lc'); if(c) c.focus(); })
+    post({type:'mlogin', login:L.login, password:L.pw}).then(function(j){ L.sending=false;
+        if(j&&j.ok){ mDone(j); return; }
+        if(j&&j.error==='must_change'){ L.step='new'; L.err=''; render(); var n=$('np1'); if(n) n.focus(); return; }
+        L.pw=''; L.err=ERR[j&&j.error]||'Не вдалося увійти.'; render(); })
       .catch(function(){ L.sending=false; L.err='Немає зв’язку з сервером.'; render(); });
   }
-  if(ev.target.id==='cf'){
-    var code=$('lc').value.replace(/\D/g,''); L.sending=true; render();
-    post({type:'verify',phone:'+38'+L.phone,code:code}).then(function(j){ L.sending=false;
-        if(j&&j.ok&&j.role==='m'){ ST.token=j.token; ST.name=j.name||L.name; ST.phone=L.phone; saveLogin(); ST.login={step:'phone',name:'',phone:'',err:'',sending:false}; go('home'); return; }
-        if(j&&j.ok){ post({type:'logout',token:j.token}); L.err='Цей номер не має доступу менеджера.'; L.step='phone'; }
-        else L.err=ERR[j&&j.error]||'Не вдалося увійти.';
-        render(); })
+  if(ev.target.id==='nf'){
+    var a=$('np1').value, b=$('np2').value;
+    if(a.length<8 || !/[A-Za-zА-Яа-яЁёІіЇїЄєҐґ]/.test(a) || !/\d/.test(a)){ L.err=ERR.pw_weak; render(); return; }
+    if(a!==b){ L.err='Паролі не збігаються.'; render(); return; }
+    L.err=''; L.sending=true; render();
+    post({type:'mlogin', login:L.login, password:L.pw, newPassword:a}).then(function(j){ L.sending=false;
+        if(j&&j.ok){ mDone(j); toast('Пароль збережено.'); return; }
+        L.err=ERR[j&&j.error]||'Не вдалося зберегти пароль.'; if(j&&(j.error==='bad_login'||j.error==='locked')){ L.step='pw'; L.pw=''; } render(); })
       .catch(function(){ L.sending=false; L.err='Немає зв’язку з сервером.'; render(); });
   }
+  if(ev.target.id==='impf'){ impSubmit(); }
 });
+function mDone(j){ ST.token=j.token; ST.name=j.name||ST.login.login; ST.phone=j.login||ST.login.login; saveLogin(); ST.login={step:'pw', login:'', pw:'', err:'', sending:false}; go('clients'); }
+document.addEventListener('change', function(ev){ if(ev.target.id==='if'){ impFile(ev.target.files&&ev.target.files[0]); } });
 
 document.addEventListener('click', function(ev){
   var t=ev.target.closest('button,a[href^="#"]');
@@ -1130,7 +1274,9 @@ document.addEventListener('click', function(ev){
     return;
   }
   if((a=t.getAttribute('data-act'))){
-    if(a==='lback'){ ST.login.step='phone'; ST.login.err=''; render(); }
+    if(a==='lback'){ ST.login.step='pw'; ST.login.err=''; ST.login.pw=''; render(); }
+    if(a==='impnew'){ ST.imp=null; render(); }
+    if(a==='eye'){ var bx=t.closest('form'), shw=!t.classList.contains('on'); if(bx) bx.querySelectorAll('.pwb input').forEach(function(x){ x.type=shw?'text':'password'; }); if(bx) bx.querySelectorAll('.eye').forEach(function(x){ x.classList.toggle('on', shw); }); }
     else if(a==='save') save();
     else if(a==='undo'){ setOrder(ST.order); render(); }
     else if(a==='accept') save({status:'Прийняте'});
