@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xiC/ktRCy4Z/LGqcoNu2uEEJB23yK/9F3NTTX6sX81o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Z8/IChnUC9nBWadfHh+umIaJcpao+kENqn3SL7kQdIc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -794,6 +794,11 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 /* кабінет клієнта: стан замовлень і наявність */
 .mchip.stock{background:#DDF1E3;color:#1C5A2E;font-weight:700}
 small.stk{display:block;color:#1C5A2E;font-weight:700}
+.row.sea span{color:var(--muted);font-size:14px}.sdisc{font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.seabox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px;max-width:920px}
+.seabox>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.seabox span{font-size:12.5px;color:var(--muted);font-weight:600}.seabox b{font-size:20px;color:var(--forest)}.seabox small{font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.seabox{grid-template-columns:1fr}}
 .lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .mchip.box{background:var(--pink-t);color:var(--pink-d)}.mchip.pack{background:#E3F1E6;color:var(--green-d)}.mchip b{font-weight:800}
 .lpr{margin-top:6px;font-size:13.5px;color:var(--ink2)}.lpr b{color:var(--ink);font-weight:800}.lpr .art{color:var(--muted);font-size:12.5px;margin-left:8px;white-space:nowrap}
@@ -936,7 +941,7 @@ function load(){
 var LOGIN_MS=49.5*864e5, EXPIRED_MSG='Минуло 50 днів від входу — увійдіть ще раз. Ваш кошик збережено.';
 function loginExpired(){ return !!(ORDERS_URL && S.token && Date.now()-(S.tokenAt||0)>LOGIN_MS); }
 function expireLogin(msg){
-  MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
+  MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
   save();
   S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser();
   S.login=blankLogin('in', msg||EXPIRED_MSG);
@@ -978,31 +983,34 @@ var TERMS_STEPS=[[2,800,40],[4,1500,55],[6,4000,70],[8,8000,85],[10,15000,100]];
 function termsModalHTML(){
   var live=!!(S.session && D), t=live?totals():null, d=live?t.d:-1;
   var h='<button type="button" class="lb-x" aria-label="Закрити умови">'+I_X+'</button><h2 id="tmt">Умови співпраці</h2>';
-  h+='<section class="tm-sec"><h3>Знижка від обсягу замовлення</h3><div class="tstairs" role="img" aria-label="Знижка 2% від 800, 4% від 1 500, 6% від 4 000, 8% від 8 000, 10% від 15 000">'+
+  h+='<section class="tm-sec"><h3>Знижка від суми замовлень за сезон</h3><div class="tstairs" role="img" aria-label="Знижка 2% від 800, 4% від 1 500, 6% від 4 000, 8% від 8 000, 10% від 15 000">'+
     TERMS_STEPS.map(function(x){ var on=d===x[0]; return '<div class="tst'+(on?' on':'')+'" style="--h:'+x[2]+'%">'+(on?'<em>ваша знижка</em>':'')+'<b>−'+x[0]+'%</b><span>від '+int(x[1]).replace(/\s/g,'&nbsp;')+'</span></div>'; }).join('')+'</div>';
-  if(live){ var tt=tierText(t); h+='<p class="tm-now '+tt.cls+'">'+(t.sum?'У кошику '+fmt(t.sum)+' · ':'')+esc(tt.txt)+'</p>'; }
+  if(live){ var tt=tierText(t); h+='<p class="tm-now '+tt.cls+'">'+(t.base?'За сезон з кошиком '+fmt(t.grand)+' · ':t.sum?'У кошику '+fmt(t.sum)+' · ':'')+esc(tt.txt)+'</p>'; }
   h+='</section>';
   h+='<div class="tm-plus"><b>−2%</b><div><strong>Повна передплата передзамовлення</strong><span>Додається до знижки від обсягу. Діє лише для передзамовлення.</span></div></div>';
   h+='<ul class="tm-list">'+
-    '<li><i>'+I_COINS+'</i><span><b>250</b> — мінімальна сума замовлення</span></li>'+
+    '<li><i>'+I_COINS+'</i><span><b>250</b> — мінімальна сума замовлень за сезон: можна замовляти частинами</span></li>'+
     '<li><i>'+I_CARD+'</i><span><b>40% / 60%</b> — передоплата 40%, решта 60% перед відправкою зі складу в Україні</span></li>'+
     '<li><i>'+I_TRUCK+'</i><span>Доставка Новою Поштою після <b>15.03.2027</b>, за рахунок покупця</span></li>'+
     '<li><i>'+I_BOX20+'</i><span>Пакування дрібного гурту та ящиків — <b>безкоштовно</b></span></li></ul>';
   return h+'<button type="button" class="btn tm-ok">Зрозуміло</button>';
 }
 
+/* Сезон клієнта з сервера: скільки вже замовлено (не скасоване), знижка. Мінімум і знижка рахуються за весь сезон. */
+var SEA=null;
 function totals(){
   var sum=0, lines=0, packs=0;
   S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(!r||q<=0) return; sum+=q*r.v[5]; lines++; packs+=q; });
-  var d=disc(sum), sv=sum*d/100, pp=(S.form.prepay && sum>=MIN)?2:0, psv=sum*pp/100;
-  return {sum:sum, lines:lines, packs:packs, d:d, save:sv, pp:pp, psave:psv, fin:sum-sv-psv};
+  var base=(S.token&&SEA)?(Number(SEA.total)||0):0, grand=base+sum, mn=(SEA&&SEA.min!=null)?Number(SEA.min):MIN;
+  var d=disc(grand), sv=sum*d/100, pp=(S.form.prepay && grand>=mn && sum>0)?2:0, psv=sum*pp/100;
+  return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:pp, psave:psv, fin:sum-sv-psv};
 }
 function tierText(t){
-  if(t.sum===0) return {cls:'warn', txt:'Мінімальна сума замовлення — '+int(MIN)};
-  if(t.sum<MIN) return {cls:'warn', txt:'До мінімальної суми ще '+fmt(MIN-t.sum)};
+  if(t.grand===0) return {cls:'warn', txt:'Мінімум за сезон — '+int(t.min)};
+  if(t.grand<t.min) return {cls:'warn', txt:'До мінімуму за сезон ще '+fmt(t.min-t.grand)};
   var nx=null; for(var i=0;i<TIERS.length;i++){ if(TIERS[i][1]>t.d){ nx=TIERS[i]; break; } }
   if(!nx) return {cls:'', txt:'У вас максимальна знижка −10%'};
-  return {cls:'', txt:(t.d?'Знижка −'+t.d+'% · ':'')+'до −'+nx[1]+'% ще '+fmt(nx[0]-t.sum)};
+  return {cls:'', txt:(t.d?'Знижка −'+t.d+'% · ':'')+'до −'+nx[1]+'% ще '+fmt(nx[0]-t.grand)};
 }
 function setQty(sku,q){
   q=Math.max(0, Math.min(9999, Math.floor(Number(q)||0)));
@@ -1137,7 +1145,7 @@ function footer(){
   var links=S.session?'<a href="#catalog">Каталог</a><br><a href="#orders">Мої замовлення</a><br><a href="#cart">Оформлення замовлення</a>'+(ADMIN?'<br><a href="#table">Таблиця замовлень</a>':''):'<a href="#login">Вхід для клієнтів</a>';
   return '<footer class="ft"><div class="ftw"><p class="ft-big" aria-hidden="true">FLORIUM<span>.</span></p><div class="ft-cols">'+
     '<div><h3>Гуртовий відділ</h3><p><a href="tel:+380661481902">066-148-19-02</a><br><a href="mailto:plants@florium.com.ua">plants@florium.com.ua</a></p></div>'+
-    '<div><h3>Умови</h3><p>Мінімальна сума замовлення 250<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2027</p></div>'+
+    '<div><h3>Умови</h3><p>Мінімум 250 за сезон — можна замовляти частинами<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2027</p></div>'+
     '<div><h3>Кабінет</h3><p>'+links+'<br><button type="button" class="linkbtn" data-act="terms">Усі умови співпраці</button></p></div>'+
     '</div><div class="ft-bot"><span>Florium · гуртовий прайс весна 2027</span><span>© 2026 Florium</span></div></div></footer>';
 }
@@ -1147,7 +1155,7 @@ function stepper(sku,q,zero){
 function termsBand(){
   var st=[[2,800,36],[4,1500,52],[6,4000,68],[8,8000,84],[10,15000,100]];
   return '<section class="tband"><div class="wrap"><h2>Умови співпраці</h2><div class="tlay"><div class="tgrid">'+
-    '<div class="ttile"><b>250</b><span>Мінімальна сума замовлення</span></div>'+
+    '<div class="ttile"><b>250</b><span>Мінімальна сума за сезон</span></div>'+
     '<div class="ttile"><b>40 / 60</b><span>Передоплата 40%, решта 60% — перед відправкою зі складу в Україні</span></div>'+
     '<div class="ttile"><b>15.03</b><span>Доставка Новою Поштою після 15.03.2027, за рахунок покупця</span></div>'+
     '<div class="ttile"><b>0 грн</b><span>Пакування дрібного гурту та ящиків — безкоштовно</span></div>'+
@@ -1183,7 +1191,7 @@ function bentoHTML(){
     '<div class="bt fact"><b>'+int(totalPositions())+'</b><span>позицій у прайсі</span></div>'+
     '<div class="bt fact pk"><b>−10%</b><span>знижка від 15 000</span></div>'+
     ph(2,'')+ph(3,'bt-wide')+
-    '<div class="bt fact lf"><b>250</b><span>мінімальне замовлення</span></div>'+ph(4,'');
+    '<div class="bt fact lf"><b>250</b><span>мінімум за сезон</span></div>'+ph(4,'');
 }
 /* Вхід: дві вкладки.
    «Вхід» — номер + пароль. «Реєстрація» — ім'я + номер → код у SMS → код + пароль (номер прив'язується до акаунта).
@@ -1240,7 +1248,7 @@ function viewLogin(){
   if(HERO_STYLE==='glass') return viewLoginGlass();
   var h=header('auth')+'<main><section class="hero hero-pic" style="'+heroVars()+'"><div class="hgrid">';
   h+='<div class="intro"><span class="eyebrow">Весна 2027 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>'+
-    '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімальне замовлення</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
+    '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімум за сезон</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
   h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>'+loginFormHTML(false)+'</section>';
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
@@ -1252,7 +1260,7 @@ function viewLoginGlass(){
   h+='<span class="eyebrow">Весна 2027 · гуртовий прайс</span>';
   h+='<h1>Гуртові замовлення посадкового матеріалу</h1>';
   h+='<p class="glead"><b id="poscount">'+int(totalPositions())+'</b> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>';
-  h+='<ul class="gfacts"><li>мінімальне замовлення <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
+  h+='<ul class="gfacts"><li>мінімум за сезон <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
   h+=loginFormHTML(true);
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
@@ -1333,7 +1341,7 @@ function finishLogin(ph, nm, token){
   if(!S.form.phone) S.form.phone=phoneFmt(ph);
   if(!S.form.name && nm) S.form.name=nm;
   S.login=blankLogin('in','');
-  MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
+  MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
   save(); go('catalog'); loadStock(true); cartPull();
 }
 var RTM=null;
@@ -1483,19 +1491,19 @@ function listHTML(list){
 }
 function obarHTML(){
   var t=totals(), tt=tierText(t);
-  var h='<div class="owrap"><div class="osum"><small>'+(t.lines?plural(t.lines,'позиція','позиції','позицій')+' · '+t.packs+' уп.':'Кошик порожній')+'</small><b>'+fmt(t.sum)+'</b></div><div class="oladder"><div class="segs" aria-hidden="true">';
-  for(var i=1;i<LADDER.length;i++){ var lo=LADDER[i-1][0], hi=LADDER[i][0]; var f=t.sum>=hi?1:t.sum<=lo?0:(t.sum-lo)/(hi-lo); h+='<div><i style="transform:scaleX('+f.toFixed(3)+')"></i></div>'; }
+  var h='<div class="owrap"><div class="osum"><small>'+stripLbl(t)+'</small><b>'+fmt(t.sum)+'</b></div><div class="oladder"><div class="segs" aria-hidden="true">';
+  for(var i=1;i<LADDER.length;i++){ var lo=LADDER[i-1][0], hi=LADDER[i][0]; var f=t.grand>=hi?1:t.grand<=lo?0:(t.grand-lo)/(hi-lo); h+='<div><i style="transform:scaleX('+f.toFixed(3)+')"></i></div>'; }
   h+='</div><span class="otier '+tt.cls+'">'+esc(tt.txt)+'</span></div><a class="btn pink" href="#cart">Оформити замовлення</a></div>';
   return h;
 }
 /* discount scale in the sticky strip: equal steps between thresholds, a marker at the current sum */
 var MILES=[[250,'мін.',0],[800,'−2%',2],[1500,'−4%',4],[4000,'−6%',6],[8000,'−8%',8],[15000,'−10%',10]];
 function ladderPos(sum){ var pts=[0,250,800,1500,4000,8000,15000]; if(sum>=15000) return 1; for(var i=1;i<pts.length;i++){ if(sum<pts[i]) return ((i-1)+(sum-pts[i-1])/(pts[i]-pts[i-1]))/6; } return 1; }
-function mileOn(i,t){ return i===0 ? t.sum>=MIN : t.d>=MILES[i][2]; }
-function stripLbl(t){ return t.lines?plural(t.lines,'позиція','позиції','позицій')+' · '+t.packs+' уп.':'Кошик порожній'; }
+function mileOn(i,t){ return i===0 ? t.grand>=t.min : t.d>=MILES[i][2]; }
+function stripLbl(t){ return (t.lines?plural(t.lines,'позиція','позиції','позицій')+' · '+t.packs+' уп.':'Кошик порожній')+(t.base?' · за сезон '+fmt(t.grand):''); }
 function trackLbl(t,tt){ return 'Шкала знижки: '+(t.d?'зараз −'+t.d+'%':'знижки ще немає')+'. '+tt.txt; }
 function stripHTML(){
-  var t=totals(), tt=tierText(t), p=ladderPos(t.sum);
+  var t=totals(), tt=tierText(t), p=ladderPos(t.grand);
   var h='<div class="swrap"><div class="ssum"><small id="slbl">'+stripLbl(t)+'</small><b id="ssum">'+fmt(t.sum)+'</b><span class="stier '+tt.cls+'" id="stier">'+esc(tt.txt)+'</span></div>';
   h+='<div class="track" id="track" role="img" aria-label="'+esc(trackLbl(t,tt))+'"><div class="rail"><i id="sfill" style="transform:scaleX('+p.toFixed(4)+')"></i></div>';
   h+=MILES.map(function(m,i){ return '<span class="mile'+(i===MILES.length-1?' last':'')+(mileOn(i,t)?' on':'')+'" style="left:'+((i+1)/6*100).toFixed(3)+'%"><b>'+m[1]+'</b><i></i><small>'+int(m[0])+'</small></span>'; }).join('');
@@ -1504,7 +1512,7 @@ function stripHTML(){
 }
 function updateStrip(){
   var tr=$('track'); if(!tr) return;
-  var t=totals(), tt=tierText(t), p=ladderPos(t.sum), st=$('stier');
+  var t=totals(), tt=tierText(t), p=ladderPos(t.grand), st=$('stier');
   $('slbl').textContent=stripLbl(t); $('ssum').textContent=fmt(t.sum);
   st.textContent=tt.txt; st.className='stier '+tt.cls;
   $('sfill').style.transform='scaleX('+p.toFixed(4)+')';
@@ -1514,7 +1522,7 @@ function updateStrip(){
 }
 function annHTML(){
   if(S.annHidden) return '';
-  return '<div class="ann" id="ann"><div class="aw"><span><b>Знижка до −10%</b> від суми замовлення</span><span class="m2" aria-hidden="true">·</span><span class="m2">Пакування дрібного гурту та ящиків — безкоштовно</span><span class="m2" aria-hidden="true">·</span><span class="m2">Відправка Новою Поштою після 15.03.2027</span><button type="button" class="icon-btn x" data-act="ann-x" aria-label="Сховати оголошення">'+I_X+'</button></div></div>';
+  return '<div class="ann" id="ann"><div class="aw"><span><b>Знижка до −10%</b> від суми замовлень за сезон</span><span class="m2" aria-hidden="true">·</span><span class="m2">Пакування дрібного гурту та ящиків — безкоштовно</span><span class="m2" aria-hidden="true">·</span><span class="m2">Відправка Новою Поштою після 15.03.2027</span><button type="button" class="icon-btn x" data-act="ann-x" aria-label="Сховати оголошення">'+I_X+'</button></div></div>';
 }
 function viewCatalog(){
   var list=itemsForView();
@@ -1660,13 +1668,15 @@ function cartLinesHTML(){
   return h;
 }
 function summaryHTML(){
-  var t=totals(), ok=t.sum>=MIN;
+  var t=totals(), ok=t.sum>0&&t.grand>=t.min;
   var h='<h2>Підсумок</h2><div class="row"><span>Сума замовлення</span><b>'+fmt(t.sum)+'</b></div>';
-  if(t.d) h+='<div class="row"><span>Знижка від обсягу −'+t.d+'%</span><b class="pkt">−'+fmt(t.save)+'</b></div>';
+  if(t.base) h+='<div class="row sea"><span>Уже замовлено в цьому сезоні</span><span>'+fmt(t.base)+'</span></div>';
+  if(t.d) h+='<div class="row"><span>Знижка за сезон −'+t.d+'%</span><b class="pkt">−'+fmt(t.save)+'</b></div>';
   if(t.pp) h+='<div class="row"><span>Повна передплата −'+t.pp+'%</span><b class="pkt">−'+fmt(t.psave)+'</b></div>';
   h+='<div class="grand"><span>'+(t.d||t.pp?'Разом зі знижкою':'Разом')+'</span><b>'+fmt(t.fin)+'</b></div><div class="uah">≈ '+fmt(t.fin*RATE)+' грн</div>';
-  if(!ok) h+='<p class="need">Мінімальна сума замовлення — '+int(MIN)+'. Додайте ще '+fmt(MIN-t.sum)+'.</p>';
-  h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(ok?'':' disabled')+'><span><strong>Оплачу повну суму одразу</strong>Повна передплата передзамовлення — ще −2% до знижки від обсягу.</span><b class="b2">−2%</b></label>';
+  if(t.sum>0&&!ok) h+='<p class="need">Мінімальна сума замовлень за сезон — '+int(t.min)+'. Додайте ще '+fmt(t.min-t.grand)+'.</p>';
+  if(t.sum>0) h+='<p class="sdisc">Знижка рахується від суми всіх ваших замовлень за сезон'+(t.base?' (разом з цим — '+fmt(t.grand)+')':'')+'. Остаточно — після підтвердження менеджером. Можна замовляти частинами: мінімум '+int(t.min)+' — на весь сезон.</p>';
+  h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(ok?'':' disabled')+'><span><strong>Оплачу повну суму одразу</strong>Повна передплата передзамовлення — ще −2% до знижки за сезон.</span><b class="b2">−2%</b></label>';
   if(S.ferr._summary) h+='<div class="alert err" role="alert">'+esc(S.ferr._summary)+'</div>';
   h+='<button type="button" class="btn pink big" data-act="submit"'+(ok?'':' disabled')+'>Надіслати замовлення</button>';
   h+='<p class="paynote">'+(t.pp?'Оплата: 100% передплата після підтвердження замовлення.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
@@ -1709,7 +1719,8 @@ function submitOrder(){
   var F=S.form, E={}, t=totals();
   if(F.phone.trim() && !phoneOk(F.phone)) E.phone='Потрібно 10 цифр, наприклад 067 123 45 67';
   if(F.email && !/^\S+@\S+\.\S+$/.test(F.email)) E.email='Перевірте адресу';
-  if(t.sum<MIN) E._summary='Мінімальна сума замовлення — '+MIN+'. Додайте ще '+fmt(MIN-t.sum)+'.';
+  if(!(t.sum>0)) E._summary='Кошик порожній.';
+  else if(t.grand<t.min) E._summary='Мінімальна сума замовлень за сезон — '+t.min+'. Додайте ще '+fmt(t.min-t.grand)+'.';
   else if(Object.keys(E).length) E._summary='Перевірте позначені поля.';
   S.ferr=E;
   if(Object.keys(E).length){ render(function(){ var first=document.querySelector('.f.bad input'); if(first) first.focus(); }); return; }
@@ -1727,7 +1738,7 @@ function viewDone(){
   var dt=new Date(o.created);
   var h=header('done')+'<main class="done"><section class="receipt"><div class="rhero"><span class="okmark">'+I_OK+'</span><h1>Дякуємо! Замовлення прийнято</h1><p class="mgr">Наш менеджер зв’яжеться з вами</p><p style="margin:0;color:var(--ink2)">щоб підтвердити наявність сортів, узгодити оплату та доставку.</p><span class="no">'+(ORDERS_URL&&!o.sent&&!o.failed?'Надсилаю замовлення…':'Замовлення № '+esc(o.number))+' · '+dt.toLocaleDateString('uk-UA')+', '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
   h+='<div class="rlines">'+o.lines.map(function(l){ return '<div class="rl"><div><b>'+esc(l.name)+'</b><small>'+esc(l.packing)+' · '+esc(l.size)+' · '+esc(l.pcs_in_pack)+' шт</small></div><div style="display:flex;gap:20px;align-items:center"><span>'+qtyUnit(l.packs,l.packing)+'</span><b class="num" style="min-width:80px;text-align:right">'+fmt(l.sum)+'</b></div></div>'; }).join('')+(o.pictures_and_boxes?'<div class="rl"><div><b>Картинки і коробки</b></div></div>':'')+'</div>';
-  h+='<div class="rtot"><div class="row"><span>Сума замовлення</span><b>'+fmt(o.totals.sum)+'</b></div>'+(o.totals.discount_pct?'<div class="row"><span>Знижка від обсягу −'+o.totals.discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.discount)+'</b></div>':'')+(o.totals.prepay_discount_pct?'<div class="row"><span>Повна передплата −'+o.totals.prepay_discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.prepay_discount)+'</b></div>':'')+'<div class="grand"><b style="font:700 16px/1.2 var(--body)">Разом зі знижкою</b><b>'+fmt(o.totals.total)+'</b></div><div class="hint" style="text-align:right">≈ '+fmt(o.totals.uah_estimate)+' грн за курсом '+o.totals.rate+'</div><div class="hint" style="text-align:right">Оплата: '+esc(o.payment)+'</div></div>';
+  h+='<div class="rtot"><div class="row"><span>Сума замовлення</span><b>'+fmt(o.totals.sum)+'</b></div>'+(o.totals.discount_pct?'<div class="row"><span>Знижка за сезон −'+o.totals.discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.discount)+'</b></div>':'')+(o.totals.prepay_discount_pct?'<div class="row"><span>Повна передплата −'+o.totals.prepay_discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.prepay_discount)+'</b></div>':'')+'<div class="grand"><b style="font:700 16px/1.2 var(--body)">Разом зі знижкою</b><b>'+fmt(o.totals.total)+'</b></div><div class="hint" style="text-align:right">≈ '+fmt(o.totals.uah_estimate)+' грн за курсом '+o.totals.rate+'</div><div class="hint" style="text-align:right">Оплата: '+esc(o.payment)+'</div></div>';
   h+='<div class="actions"><a class="btn" href="#catalog">Повернутися до каталогу</a><a class="btn ghost" href="#orders">Мої замовлення</a><button type="button" class="btn ghost" data-act="xlsx-done">Завантажити замовлення (Excel)</button></div><div id="copymsg" class="hint" role="status" aria-live="polite" style="text-align:center"></div>'+(S.saveState?'<p id="savestat" class="savestat '+S.saveState.cls+'" role="status">'+esc(S.saveState.msg)+'</p>':'<p id="savestat" class="savestat" role="status" hidden></p>');
   h+='</section><p class="hint" style="text-align:center;margin:16px 0 0">Питання щодо замовлення — 066-148-19-02 або plants@florium.com.ua</p></main>'+footer();
   return h;
@@ -1832,7 +1843,8 @@ function loadStock(force){
   STK.loading=true;
   sendToSheet({type:'c.stock', token:S.token}).then(function(j){
     var m={}; (j.skus||[]).forEach(function(k){ m[String(k)]=1; }); INSTOCK=m; STK.at=Date.now(); STK.loading=false;
-    var v=current(); if(v==='catalog') rerenderList(); else if(v==='cart') refreshCart();
+    if(j.season) SEA=j.season;
+    var v=current(); if(v==='catalog') rerenderList(); else if(v==='cart') refreshCart(); try{ updateStrip(); }catch(x){}
   }).catch(function(e){ STK.loading=false; STK.at=Date.now(); if(e && e.message==='auth') expireLogin(); });
 }
 function inStock(sku){ return !!INSTOCK[String(sku)]; }
@@ -1840,7 +1852,7 @@ function loadMy(force){
   if(!ORDERS_URL || !S.token || MY.loading) return;
   if(!force && MY.data && Date.now()-MY.at<20000) return;
   MY.loading=true;
-  sendToSheet({type:'c.my', token:S.token}).then(function(j){ MY.data=j.my; MY.at=Date.now(); MY.loading=false; MY.err=''; if(current()==='orders') render(); })
+  sendToSheet({type:'c.my', token:S.token}).then(function(j){ MY.data=j.my; if(j.my&&j.my.season) SEA=j.my.season; MY.at=Date.now(); MY.loading=false; MY.err=''; if(current()==='orders') render(); })
     .catch(function(e){ MY.loading=false; if(e && e.message==='auth'){ expireLogin(); return; } MY.err=(e && e.detail) || 'Не вдалося завантажити замовлення. Спробуйте ще раз.'; MY.at=Date.now(); if(current()==='orders') render(); });
 }
 function myAct(body, okMsg){
@@ -1865,6 +1877,10 @@ function viewMyServer(){
   loadMy();
   var m=MY.data;
   if(!m.orders.length) return h+'<div class="empty" style="margin-top:20px;max-width:920px">'+POT+'<h2>Замовлень ще немає</h2><p>Після першого замовлення тут з’явиться його стан.</p><a class="btn" href="#catalog">Перейти до каталогу</a></div></main>'+footer();
+  var se=m.season;
+  if(se) h+='<section class="seabox"><div><span>Замовлено за сезон</span><b>'+fmt(se.total)+'</b><small>з них підтверджено '+fmt(se.conf)+'</small></div>'+
+    '<div><span>Ваша знижка</span><b>'+(se.pct?'−'+se.pct+'%':'поки немає')+'</b><small>'+(se.pctAll>se.pct?'після підтвердження нових замовлень — −'+se.pctAll+'%':'від підтверджених замовлень')+'</small></div>'+
+    '<div><span>До наступної знижки</span><b>'+(se.nextAll?'ще '+fmt(se.nextAll.left):'максимальна')+'</b><small>'+(se.nextAll?'до −'+se.nextAll.pct+'% за сезон':'−10% — найбільша знижка')+'</small></div></section>';
   if(m.readyPacks>0){
     h+='<section class="readybox"><div><h2>Готово до відправки: '+plural(m.readyPacks,'упаковка','упаковки','упаковок')+' на '+fmt(m.readySum)+'</h2><p>Товар уже приїхав і чекає на вас на складі.</p>'+
       (m.request?'<p class="rq">Ваш запит менеджеру: «'+esc(m.request)+'»</p>':'')+'</div><div class="racts">'+
@@ -1881,7 +1897,7 @@ function viewMyServer(){
   }
   h+='<h2 class="myh">Замовлення</h2><div class="orders">'+m.orders.map(function(o){
     var ed=o.editable, E=MY.edit[o.no]||{};
-    var x='<article class="ocard myo"><div class="oh"><div><h2>Замовлення № '+esc(o.no)+'</h2><p>'+esc(new Date(o.time).toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+' · '+esc(o.payment||'')+'</p></div>'+
+    var x='<article class="ocard myo"><div class="oh"><div><h2>Замовлення № '+esc(o.no)+'</h2><p>'+esc(new Date(o.time).toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+' · '+esc(o.payment||'')+(o.dpct||o.ppct?' · знижка −'+(o.dpct+o.ppct)+'%':'')+'</p></div>'+
       '<span class="ost s-'+esc(o.status.split(' ')[0])+'">'+esc(MY_ST[o.status]||o.status)+'</span><div class="tot">'+fmt(o.fact)+'</div></div>';
     if(ed) x+='<p class="hint">Поки менеджер не прийняв замовлення, ви можете змінити кількість. Щоб скасувати замовлення, зателефонуйте менеджеру.</p>';
     x+='<div class="mylines">'+o.lines.map(function(l){
@@ -1910,7 +1926,7 @@ function saveOrderToDb(o){
           save();
         }
         if(lo){ lo.sent=true; if(location.hash==='#done') render(); }
-        setSave('ok','Замовлення надіслано — воно вже в таблиці замовлень.'); },
+        setSave('ok','Замовлення надіслано — воно вже в таблиці замовлень.'); loadStock(true); },
       function(e){ var m=e && e.message;
         if(S.lastOrder && S.lastOrder.number===o.number){ S.lastOrder.failed=true; if(location.hash==='#done' && m!=='auth') render(); }
         if(m==='auth'){   // ключ входу вже не дійсний: повертаємо позиції в кошик і просимо увійти знову
@@ -1918,6 +1934,11 @@ function saveOrderToDb(o){
           ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back;
           expireLogin('Термін входу минув, тому замовлення не надіслано. Увійдіть ще раз — кошик збережено, надішліть його повторно.');
           return;
+        }
+        if(m==='min_season'){
+          var back2=new Map(); (o.lines||[]).forEach(function(l){ back2.set(Number(l.sku), Number(l.packs)||0); });
+          ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back2; save(); loadStock(true);
+          S.ferr={_summary:'Мінімальна сума замовлень за сезон — '+MIN+'. Замовлення не надіслано, позиції повернулися в кошик — додайте ще товару.'}; go('cart'); return;
         }
         setSave('warn', m==='too_many' ? 'Забагато замовлень за годину з цього номера. Завантажте Excel і надішліть менеджеру на plants@florium.com.ua.'
           : 'Не вдалося надіслати замовлення. Завантажте Excel і надішліть менеджеру на plants@florium.com.ua.'); });
@@ -2181,7 +2202,7 @@ function onClick(e){
     /* Вихід: незбережені зміни кошика — на сервер, а з браузера стираємо все, що стосується цього номера */
     var tok=S.token, ses=S.session, sent=Promise.resolve();
     if(CSY.pulled && cartOn() && cartSig()!==CSY.sig){ CSY.pend=cartSig(); sent=cartFlush(false); }
-    MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0;
+    MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
     try{ if(ses){ localStorage.removeItem(ukey(ses)); sessionStorage.removeItem(skey(ses)); } }catch(x){}
     S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; S.lastOrder=null; loadUser(); S.login=blankLogin('in',''); save(); go('login');
     var bye=function(){ if(tok && ORDERS_URL) sendToSheet({type:'logout', token:tok}).catch(function(){}); };

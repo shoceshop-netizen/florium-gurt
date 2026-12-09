@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hKwDDbLq6QGUJk9e7B5hFjmMsNt77BxKn8ejCovTBvY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-70AJg25RSBPZg/i2WKwO/duljz5WDfDq44fS3UT5eZg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -311,6 +311,7 @@ b.r,.sub.r,small.r{color:var(--no)} b.g{color:var(--ready)} b.b{color:var(--new)
 .tgopt{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;margin:8px 0}.tgopt>div{display:flex;flex-direction:column;gap:4px;min-width:0}.tgopt>a{flex:none}
 .tgcmd{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}.tgcmd code{background:#F1F3EE;border-radius:8px;padding:6px 8px;font-size:12.5px;word-break:break-all;user-select:all}
 @media (max-width:640px){.tgopt{flex-direction:column;align-items:stretch}}
+.sealine{margin:8px 0 0;font-size:14px;color:var(--ink2)}.sealine .r{color:var(--no);font-weight:700}
 .mrow{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:16px;flex-wrap:wrap}
 .radio{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .radio label{display:flex;gap:8px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-weight:700}
@@ -1086,7 +1087,7 @@ function xlContact(ws, hr){
 }
 function impTotals(I){
   var sum=0, packs=0; I.lines.forEach(function(l){ sum+=l.sum; packs+=l.packs; });
-  var d=disc(sum), pp=(I.prepay && sum>=MIN)?2:0, sv=sum*d/100, psv=sum*pp/100, fin=sum-sv-psv;
+  var d=0, pp=I.prepay?2:0, sv=0, psv=sum*pp/100, fin=sum-sv-psv;   /* знижка від обсягу — за сезон клієнта, її рахує сервер */
   var r=function(n){ return Math.round(n*100)/100; };
   return {sum:r(sum), packs:packs, discount_pct:d, discount:r(sv), prepay_discount_pct:pp, prepay_discount:r(psv), total:r(fin), uah_estimate:r(fin*RATE), rate:RATE};
 }
@@ -1119,7 +1120,7 @@ function viewImport(){
     var t=impTotals(I);
     h+='<div class="tw"><table class="itab"><thead><tr><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="ar">Уп.</th><th class="ar">Ціна за уп.</th><th class="ar">Сума</th></tr></thead><tbody>'+
       I.lines.map(function(l){ return '<tr><td>'+esc(l.sku)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.packing)+'</td><td>'+esc(l.size)+'</td><td class="ar">'+(man?'<input class="inp qty" type="number" min="0" inputmode="numeric" data-mqty="'+esc(l.sku)+'" value="'+l.packs+'" aria-label="Упаковок"><button type="button" class="lb red mdel" data-mdel="'+esc(l.sku)+'" aria-label="Прибрати">✕</button>':int(l.packs))+'</td><td class="ar">'+fmt(l.price_pack)+'</td><td class="ar">'+fmt(l.sum)+'</td></tr>'; }).join('')+
-      '</tbody></table></div><p class="itot">Позицій: <b>'+I.lines.length+'</b> · упаковок: <b>'+int(t.packs)+'</b> · сума: <b>'+fmt(t.sum)+'</b>'+(t.discount_pct?' · знижка −'+t.discount_pct+'%':'')+(t.prepay_discount_pct?' · передплата −2%':'')+' · до сплати: <b>'+fmt(t.total)+'</b>'+(t.sum<MIN?' <span class="err">(менше мінімальних '+MIN+')</span>':'')+'</p>';
+      '</tbody></table></div><p class="itot">Позицій: <b>'+I.lines.length+'</b> · упаковок: <b>'+int(t.packs)+'</b> · сума: <b>'+fmt(t.sum)+'</b>'+(t.prepay_discount_pct?' · передплата −2%':'')+'</p><p class="sub">Знижку від обсягу кабінет порахує сам — від суми всіх підтверджених замовлень клієнта за сезон. Мінімум '+MIN+' — теж на весь сезон.</p>';
   }
   if(I.err) h+='<div class="err">'+esc(I.err)+'</div>';
   h+='<button class="btn" type="submit"'+(I.busy||!I.lines.length?' disabled':'')+'>'+(I.busy?'Записую…':man?'Створити замовлення':'Записати замовлення')+'</button></form>';
@@ -1278,6 +1279,12 @@ function qcell(v,cls){ return '<td class="num'+(v?' '+cls:' zz')+'">'+(v?int(v):
 function qcells(a){ return '<td class="num big">'+int(a.ord)+'</td>'+qcell(a.nw,'qn')+qcell(a.w,'o')+qcell(a.r,'g')+qcell(a.p,'qp')+qcell(a.s,'qs')+qcell(a.n,'r'); }
 function nameCell(l, extra){ return '<td><b>'+esc(l.name)+'</b><span class="sub">'+esc([l.packing,l.size].filter(String).join(' · '))+' · арт. '+esc(l.sku)+(extra||'')+'</span>'+chgTag(l)+'</td>'; }
 /* Позначка, якщо кількість змінили після оформлення: хто, коли, скільки було. */
+/* Знижка клієнта за сезон: від суми прийнятих замовлень (без «не буде»). */
+function seaLine(se){
+  if(!se) return '';
+  return '<p class="sealine"><b>Знижка клієнта за сезон: '+(se.pct?'−'+se.pct+'%':'немає')+'</b> · підтверджено на '+fmt(se.conf)+(se.pend?' · нові (ще не прийняті) '+fmt(se.pend)+(se.pctAll>se.pct?' → після прийняття −'+se.pctAll+'%':''):'')+
+    (se.next?' · до −'+se.next.pct+'% ще '+fmt(se.next.left):' · максимальна знижка')+(se.total<se.min?' · <span class="r">до мінімуму за сезон ('+int(se.min)+') ще '+fmt(se.min-se.total)+'</span>':'')+'</p>';
+}
 function chgTag(l){
   var c=l&&l.chg; if(!c) return '';
   var w=String(c.who||''), who=/^Клієнт/.test(w)?'Клієнт змінив':/^Менеджер /.test(w)?w.replace(/^Менеджер /,'Менеджер ')+' змінив(ла)':'Змінено';
@@ -1372,7 +1379,7 @@ function viewClient(){
   var h='<a class="back" href="#clients">← Усі клієнти</a>';
   h+='<div class="ohead"><h1>'+esc(c.name||c.phone)+'</h1><a href="tel:+38'+esc(c.phone)+'" class="btn sm ghost">'+esc(c.phone)+'</a><a href="#import='+esc(c.phone)+'" class="btn sm">+ Нове замовлення</a>'+
     (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>'+docsBar();
-  h+='<p class="lead" style="margin:6px 0 0">'+esc([c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · '))+'</p>';
+  h+='<p class="lead" style="margin:6px 0 0">'+esc([c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · '))+'</p>'+seaLine(c.season);
   /* зведення */
   var stats=[['s1','c-new',S.new,'нові, не прийняті'],['s2','c-wait',S.wait,'чекають поставки'],['s3','c-ready',S.ready,'готово до відправки'],['s4','c-pick',S.pick,'у відправках'],['s5','c-sent',S.sent,'відправлено'],['s6','c-no',S.no,'не буде']];
   h+='<div class="stats">'+stats.map(function(x){ return '<button type="button" class="st '+x[1]+(x[2]?'':' zero')+'" data-go="'+x[0]+'"><b>'+int(x[2])+' <small>уп.</small></b><span>'+x[3]+'</span></button>'; }).join('')+'</div>';
@@ -1576,7 +1583,7 @@ function viewOrder(){
   h+='<div class="grid2" style="margin-top:16px"><details class="box"><summary>Клієнт і доставка</summary><dl class="info">'+
     [['Клієнт', esc(hd.login||'—')+' · <a href="#client='+esc(hd.phone)+'">усі його замовлення</a>'], ['Телефон', '<a href="tel:+38'+esc(hd.phone)+'">'+esc(hd.phone)+'</a>'],
      ['Отримувач', esc(hd.name||'—')+(hd.rphone?' · '+esc(hd.rphone):'')], ['Доставка', esc([hd.delivery,hd.city,hd.point].filter(String).join(', ')||'—')],
-     ['Оплата', esc(hd.payment||'—')], ['Заміна сорту', esc(hd.subst||'—')], ['Коментар клієнта', esc(hd.comment||'—')], ['Сума', fmt(hd.total)+' при замовленні · '+fmt(t.fact)+' зараз']]
+     ['Оплата', esc(hd.payment||'—')], ['Заміна сорту', esc(hd.subst||'—')], ['Коментар клієнта', esc(hd.comment||'—')], ['Сума', fmt(hd.total)+' при замовленні · <b>'+fmt(t.fact)+'</b> зараз'+(o.dpct?' (знижка за сезон −'+o.dpct+'%'+(hd.ppct?' + передплата −'+hd.ppct+'%':'')+')':'')]]
      .map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'; }).join('')+'</dl><div style="padding:0 16px 14px"><button type="button" class="lb" data-act="headedit">Змінити дані замовлення</button></div></details>'+
     '<div class="box" style="padding:14px 18px"><label class="sub" for="ocm" style="font-weight:700;margin-bottom:6px">Коментар менеджера (клієнт не бачить)</label><textarea id="ocm" maxlength="1000" placeholder="Напр.: лілії доїдуть у березні">'+esc(ST.cmSel!=null?ST.cmSel:o.mcomment)+'</textarea></div></div>';
   if(o.ships.length) h+='<div class="sec"><h2>Відправки</h2></div><div class="cards">'+o.ships.map(shipCardHTML).join('')+'</div>';
