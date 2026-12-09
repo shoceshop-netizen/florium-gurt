@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zxHUceBa/NN3hroDUyu1qG5PdNsCGIf+wQ81Ro1SoXs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xiC/ktRCy4Z/LGqcoNu2uEEJB23yK/9F3NTTX6sX81o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -794,6 +794,11 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 /* кабінет клієнта: стан замовлень і наявність */
 .mchip.stock{background:#DDF1E3;color:#1C5A2E;font-weight:700}
 small.stk{display:block;color:#1C5A2E;font-weight:700}
+.lchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mchip.box{background:var(--pink-t);color:var(--pink-d)}.mchip.pack{background:#E3F1E6;color:var(--green-d)}.mchip b{font-weight:800}
+.lpr{margin-top:6px;font-size:13.5px;color:var(--ink2)}.lpr b{color:var(--ink);font-weight:800}.lpr .art{color:var(--muted);font-size:12.5px;margin-left:8px;white-space:nowrap}
+.mqty small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.ln .nm .lpr b,.ml .mn .lpr b,.ln .nm .lchips b,.ml .mn .lchips b{display:inline;line-height:inherit}
 small.pre{display:block;color:var(--warn)}
 .my .myh{font:700 18px/1.2 var(--disp);color:var(--forest);margin:26px 0 0}
 .readybox{margin-top:18px;max-width:920px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;padding:18px 20px;border-radius:20px;background:#E6F4EA;border:1px solid #BFE0C8}
@@ -955,6 +960,16 @@ function phoneInput(id, val, extra){
 }
 function phoneFmt(s){ var d=digits(s); if(d.length===10) d='38'+d; if(d.length!==12) return s; return '+'+d.slice(0,3)+' '+d.slice(3,5)+' '+d.slice(5,8)+' '+d.slice(8,10)+' '+d.slice(10); }
 function packName(p){ return p===0?'Дрібний гурт':'Ящик'; }
+/* мітки позиції: фасування з кількістю штук, розмір і (за потреби) наявність */
+function packChips(box, pcs, size, extra){
+  return '<div class="lchips"><span class="mchip '+(box?'box':'pack')+'">'+I_BOX+(box?'Ящик':'Дрібний гурт')+(pcs?' · <b>'+esc(pcs)+' шт</b>'+(box?'':' в уп.'):'')+'</span>'+
+    (size?'<span class="mchip">'+(/\d/.test(size)?'розмір ':'')+esc(size)+'</span>':'')+(extra||'')+'</div>';
+}
+/* ціна за ящик / упаковку, за штуку, артикул */
+function priceLine(price, box, pcs, sku, ppc, note){
+  var pc=ppc||(pcs&&price?price/pcs:0);
+  return '<div class="lpr">'+(price?'<b>'+fmt(price)+'</b> за '+(box?'ящик':'упаковку')+(pc?' · '+fmt(pc)+' за шт':''):'')+'<span class="art">арт. '+esc(sku)+'</span>'+(note?'<span class="art">'+esc(note)+'</span>':'')+'</div>';
+}
 function pword(n,a,b,c){ var m10=n%10, m100=n%100; return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c); }
 function plural(n,a,b,c){ var m10=n%10, m100=n%100; return int(n)+' '+(m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)); }
 function qtyUnit(n,packing){ return n+(packing==='Ящик'?' ящ.':' уп.'); }
@@ -1640,7 +1655,7 @@ function cartLinesHTML(){
   var rows=[]; S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(r) rows.push([r,q]); });
   if(!rows.length) return '<div class="empty">'+POT+'<h2>Кошик порожній</h2><p>Оберіть сорти в каталозі — тут з’являться позиції, сума і знижка.</p><a class="btn" href="#catalog">Перейти до каталогу</a></div>';
   var h='<h2>Позиції</h2><div>'+rows.map(function(x){ var r=x[0], it=r.it, v=r.v, q=x[1];
-    return '<div class="ln"><div class="th">'+imgHTML(it,'thumb')+'</div><div class="nm"><b>'+esc((it.s?it.s+' ':'')+it.t)+'</b><small>'+packName(v[1])+' · '+esc(v[2])+' · '+esc(v[3])+' шт · арт. '+esc(v[0])+'</small><small>'+fmt(v[5])+' за '+(v[1]===0?'уп.':'ящик')+'</small>'+(ORDERS_URL&&S.token?(inStock(v[0])?'<small class="stk">в наявності — відправимо одразу</small>':'<small class="pre">під замовлення — доїде з Голландії</small>'):'')+'</div>'+stepper(v[0],q)+'<b class="sm">'+fmt(q*v[5])+'</b><button type="button" class="icon-btn" aria-label="Видалити '+esc(it.t)+'" data-act="rm" data-sku="'+esc(v[0])+'">'+I_X+'</button></div>'; }).join('')+'</div>';
+    return '<div class="ln"><div class="th">'+imgHTML(it,'thumb')+'</div><div class="nm"><b>'+esc((it.s?it.s+' ':'')+it.t)+'</b>'+packChips(v[1]!==0, v[3], v[2], ORDERS_URL&&S.token&&inStock(v[0])?'<span class="mchip stock">в наявності — відправимо одразу</span>':'')+priceLine(v[5], v[1]!==0, v[3], v[0], v[4])+'</div>'+stepper(v[0],q)+'<b class="sm">'+fmt(q*v[5])+'</b><button type="button" class="icon-btn" aria-label="Видалити '+esc(it.t)+'" data-act="rm" data-sku="'+esc(v[0])+'">'+I_X+'</button></div>'; }).join('')+'</div>';
   h+='<div class="extras"><button type="button" class="btn '+(S.form.extras?'':'ghost')+'" data-act="extras" aria-pressed="'+(!!S.form.extras)+'">'+(S.form.extras?I_CHECK+'Додамо картинки і коробки':'Хочу картинки і коробки')+'</button>'+(S.form.extras?'<span class="hint">Менеджер уточнить деталі під час дзвінка. Натисніть ще раз, щоб скасувати.</span>':'')+'</div>';
   return h;
 }
@@ -1871,9 +1886,9 @@ function viewMyServer(){
     if(ed) x+='<p class="hint">Поки менеджер не прийняв замовлення, ви можете змінити кількість. Щоб скасувати замовлення, зателефонуйте менеджеру.</p>';
     x+='<div class="mylines">'+o.lines.map(function(l){
       var q=E[l.sku]!=null?E[l.sku]:l.ordered;
-      return '<div class="ml'+(l.ordered-l.cancelled<=0&&!ed?' off':'')+'"><div class="mn"><b>'+esc(l.name)+'</b><small>'+esc(l.packing)+' · '+esc(l.size)+' · арт. '+esc(l.sku)+(l.replaces?' · заміна замість '+esc(l.replaces):'')+'</small></div>'+
+      return '<div class="ml'+(l.ordered-l.cancelled<=0&&!ed?' off':'')+'"><div class="mn"><b>'+esc(l.name)+'</b>'+packChips(/ящик/i.test(l.packing), l.pcs, l.size, '')+priceLine(l.price, /ящик/i.test(l.packing), l.pcs, l.sku, 0, l.replaces?'заміна замість '+l.replaces:'')+'</div>'+
         (ed?'<label class="mq">Кількість <input type="number" min="0" inputmode="numeric" data-myq="'+esc(o.no)+'|'+esc(l.sku)+'" value="'+q+'"></label>':'<div class="mc">'+chipsHTML(l)+'</div>')+
-        '<div class="mqty num">'+esc(qtyUnit(ed?q:Math.max(0,l.ordered-l.cancelled),l.packing))+'</div></div>'; }).join('')+'</div>';
+        '<div class="mqty num">'+esc(qtyUnit(ed?q:Math.max(0,l.ordered-l.cancelled),l.packing))+(l.price?'<small>'+fmt((ed?q:Math.max(0,l.ordered-l.cancelled))*l.price)+'</small>':'')+'</div></div>'; }).join('')+'</div>';
     x+='<div class="acts">';
     if(ed){
       var dirty=Object.keys(E).length>0;
