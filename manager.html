@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-sSwHbChhOCQ3+6asNIcQ759d6nbaV6DOztrGRWFazho='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-QADKpbRe8kHrB3slKb15X/eu79YJyU5GESs9Zdi2vmQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -316,6 +316,20 @@ b.r,.sub.r,small.r{color:var(--no)} b.g{color:var(--ready)} b.b{color:var(--new)
 .atab td{vertical-align:top}.atab .sub{display:block}.atab .acts2{white-space:nowrap;display:flex;gap:8px;align-items:center}
 .profline{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#F3F6EF;display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--ink2)}
 .profline b{color:var(--ink)}.profline small{color:var(--muted);font-size:12.5px}
+.mgroups,.mcats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.mcats{padding:8px;border-radius:12px;background:#F3F6EF}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:10px}
+.mcard{display:flex;gap:10px;border:1px solid var(--line2);border-radius:16px;padding:10px;background:#fff}.mcard.in{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.mimg{flex:none;width:84px;height:84px;border-radius:12px;overflow:hidden;background:#EEF2EA}.mimg img{width:100%;height:100%;object-fit:cover;display:block}
+.mimg .noimg{width:100%;height:100%;background:linear-gradient(110deg,#EEF2EA 30%,#F6F8F3 50%,#EEF2EA 70%);background-size:200% 100%;animation:mshim 1.2s linear infinite}
+.mimg .noimg.none{animation:none;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}@keyframes mshim{to{background-position:-200% 0}}
+.mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.mbody>b{font-size:14.5px;line-height:1.25}.mbody>.sub{font-size:12px}
+.mvar{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px}.mvar.on .mstep{background:var(--green);color:#fff}
+.mvl{display:flex;flex-direction:column;gap:3px;min-width:0}.mvl .vsz{font-size:11.5px;color:var(--muted)}
+.mchip{display:inline-block;white-space:nowrap;align-self:flex-start;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:700}.mchip.box{background:#FBE7EE;color:#8E1B45}.mchip.pack{background:#E3F1E6;color:#1C5A2E}
+.vpr{font-size:13px;color:var(--ink2)}.vpr b{color:var(--ink)}.vpr small{display:block;font-size:11.5px;color:var(--muted)}
+.mstep{flex:none;display:flex;align-items:center;border-radius:12px;background:#EEF2EA;overflow:hidden}.mstep button{width:34px;height:36px;border:0;background:transparent;font-size:18px;font-weight:700;color:inherit;cursor:pointer}
+.mstep button:disabled{opacity:.35;cursor:default}.mstep .mqv{min-width:26px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.ilh{margin:16px 0 6px;font-size:16px}
 .mrow{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:16px;flex-wrap:wrap}
 .radio{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .radio label{display:flex;gap:8px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font-weight:700}
@@ -637,6 +651,71 @@ function vOrdersBox(ph){
 function phFmt(p){ return '+38 '+p.slice(0,3)+' '+p.slice(3,6)+' '+p.slice(6,8)+' '+p.slice(8,10); }
 function isMobile(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||''); }
 
+
+
+/* ---------- ручне замовлення: каталог як на сайті (групи → категорії → картки з фото і «−/+») ----------
+   Швидкість: прайс (catalog.json) уже завантажений; фото беруться з тих самих файлів, що й на сайті (m*.json),
+   і лише для відкритої категорії; браузер їх кешує. Карток показується по 24, далі — «Показати ще». */
+var PMAP=null, PMP=null, MIMG={}, MJSON={}, MPACK={};
+function loadPM(){ if(!PMP) PMP=fetch('packmap.json').then(function(r){ return r.ok?r.json():null; }).then(function(j){ PMAP=j; return j; }).catch(function(){ return null; }); return PMP; }
+function loadImgs(c){
+  if(MPACK[c]) return MPACK[c];
+  MPACK[c]=loadPM().then(function(pm){
+    if(!pm||pm.t[c]==null) return;
+    return Promise.all([].concat(pm.t[c]).map(function(k){ var u='m'+k+'.json';
+      if(!MJSON[u]) MJSON[u]=fetch(u).then(function(r){ return r.ok?r.json():{}; }).then(function(o){ Object.keys(o).forEach(function(x){ MIMG[x]=o[x]; }); }).catch(function(){ delete MJSON[u]; });
+      return MJSON[u]; }));
+  }).then(function(){
+    document.querySelectorAll('[data-mimg]').forEach(function(el){ var src=MIMG[el.getAttribute('data-mimg')]; if(!src) return;
+      var im=document.createElement('img'); im.src=src; im.alt=''; im.loading='lazy'; el.replaceWith(im); });
+  }).catch(function(){ delete MPACK[c]; });
+  return MPACK[c];
+}
+function mCatHTML(I){
+  var D=ST.catD; if(!D) return '<div class="empty">Завантажую прайс…</div>';
+  var h='<div class="mgroups">'+D.groups.map(function(g,i){ return '<button type="button" class="chip'+(I.grp===i?' on':'')+'" data-mgrp="'+i+'">'+esc(g)+'</button>'; }).join('')+'</div>';
+  if(I.grp!=null){
+    var cs={}; D.items.forEach(function(it){ if(it.g===I.grp) cs[it.c]=(cs[it.c]||0)+1; });
+    h+='<div class="mcats">'+Object.keys(cs).map(Number).sort(function(a,b){ return a-b; }).map(function(c){ return '<button type="button" class="chip'+(I.cat===c?' on':'')+'" data-mcat="'+c+'">'+esc(D.cats[c])+'<i>'+cs[c]+'</i></button>'; }).join('')+'</div>';
+  }
+  h+='<input class="search" id="mq" type="search" autocomplete="off" placeholder="Або пошук по всьому прайсу: назва, сорт, артикул" value="'+esc(I.mq||'')+'" style="max-width:none;width:100%;margin-top:8px">';
+  return h+'<div id="mgrid">'+mGrid(I)+'</div>';
+}
+function mItems(I){
+  var D=ST.catD, q=(I.mq||'').trim().toLowerCase();
+  if(q){ var w=q.split(/\s+/).filter(String);
+    return D.items.filter(function(it){ var hay=((it.s||'')+' '+it.t+' '+D.cats[it.c]+' '+it.v.map(function(v){ return v[0]; }).join(' ')).toLowerCase(); return w.every(function(x){ return hay.indexOf(x)>=0; }); }); }
+  if(I.cat==null) return null;
+  return D.items.filter(function(it){ return it.c===I.cat; });
+}
+function mQtyOf(sku){ var l=ST.imp.lines.filter(function(x){ return String(x.sku)===String(sku); })[0]; return l?l.packs:0; }
+function mGrid(I){
+  var L=mItems(I);
+  if(L===null) return '<div class="sub" style="padding:10px 2px">Виберіть групу і категорію — з’являться товари з фото, як на сайті. Або знайдіть товар пошуком.</div>';
+  if(!L.length) return '<div class="empty">Нічого не знайдено.</div>';
+  var lim=I.show||24, cats={};
+  var h='<div class="mgrid">'+L.slice(0,lim).map(function(it){ cats[it.c]=1;
+    var img=it.i&&MIMG[it.i]?'<img src="'+MIMG[it.i]+'" alt="" loading="lazy">':it.i?'<div class="noimg" data-mimg="'+esc(it.i)+'"></div>':'<div class="noimg none">Фото згодом</div>';
+    var inC=it.v.some(function(v){ return mQtyOf(v[0])>0; });
+    return '<div class="mcard'+(inC?' in':'')+'" data-mitem="'+esc(it.v[0][0])+'"><div class="mimg">'+img+'</div><div class="mbody"><b>'+esc(it.t)+'</b><span class="sub">'+esc(it.s||ST.catD.cats[it.c])+'</span>'+
+      it.v.map(function(v){ var box=v[1]!==0, q=mQtyOf(v[0]);
+        return '<div class="mvar'+(q?' on':'')+'"><div class="mvl"><span class="mchip '+(box?'box':'pack')+'">'+(box?'Ящик · <b>'+esc(v[3])+' шт</b>':'Дрібний гурт · <b>'+esc(v[3])+' шт</b>')+'</span>'+(v[2]?'<span class="vsz">'+esc(v[2])+'</span>':'')+
+          '<div class="vpr"><b>'+fmt(v[5])+'</b> за '+(box?'ящик':'уп.')+'<small>'+fmt(v[4])+' за шт · ≈ '+fmt(v[4]*RATE)+' грн</small></div></div>'+
+          '<div class="mstep"><button type="button" data-mstep="'+esc(v[0])+'|-1" aria-label="Менше"'+(q?'':' disabled')+'>−</button><span class="mqv" data-mqv="'+esc(v[0])+'">'+q+'</span><button type="button" data-mstep="'+esc(v[0])+'|1" aria-label="Більше">+</button></div></div>'; }).join('')+
+      '</div></div>'; }).join('')+'</div>';
+  if(L.length>lim) h+='<button type="button" class="btn ghost" data-mmore="1" style="width:100%;margin-top:10px">Показати ще ('+(L.length-lim)+')</button>';
+  setTimeout(function(){ Object.keys(cats).forEach(function(c){ loadImgs(Number(c)); }); }, 0);
+  return h;
+}
+function mStep(sku, d){
+  var I=ST.imp; impRead();
+  var ex=I.lines.filter(function(l){ return String(l.sku)===String(sku); })[0];
+  if(ex){ ex.packs=Math.max(0, ex.packs+d); ex.sum=Math.round(ex.packs*ex.price_pack*100)/100; if(!ex.packs) I.lines=I.lines.filter(function(l){ return l!==ex; }); }
+  else if(d>0){ var l=lineFromCat(String(sku),1); if(!l){ toast('Цього артикула немає в прайсі.', true); return; } I.lines.push(l); }
+  var q=mQtyOf(sku);
+  document.querySelectorAll('[data-mqv="'+sku+'"]').forEach(function(el){ el.textContent=q; var v=el.closest('.mvar'); if(v){ v.classList.toggle('on', q>0); v.querySelector('button').disabled=!q; } var c=el.closest('.mcard'); if(c) c.classList.toggle('in', !!c.querySelector('.mvar.on')); });
+  var b=$('implines'); if(b) b.innerHTML=impLinesHTML(I, true); var sb=$('impbtn'); if(sb) sb.disabled=I.busy||!I.lines.length;
+}
 
 /* ---------- підтвердження змін, дані замовлення, видалення і відновлення ---------- */
 function impLookup(){
@@ -1176,20 +1255,25 @@ function viewImport(){
     '<div><label for="in">Прізвище та ім’я клієнта</label><input class="inp" id="in" maxlength="80" autocomplete="off" value="'+esc(I.name)+'"></div>'+
     '<div><label for="ie">E-mail (необов’язково)</label><input class="inp" id="ie" type="email" maxlength="120" autocomplete="off" value="'+esc(I.email)+'"></div></div>'+
     (I.note?'<p class="sub inote">'+esc(I.note)+'</p>':'')+
-    (man?'<label for="mq">Додати товар з прайсу</label><input class="search" id="mq" type="search" autocomplete="off" placeholder="Назва, сорт або артикул: лілія ancelina, 84010242" value="'+esc(I.mq||'')+'" style="max-width:none;width:100%"><div class="res mres" id="mres">'+mRes()+'</div>'
+    (man?'<label for="mq">Товари з прайсу</label>'+mCatHTML(I)
       :'<label for="if">Файл замовлення (.xlsx)</label><input id="if" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">'+
     (I.file?'<p class="sub">Файл: <b>'+esc(I.file)+'</b></p>':''))+
     '<label class="chk"><input type="checkbox" id="ipp"'+(I.prepay?' checked':'')+'> Повна передплата (−2%)</label>'+
     '<label for="ic">Коментар до замовлення</label><textarea id="ic" rows="2" maxlength="500">'+esc(I.comment)+'</textarea>';
   if(I.warn.length) h+='<div class="warnbox">'+I.warn.map(function(w){ return '<div>'+esc(w)+'</div>'; }).join('')+'</div>';
+  h+='<div id="implines">'+impLinesHTML(I, man)+'</div>';
+  if(I.err) h+='<div class="err">'+esc(I.err)+'</div>';
+  h+='<button class="btn" id="impbtn" type="submit"'+(I.busy||!I.lines.length?' disabled':'')+'>'+(I.busy?'Записую…':man?'Створити замовлення':'Записати замовлення')+'</button></form>';
+  return h;
+}
+function impLinesHTML(I, man){
+  var h='';
   if(I.lines.length){
     var t=impTotals(I);
-    h+='<div class="tw"><table class="itab"><thead><tr><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="ar">Уп.</th><th class="ar">Ціна за уп.</th><th class="ar">Сума</th></tr></thead><tbody>'+
+    h+='<h3 class="ilh">У замовленні</h3><div class="tw"><table class="itab"><thead><tr><th>Артикул</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="ar">Уп.</th><th class="ar">Ціна за уп.</th><th class="ar">Сума</th></tr></thead><tbody>'+
       I.lines.map(function(l){ return '<tr><td>'+esc(l.sku)+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.packing)+'</td><td>'+esc(l.size)+'</td><td class="ar">'+(man?'<input class="inp qty" type="number" min="0" inputmode="numeric" data-mqty="'+esc(l.sku)+'" value="'+l.packs+'" aria-label="Упаковок"><button type="button" class="lb red mdel" data-mdel="'+esc(l.sku)+'" aria-label="Прибрати">✕</button>':int(l.packs))+'</td><td class="ar">'+fmt(l.price_pack)+'</td><td class="ar">'+fmt(l.sum)+'</td></tr>'; }).join('')+
       '</tbody></table></div><p class="itot">Позицій: <b>'+I.lines.length+'</b> · упаковок: <b>'+int(t.packs)+'</b> · сума: <b>'+fmt(t.sum)+'</b>'+(t.prepay_discount_pct?' · передплата −2%':'')+'</p><p class="sub">Знижку від обсягу кабінет порахує сам — від суми всіх підтверджених замовлень клієнта за сезон. Мінімум '+MIN+' — теж на весь сезон.</p>';
   }
-  if(I.err) h+='<div class="err">'+esc(I.err)+'</div>';
-  h+='<button class="btn" type="submit"'+(I.busy||!I.lines.length?' disabled':'')+'>'+(I.busy?'Записую…':man?'Створити замовлення':'Записати замовлення')+'</button></form>';
   return h;
 }
 function impNew(){ return {mode:'manual', mq:'', phone:'', name:'', email:'', auto:{}, note:'', prepay:false, comment:'', file:'', lines:[], warn:[], err:'', busy:false, done:null}; }
@@ -1906,7 +1990,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden&&T
 document.addEventListener('input', function(ev){ var id=ev.target.id;
   if(id==='fq'){ ST.fq=ev.target.value; render(); }
   else if(id==='uq'){ ST.uq=ev.target.value; render(); }
-  else if(id==='mq'){ ST.imp.mq=ev.target.value; var b=$('mres'); if(b) b.innerHTML=mRes(); }
+  else if(id==='mq'){ ST.imp.mq=ev.target.value; ST.imp.show=24; var b=$('mgrid'); if(b) b.innerHTML=mGrid(ST.imp); }
   else if(id==='pam'||id==='prt') payPaint(true); });
 
 document.addEventListener('click', function(ev){
@@ -1967,6 +2051,10 @@ document.addEventListener('click', function(ev){
   if((a=t.getAttribute('data-af'))){ ST.af=a; render(); return; }
   if((a=t.getAttribute('data-imode'))){ impRead(); ST.imp.mode=a; ST.imp.err=''; if(a==='excel'&&!ST.imp.file) ST.imp.lines=ST.imp.lines; render(); return; }
   if((a=t.getAttribute('data-madd'))){ mAdd(a); return; }
+  if((a=t.getAttribute('data-mstep'))){ var sp=a.split('|'); mStep(sp[0], Number(sp[1])); return; }
+  if((a=t.getAttribute('data-mgrp'))!=null&&t.hasAttribute('data-mgrp')){ impRead(); var I0=ST.imp; I0.grp=Number(a)===I0.grp?null:Number(a); I0.cat=null; I0.show=24; I0.mq=''; render(); return; }
+  if((a=t.getAttribute('data-mcat'))!=null&&t.hasAttribute('data-mcat')){ impRead(); ST.imp.cat=Number(a); ST.imp.show=24; ST.imp.mq=''; render(); return; }
+  if(t.hasAttribute('data-mmore')){ ST.imp.show=(ST.imp.show||24)+24; var g=$('mgrid'); if(g) g.innerHTML=mGrid(ST.imp); return; }
   if((a=t.getAttribute('data-mdel'))){ mQty(a,0); return; }
   if((a=t.getAttribute('data-restore'))){ restoreAsk(a); return; }
   if((a=t.getAttribute('data-pcur'))){ PAYM.cur=a; payPaint(); return; }
