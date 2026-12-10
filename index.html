@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-L3qwnx6DiZidNztHOQvEei6Xj3lc8uyo6TgohtkVe4Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AVcwFV9ebmj0x6z+b2fq/BeNutOT8M3qFHoNfllnhN0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -825,7 +825,7 @@ small.pre{display:block;color:var(--warn)}
 .myo .oh>div:first-child{flex:1 1 260px}
 .myo .tot{margin-left:auto}
 .ost{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--mist);color:var(--forest)}
-.ost.s-Нове{background:#E6F1FB;color:#0C447C}.ost.s-Очікує{background:var(--warn-bg);color:var(--warn)}.ost.s-Частково{background:#EEEDFE;color:#3C3489}
+.ost.s-Нове{background:#E6F1FB;color:#0C447C}.ost.s-Чекає{background:#FBE7F0;color:#A3214F}.ost.s-Очікує{background:var(--warn-bg);color:var(--warn)}.ost.s-Частково{background:#EEEDFE;color:#3C3489}
 .ost.s-Готове{background:#DDF1E3;color:#1C5A2E}.ost.s-Скасоване{background:#FDECEA;color:var(--err)}
 .mylines{display:flex;flex-direction:column;border-top:1px solid var(--line)}
 .ml{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -836,7 +836,7 @@ small.pre{display:block;color:var(--warn)}
 .ml .mq{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .ml .mq input{width:84px;min-height:40px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;text-align:right;font-size:16px}
 .qc{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.qc.w{background:var(--warn-bg);color:var(--warn)}.qc.r{background:#DDF1E3;color:#1C5A2E}.qc.p{background:#EEEDFE;color:#3C3489}.qc.s{background:#EEF1EE;color:#3B4A40}.qc.x{background:#FDECEA;color:var(--err)}
+.qc.w{background:var(--warn-bg);color:var(--warn)}.qc.po{background:#F3EEFF;color:#6D28D9}.qc.r{background:#DDF1E3;color:#1C5A2E}.qc.p{background:#EEEDFE;color:#3C3489}.qc.s{background:#EEF1EE;color:#3B4A40}.qc.x{background:#FDECEA;color:var(--err)}
 .myo .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .btn.ghost.xcancel{color:var(--err);border-color:#F2C4BE;background:#fff}
 .btn.ghost.xcancel:hover{background:#FDECEA;color:var(--err)}
@@ -1894,12 +1894,12 @@ function myAct(body, okMsg){
   return sendToSheet(Object.assign({token:S.token}, body)).then(function(j){ MY.data=j.my; MY.at=Date.now(); MY.edit={}; MY.cancelAsk=''; render(); if(okMsg) showToast(okMsg); })
     .catch(function(e){ if(e && e.message==='auth'){ expireLogin(); return; } showToast((e && e.detail) || 'Не вдалося зберегти. Спробуйте ще раз.'); loadMy(true); });
 }
-var MY_ST={'Нове':'Нове — менеджер ще не обробив','Очікує поставки':'Очікує поставки з Голландії','Частково готове':'Частково готове до відправки','Готове до відправки':'Готове до відправки',
+var MY_ST={'Нове':'Нове — менеджер ще не обробив','Чекає оплату':'Прийняте — чекаємо передоплату','Очікує поставки':'Очікує поставки з Голландії','Частково готове':'Частково готове до відправки','Готове до відправки':'Готове до відправки',
   'Частково відправлене':'Частково відправлене','Виконане':'Виконане','Скасоване':'Скасоване'};
 var SH_ST={'Сформовано':'Готуємо до відправки','Чекає оплату':'Готуємо до відправки','До збору':'Збираємо на складі','Зібрано':'Зібрано, готуємо до відправки','Відправлено':'Відправлено','Скасовано':'Скасовано'};
 function chipsHTML(l){
   var c=[];
-  if(l.waiting) c.push('<span class="qc w">чекає '+int(l.waiting)+'</span>');
+  if(l.waiting) c.push(l.po?'<span class="qc po">під замовлення '+int(l.waiting)+'</span>':'<span class="qc w">чекає '+int(l.waiting)+'</span>');
   if(l.ready) c.push('<span class="qc r">готово '+int(l.ready)+'</span>');
   if(l.picking) c.push('<span class="qc p">у відправці '+int(l.picking)+'</span>');
   if(l.shipped) c.push('<span class="qc s">відправлено '+int(l.shipped)+'</span>');

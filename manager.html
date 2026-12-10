@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ScGuMR8pQ4SP2sqyGcEpL8NyIwru3IuQzS4XsaO3+qk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6+sGQoXpgemGhE++WviOEEDWuCLPMMgCVl46dllYiD8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -95,7 +95,7 @@ main{max-width:1300px;margin:0 auto;padding:22px 20px 120px}
 .empty{padding:40px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line2);border-radius:16px}
 .bar .b-new{background:#93B4F5}
 /* клієнти */
-.ctiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0 14px}
+.ctiles{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:16px 0 14px}
 .ct{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;border:2px solid transparent;text-align:left;color:inherit;transition:transform .12s ease}
 .ct:hover{transform:translateY(-2px)}
 .ct .tt{display:flex;align-items:center;gap:10px}
@@ -109,7 +109,7 @@ main{max-width:1300px;margin:0 auto;padding:22px 20px 120px}
 .t-new .ic{background:var(--new)} .t-ready .ic{background:var(--ready)} .t-pay .ic{background:var(--pay)} .t-pick .ic{background:var(--pick)} .t-wait .ic{background:var(--wait)}
 .chipsrow{display:flex;flex-wrap:wrap;gap:6px}
 /* сторінка клієнта */
-.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:16px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin:16px 0 10px}
 .st{border:0;border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px}
 .st b{font:800 22px/1.1 var(--disp)}
 .st b small{font:700 13px var(--body)}
@@ -122,6 +122,16 @@ main{max-width:1300px;margin:0 auto;padding:22px 20px 120px}
 .stp-h .sub{font-size:13.5px;color:var(--ink2)}
 .snum{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--disp);color:#fff;background:#B9C4BC}
 .s-new{border-top:5px solid var(--new)} .s-new .stp-h{background:var(--new-bg)} .s-new .snum{background:var(--new)}
+.s-arr{border-top:5px solid #0E7490} .s-arr .stp-h{background:#E3F4F7} .s-arr .snum{background:#0E7490}
+.s-pick{border-top:5px solid #7C5CD6} .s-pick .stp-h{background:#F1EEFB} .s-pick .snum{background:#6D5BD0}
+.c-arr{background:#E3F4F7;color:#0E7490} .bar .b-arr{background:#22A3B8} .bar .b-pay{background:#E7A0BC}
+.t-arr{background:#EEF8FA;border-color:#BFE3EA} .t-arr .ic{background:#0E7490} .t-arr .n,.t-arr .go{color:#0E7490}
+.paynow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:#FFF6F9;border-bottom:1px solid #F3D3DF}.paynow b{font-size:15px}
+.s-po{border-top:5px solid #7C3AED} .s-po .stp-h{background:#F3EEFF} .s-po .snum{background:#7C3AED;font-size:14px}
+.c-po{background:#F3EEFF;color:#6D28D9} .chip.c-po{background:#F3EEFF;color:#6D28D9} .bar .b-po{background:#A78BFA}
+.t-po{background:#F6F2FF;border-color:#DDD0FD} .t-po .ic{background:#7C3AED} .t-po .n,.t-po .go{color:#6D28D9}
+.lb.po{color:#6D28D9;border-color:#DDD0FD} .lb.po.on{background:#7C3AED;border-color:#7C3AED;color:#fff} .lb.po.chgd{box-shadow:0 0 0 2px #E0B100}
+.pot{color:#6D28D9;font-weight:800} .potag{display:inline-block;margin:2px 0 0;font-size:11px;padding:2px 7px}
 .s-wait{border-top:5px solid #F59E0B} .s-wait .stp-h{background:var(--wait-bg)} .s-wait .snum{background:var(--wait)}
 .s-ready{border-top:5px solid var(--ready)} .s-ready .stp-h{background:var(--ready-bg)} .s-ready .snum{background:var(--ready)}
 .s-pay{border-top:5px solid var(--pay)} .s-pay .stp-h{background:var(--pay-bg)} .s-pay .snum{background:var(--pay)}
@@ -419,16 +429,16 @@ a.vrow:hover{border-color:var(--green)}
 var ORDERS_URL='https://script.google.com/macros/s/AKfycbwuYV22kHxZ0YR3B_FITtgQmWp_0A9H71kcReIovcCfRM20xX5oHin13f3D7JbCc9gT3A/exec';
 var CATALOG_URL='catalog.json';
 var SKEY='fgm1';
-var ST={token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, qe:{}, xh:{}, cc:{}, ccL:{}, need:[], q:'', sf:'made', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
+var ST={token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, qe:{}, pe:{}, xh:{}, cc:{}, ccL:{}, need:[], q:'', sf:'pick', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
   order:null, edits:{}, add:[], editSku:null, cmSel:null, client:null, cship:{}, rsel:{}, catalog:null, arrPick:null, lastArr:null,
   login:{step:'pw', login:'', pw:'', err:'', sending:false}, imp:null, docs:null, vf:'need', vq:'', xv:{}, vedit:{}, vcat:null, G:null, gf:'over', gq:'', gfresh:false};
 
 /* кольори станів: один стан — один колір усюди */
-var OST={'Нове':['new','Нове — прийняти'],'Очікує поставки':['wait','Чекає поставки'],'Частково готове':['part','Частина готова'],'Готове до відправки':['ready','Готове до відправки'],
+var OST={'Нове':['new','Нове — прийняти'],'Чекає оплату':['pay','Чекає оплату'],'Очікує поставки':['wait','Чекає поставки'],'Частково готове':['part','Частина готова'],'Готове до відправки':['ready','Готове до відправки'],
   'Частково відправлене':['pick','Частково відправлене'],'Виконане':['sent','Усе відправлено'],'Скасоване':['no','Скасоване']};
-var SST={'Сформовано':['new','Сформовано'],'Чекає оплату':['new','Сформовано'],'До збору':['pick','На збір'],'Зібрано':['pick','Зібрано'],'Відправлено':['sent','Відправлено'],'Скасовано':['no','Скасовано']};
-var OFILT=[['act','Усі в роботі'],['new','Нові'],['wait','Чекають поставки'],['ready','Є готове'],['pick','Частково відправлені'],['sent','Виконані'],['no','Скасовані'],['all','Усі']];
-var SFILT=[['made','Сформовані — ще не на зборі'],['pick','На збір'],['packed','Зібрано'],['sent','Відправлено'],['unpaid','Не оплачені'],['no','Скасовано'],['all','Усі']];
+var SST={'Сформовано':['new','В роботі — ще не на збірці'],'Чекає оплату':['new','В роботі — ще не на збірці'],'До збору':['pick','В роботі — збирають'],'Зібрано':['ready','Готово до відправки'],'Відправлено':['sent','Відправлено'],'Скасовано':['no','Скасовано']};
+var OFILT=[['act','Усі в роботі'],['new','Нові'],['pay','Чекають оплату'],['wait','Чекають поставки'],['ready','Є готове'],['pick','Частково відправлені'],['sent','Виконані'],['no','Скасовані'],['all','Усі']];
+var SFILT=[['pick','В роботі'],['packed','Готово до відправки'],['sent','Відправлено'],['unpaid','Не оплачені'],['no','Скасовано'],['all','Усі']];
 
 /* ---------- помічники ---------- */
 function $(id){ return document.getElementById(id); }
@@ -491,7 +501,7 @@ function route(){
   var r=ST.route, p;
   if(r==='acc'){ location.replace('#calls'); return; }
   if(r==='home'||r==='orders'||r==='ready'){ location.replace('#clients'+(r==='ready'?'=ready':'')); return; }
-  if(r==='clients') p=Promise.all([api('m.orders'),api('m.ships')]).then(function(a){ ST.D.orders=a[0].orders; ST.D.ships=a[1].ships; ST.cc={}; });
+  if(r==='clients') p=Promise.all([api('m.orders'),api('m.ships')]).then(function(a){ ST.D.orders=a[0].orders; ST.D.pre=a[0].pre||{}; ST.D.ships=a[1].ships; ST.cc={}; });
   else if(r==='order') p=api('m.order',{no:ST.arg}).then(function(j){ setOrder(j.order); });
   else if(r==='client'){ ST.docs=null; growBg(); p=Promise.all([api('m.client',{phone:ST.arg}), api('m.docs',{phone:ST.arg}).catch(function(){ return {}; })]).then(function(a){ setClient(a[0].client); ST.docs=a[1].docs||null; }); }
   else if(r==='import'){
@@ -500,7 +510,7 @@ function route(){
     growBg(); p=Promise.all([loadCat(), loadCatalog()]).then(function(a){ ST.catD=a[0]; }); }
   else if(r==='deleted') p=api('m.deleted').then(function(j){ ST.D.deleted=j.deleted; });
   else if(r==='grow') p=Promise.all([api('m.grow',{fresh:ST.gfresh?1:0}), loadCat()]).then(function(a){ ST.gfresh=false; setGrow(a[0], a[1]); });
-  else if(r==='calls') p=Promise.all([api('m.visitors'), api('m.accounts'), api('m.orders'), api('m.ships'), loadCat().catch(function(){ return null; })]).then(function(a){ ST.D.acc=a[1].accounts; ST.D.vis=vMerge(a[0].visitors, a[1].accounts); ST.D.calls=a[0].calls; ST.D.orders=a[2].orders; ST.D.ships=a[3].ships; ST.cc={}; ST.vcat=a[4]; });
+  else if(r==='calls') p=Promise.all([api('m.visitors'), api('m.accounts'), api('m.orders'), api('m.ships'), loadCat().catch(function(){ return null; })]).then(function(a){ ST.D.acc=a[1].accounts; ST.D.vis=vMerge(a[0].visitors, a[1].accounts); ST.D.calls=a[0].calls; ST.D.orders=a[2].orders; ST.D.pre=a[2].pre||{}; ST.D.ships=a[3].ships; ST.cc={}; ST.vcat=a[4]; });
   else if(r==='ships') p=api('m.ships').then(function(j){ ST.D.ships=j.ships; });
   else if(r==='pay') p=api('m.fin').then(function(j){ ST.D.fin=j; });
   else if(r==='stock') p=Promise.all([api('m.stock'),api('m.buy')]).then(function(a){ ST.D.stock=a[0].stock; ST.D.arrivals=a[0].arrivals; ST.D.buy=a[1].rows; });
@@ -512,15 +522,16 @@ window.addEventListener('hashchange', route);
 
 /* ---------- стан картки ---------- */
 function setOrder(o){ ST.order=o; ST.edits={}; ST.add=[]; ST.editSku=null; ST.cmSel=null; }
-function setClient(c){ if(ST.client&&ST.client.phone!==c.phone) ST.qe={}; if(!ST.client||ST.client.phone!==c.phone||!ST.hx) ST.hx=hxDefault(); ST.client=c; ST.cship={}; c.orders.forEach(function(o){ o.lines.forEach(function(l){ if(l.ready>0) ST.cship[o.no+'|'+l.sku]=l.ready; }); }); }
+function setClient(c){ if(ST.client&&ST.client.phone!==c.phone){ ST.qe={}; ST.pe={}; } if(!ST.client||ST.client.phone!==c.phone||!ST.hx) ST.hx=hxDefault(); ST.client=c; ST.cship={}; c.orders.forEach(function(o){ o.lines.forEach(function(l){ if(l.ready>0) ST.cship[o.no+'|'+l.sku]=l.ready; }); }); }
 function lv(l){
   var e=ST.edits[l.sku]||{};
   var ord=e.ordered!=null?e.ordered:l.ordered, can=e.cancelled!=null?e.cancelled:l.cancelled, rd=e.ready!=null?e.ready:l.ready;
   var maxR=Math.max(0, ord-can-l.inShip);
   return {ordered:ord, cancelled:can, ready:rd, waiting:Math.max(0, ord-can-rd-l.inShip), maxR:maxR, bad: ord<l.inShip+can || rd>maxR || (rd-l.ready)>l.free};
 }
-function qeOf(no){ return Object.keys(ST.qe).filter(function(k){ return k.split('|')[0]===no; }); }
-function isDirty(){ if(ST.route==='client' && Object.keys(ST.qe).length) return true; var o=ST.order; if(!o || ST.route!=='order') return false;
+function qeOf(no){ var m={}; Object.keys(ST.qe).concat(Object.keys(ST.pe)).forEach(function(k){ if(k.split('|')[0]===no) m[k]=1; }); return Object.keys(m); }
+function poOn(o,l){ var k=o.no+'|'+l.sku; return ST.pe[k]!=null?ST.pe[k]:!!l.po; }
+function isDirty(){ if(ST.route==='client' && (Object.keys(ST.qe).length||Object.keys(ST.pe).length)) return true; var o=ST.order; if(!o || ST.route!=='order') return false;
   return Object.keys(ST.edits).length>0 || ST.add.length>0 || (ST.cmSel!=null && ST.cmSel!==o.mcomment); }
 function setEdit(sku, f, v){
   var l=ST.order.lines.filter(function(x){return x.sku===sku;})[0]; if(!l) return;
@@ -857,7 +868,7 @@ function ffilt(c,f){ var x=c.fin;
 function siteTag(c){ return c.site==='yes'?'<span class="stag ok">на сайті'+(c.siteLast?' · вхід '+esc(dt(c.siteLast).slice(0,10)):'')+'</span>':c.site==='nopw'?'<span class="stag">акаунт без пароля</span>':'<span class="stag no">без акаунта</span>'; }
 function viewPay(){
   var F=ST.D.fin, all=F.clients, f=ST.ff||'all', q=(ST.fq||'').trim().toLowerCase(), srt=ST.fsort||'debt', T=F.totals;
-  var h='<div class="ohead"><div><h1 class="h1">Оплати</h1><p class="lead" style="margin:0">Усі клієнти: скільки замовили, скільки сплатили і скільки лишилось. Оплата записується на клієнта загалом. Передоплата умовна — близько '+int(F.prepayPct)+'% від замовленого; якщо клієнт вніс від '+int(F.prepayOkPct||30)+'%, вважаємо її внесеною (за повної передплати — 100%). Суми в євро, гривні — орієнтовно за курсом.</p></div></div>';
+  var h='<div class="ohead"><div><h1 class="h1">Оплати</h1><p class="lead" style="margin:0">Усі клієнти: скільки замовили, скільки сплатили і скільки лишилось. Оплата записується на клієнта загалом. Передоплата умовна — близько '+int(F.prepayPct)+'% від прийнятих замовлень; поки її немає, замовлення «чекає оплату» і товар з поставки клієнту не відкладається; якщо клієнт вніс від '+int(F.prepayOkPct||30)+'%, вважаємо її внесеною (за повної передплати — 100%). Суми в євро, гривні — орієнтовно за курсом.</p></div></div>';
   h+='<div class="ftiles"><div class="ft"><span>Замовлено</span><b>'+eur(T.total)+'</b></div><div class="ft g"><span>Сплачено</span><b>'+eur(T.paid)+'</b></div><div class="ft r"><span>Залишок до сплати</span><b>'+eur(T.debt)+'</b></div><div class="ft o"><span>Не внесено передоплат</span><b>'+eur(T.prepayLeft)+'</b></div><div class="ft p"><span>Відправлено без оплати</span><b>'+eur(T.shipLeft)+'</b></div></div>';
   h+='<div class="toolbar"><input class="search" id="fq" type="search" placeholder="Пошук: ім’я, телефон, місто" value="'+esc(ST.fq||'')+'"><div class="chips">'+
     FFILT.map(function(x){ var n=all.filter(function(c){ return ffilt(c,x[0]); }).length; return '<button type="button" class="chip'+(f===x[0]?' on':'')+'" data-ff="'+x[0]+'">'+esc(x[1])+'<i>'+n+'</i></button>'; }).join('')+'</div>'+
@@ -886,10 +897,11 @@ function finCSV(){
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='oplaty-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 /* передоплата умовна: орієнтир 40%, внесеною вважається від 30% (за повної передплати — 100%) */
-function prepFull(x){ return x.total>0&&x.prepay>=x.total-0.01; }
+function prepFull(x){ var b=x.acc!=null?x.acc:x.total; return b>0&&x.prepay>=b-0.01; }
 function prepLabel(x){ return prepFull(x)?'Повна передплата':'Передоплата ~'+int(x.pct||40)+'%'; }
 function prepVal(x, tag){
   if(x.total<=0) return '<b class="zz">·</b>';
+  if(x.acc!=null && !(x.acc>0)) return '<b class="zz">·</b><'+tag+' class="sub">після прийняття замовлення</'+tag+'>';
   var ok=x.prepayOk!=null?x.prepayOk:x.prepayLeft<=0.5;
   if(ok) return '<b class="g">✓ внесено</b><'+tag+' class="sub">сплачено '+int(x.paidPct!=null?x.paidPct:0)+'% від замовленого</'+tag+'>';
   return '<b class="r">ще '+eur(x.prepayLeft)+'</b><'+tag+' class="sub">'+(prepFull(x)?'до повної суми':'до ~'+int(x.pct||40)+'% · достатньо від '+int(x.okPct||30)+'% ('+eur(x.prepayMin||0)+')')+'</'+tag+'>';
@@ -947,7 +959,7 @@ function paySave(){
   var a=Number(($('pam').value||'').replace(',','.'))||0;
   if(!(a>0)){ toast('Вкажіть суму оплати.', true); $('pam').focus(); return; }
   var body={phone:PAYM.phone, amount:a, cur:PAYM.cur, rate:Number($('prt').value)||PAYM.rate, date:$('pdt').value, note:$('pnt').value.trim()}, ph=PAYM.phone;
-  api('m.pay', body).then(function(j){ closeModal(); toast('Оплату записано.'); payApply(ph, j); }).catch(fail);
+  api('m.pay', body).then(function(j){ closeModal(); var m=allocMsg(j&&j.alloc); toast('Оплату записано.'+(m?' Зі складу відкладено: '+m+'.':'')); payApply(ph, j); if(ST.route==='client'||ST.route==='clients') route(); }).catch(fail);
 }
 function payDel(id){
   var ph=ST.client&&ST.client.phone;
@@ -1344,32 +1356,43 @@ function docsBar(){
 }
 
 /* ---------- клієнти: головний список ---------- */
-var CF=[['new','t-new','inbox','Нові замовлення'],['ready','t-ready','cart','Готово до відправки'],['pay','t-pay','card','Не оплачено'],['pick','t-pick','box','Відправки в роботі'],['wait','t-wait','clock','Чекають поставки']];
+/* послідовність: Нові → Чекають оплату → Чекають поставки (і Під замовлення) → Приїхало — взяти в роботу → В роботі → Готово до відправки → Відправлено */
+var CF=[['new','t-new','inbox','Нові замовлення'],['pay','t-pay','card','Чекають оплату'],['wait','t-wait','clock','Чекають поставки'],['po','t-po','clock','Під замовлення'],
+  ['ready','t-arr','cart','Приїхало — взяти в роботу'],['pick','t-pick','box','В роботі'],['packed','t-ready','box','Готово до відправки'],['sent','t-sent','truck','Відправлено']];
 function clientAgg(){
   var m={}, list=[];
   (ST.D.orders||[]).forEach(function(o){
     var c=m[o.phone];
     if(!c){ c=m[o.phone]={phone:o.phone, name:'', city:'', orders:0, fresh:0, freshPacks:0, ready:0, readySum:0, waiting:0, picking:0, shipped:0,
-      pay:0, paySum:0, pick:0, packed:0, made:0, request:'', last:0, find:''}; list.push(c); }
+      payW:0, payLeft:0, unpaid:0, unpaidSum:0, work:0, workPacks:0, packed:0, packedPacks:0, sentN:0, po:0, request:'', last:0, find:''}; list.push(c); }
     if(o.time>=c.last){ c.last=o.time; c.name=o.login||o.name||c.name; c.city=o.city||c.city; c.company=o.company||c.company||''; }
     c.find+=' '+o.no+' '+o.login+' '+o.name+' '+o.city;
     if(o.request) c.request=o.request;
     if(o.base==='Скасоване') return;
     c.orders++;
     if(o.base==='Нове'){ c.fresh++; c.freshPacks+=o.packs; }
-    if(o.base==='Прийняте'){ c.ready+=o.ready; c.readySum+=o.readySum; c.waiting+=o.waiting; }
+    if(o.base==='Прийняте'){
+      var pr=(ST.D.pre||{})[o.phone], paid=!pr||pr.ok;
+      c.ready+=o.ready; c.readySum+=o.readySum;
+      if(!paid){ c.payW+=o.waiting; c.payLeft=pr.left||0; }            // спершу передоплата — потім у чергу на поставку
+      else { c.waiting+=o.waiting-(o.poWait||0); c.po+=o.poWait||0; }
+    }
     c.picking+=o.picking; c.shipped+=o.shipped;
   });
   (ST.D.ships||[]).forEach(function(s){ var c=m[s.phone]; if(!c) return;
-    if(!s.paid && s.status!=='Скасовано'){ c.pay++; c.paySum+=s.sum; } if(s.status==='Сформовано'||s.status==='Чекає оплату') c.made++; if(s.status==='До збору') c.pick++; if(s.status==='Зібрано') c.packed++; });
+    if(!s.paid && s.status!=='Скасовано'){ c.unpaid++; c.unpaidSum+=s.sum; }
+    if(s.status==='Сформовано'||s.status==='Чекає оплату'||s.status==='До збору'){ c.work++; c.workPacks+=s.packs; }
+    if(s.status==='Зібрано'){ c.packed++; c.packedPacks+=s.packs; }
+    if(s.status==='Відправлено') c.sentN++; });
   list.forEach(function(c){ c.asks=/Відправити/.test(c.request)&&c.ready>0; c.find=(c.find+' '+c.phone).toLowerCase(); });
   return list;
 }
-function crank(c){ return c.asks?0 : c.fresh?1 : c.ready?2 : c.made?3 : c.pay?3 : (c.pick||c.packed)?4 : c.waiting?5 : 6; }
-function ckind(c){ return c.asks||c.ready?'ready' : c.fresh?'new' : c.pay?'pay' : (c.pick||c.packed||c.made)?'pick' : c.waiting?'wait' : 'sent'; }
+function crank(c){ return c.asks?0 : c.fresh?1 : c.ready?2 : c.packed?3 : c.work?4 : c.payW?5 : (c.waiting||c.po)?6 : 7; }
+function ckind(c){ return c.asks||c.ready?'ready' : c.fresh?'new' : c.packed?'ready' : c.work?'pick' : c.payW?'pay' : c.po&&!c.waiting?'po' : c.waiting?'wait' : 'sent'; }
 function cfilt(c,f){
-  if(f==='all') return true; if(f==='act') return crank(c)<=4;
-  if(f==='new') return c.fresh>0; if(f==='ready') return c.ready>0; if(f==='pay') return c.pay>0; if(f==='pick') return c.pick+c.packed+c.made>0; if(f==='wait') return c.waiting>0;
+  if(f==='all') return true; if(f==='act') return crank(c)<=5;
+  if(f==='new') return c.fresh>0; if(f==='pay') return c.payW>0; if(f==='wait') return c.waiting>0; if(f==='po') return c.po>0;
+  if(f==='ready') return c.ready>0; if(f==='pick') return c.work>0; if(f==='packed') return c.packed>0; if(f==='sent') return c.sentN>0;
   return true;
 }
 function needN(){ return ST.D.orders?clientAgg().filter(function(c){ return crank(c)<=2; }).length:0; }
@@ -1383,9 +1406,12 @@ function viewClients(){
   h+='<div class="ctiles">'+CF.map(function(f){
     var cl=all.filter(function(c){ return cfilt(c,f[0]); }), n=cl.length, sub;
     if(f[0]==='new') sub=plural(cl.reduce(function(a,c){ return a+c.fresh; },0),'замовлення','замовлення','замовлень')+' прийняти';
-    else if(f[0]==='ready') sub=plural(cl.reduce(function(a,c){ return a+c.ready; },0),'упаковка','упаковки','упаковок')+' відправити';
-    else if(f[0]==='pay') sub='на '+fmt(cl.reduce(function(a,c){ return a+c.paySum; },0));
-    else if(f[0]==='pick') sub=plural(cl.reduce(function(a,c){ return a+c.pick+c.packed+c.made; },0),'відправка','відправки','відправок')+' в роботі';
+    else if(f[0]==='ready') sub=plural(cl.reduce(function(a,c){ return a+c.ready; },0),'упаковка','упаковки','упаковок')+' на складі';
+    else if(f[0]==='pay') sub='передоплата ще '+fmt(cl.reduce(function(a,c){ return a+c.payLeft; },0));
+    else if(f[0]==='pick') sub=plural(cl.reduce(function(a,c){ return a+c.work; },0),'відправка','відправки','відправок')+' збирають';
+    else if(f[0]==='packed') sub=plural(cl.reduce(function(a,c){ return a+c.packed; },0),'відправка','відправки','відправок')+' відправити';
+    else if(f[0]==='sent') sub=plural(cl.reduce(function(a,c){ return a+c.sentN; },0),'відправка','відправки','відправок');
+    else if(f[0]==='po') sub=plural(cl.reduce(function(a,c){ return a+c.po; },0),'упаковка','упаковки','упаковок')+' замовити';
     else sub=plural(cl.reduce(function(a,c){ return a+c.waiting; },0),'упаковка','упаковки','упаковок')+' з Голландії';
     if(!n) sub='немає';
     return '<button type="button" class="ct '+f[1]+(n?'':' zero')+(ST.cf===f[0]?' on':'')+'" data-cf="'+f[0]+'"><span class="tt"><span class="ic">'+IC[f[2]]+'</span><span class="n">'+n+'</span></span><span class="t">'+esc(f[3])+'</span><span class="s">'+sub+'</span></button>'; }).join('')+'</div>';
@@ -1400,17 +1426,17 @@ function clientCardHTML(c){
   var ch=[];
   if(c.asks) ch.push('<span class="pill c-pay">просить відправити</span>');
   if(c.fresh) ch.push('<span class="pill c-new">'+plural(c.fresh,'нове замовлення','нові замовлення','нових замовлень')+'</span>');
-  if(c.ready) ch.push('<span class="pill c-ready">готово '+int(c.ready)+' уп.</span>');
-  if(c.pay) ch.push('<span class="pill c-pay">чекає оплату '+fmt(c.paySum)+'</span>');
-  if(c.pick) ch.push('<span class="pill c-pick">на збір '+c.pick+'</span>');
-  if(c.packed) ch.push('<span class="pill c-pick">зібрано '+c.packed+'</span>');
-  if(c.made) ch.push('<span class="pill c-new">сформовано, не на зборі '+c.made+'</span>');
+  if(c.payW) ch.push('<span class="pill c-pay">чекає оплату'+(c.payLeft?' · ще '+fmt(c.payLeft):'')+'</span>');
+  if(c.ready) ch.push('<span class="pill c-arr">приїхало '+int(c.ready)+' уп.</span>');
+  if(c.work) ch.push('<span class="pill c-pick">в роботі '+plural(c.work,'відправка','відправки','відправок')+'</span>');
+  if(c.packed) ch.push('<span class="pill c-ready">готово до відправки '+c.packed+'</span>');
   if(c.waiting) ch.push('<span class="pill c-wait">чекає поставки '+int(c.waiting)+' уп.</span>');
+  if(c.po) ch.push('<span class="pill c-po">під замовлення '+int(c.po)+' уп.</span>');
   if(!ch.length) ch.push('<span class="pill c-sent">усе відправлено</span>');
   var open=!!ST.xc[c.phone];
   return '<div class="oc k-'+ckind(c)+(open?' open':'')+'" data-xc="'+esc(c.phone)+'"><div class="who"><b>'+esc(c.name||c.phone)+'</b>'+(c.company?'<span class="coname">'+esc(c.company)+'</span>':'')+'<small>'+esc(c.phone)+(c.city?' · '+esc(c.city):'')+' · '+plural(c.orders,'замовлення','замовлення','замовлень')+'</small></div>'+
     '<div class="mid chipsrow">'+ch.join('')+'</div>'+
-    '<div class="rt">'+bar2([['sent',c.shipped],['pick',c.picking],['ready',c.ready],['wait',c.waiting],['new',c.freshPacks]])+'<span class="rtb"><span class="xbtn">'+(open?'Сховати ▴':'Замовлення ▾')+'</span><a class="btn sm" href="#client='+esc(c.phone)+'">Відкрити →</a></span></div></div>';
+    '<div class="rt">'+bar2([['sent',c.shipped],['ready',c.packedPacks],['pick',c.workPacks],['arr',c.ready],['wait',c.waiting],['po',c.po],['pay',c.payW],['new',c.freshPacks]])+'<span class="rtb"><span class="xbtn">'+(open?'Сховати ▴':'Замовлення ▾')+'</span><a class="btn sm" href="#client='+esc(c.phone)+'">Відкрити →</a></span></div></div>';
 }
 function bar2(segs){
   var tot=segs.reduce(function(a,s){ return a+s[1]; },0); if(!tot) return '<div class="bar"></div>';
@@ -1427,7 +1453,7 @@ function lineQ(o,l){
 function qadd(T,a){ ['ord','nw','w','r','p','s','n'].forEach(function(k){ T[k]=(T[k]||0)+a[k]; }); return T; }
 function qcell(v,cls){ return '<td class="num'+(v?' '+cls:' zz')+'">'+(v?int(v):'·')+'</td>'; }
 function qcells(a){ return '<td class="num big">'+int(a.ord)+'</td>'+qcell(a.nw,'qn')+qcell(a.w,'o')+qcell(a.r,'g')+qcell(a.p,'qp')+qcell(a.s,'qs')+qcell(a.n,'r'); }
-function nameCell(l, extra){ return '<td><b>'+esc(l.name)+'</b><span class="sub">'+esc([l.packing,l.size].filter(String).join(' · '))+' · арт. '+esc(l.sku)+(extra||'')+'</span>'+chgTag(l)+'</td>'; }
+function nameCell(l, extra){ return '<td><b>'+esc(l.name)+'</b>'+(l.po?'<span class="pill c-po potag">під замовлення</span>':'')+'<span class="sub">'+esc([l.packing,l.size].filter(String).join(' · '))+' · арт. '+esc(l.sku)+(extra||'')+'</span>'+chgTag(l)+'</td>'; }
 /* Позначка, якщо кількість змінили після оформлення: хто, коли, скільки було. */
 /* Знижка клієнта за сезон: від суми прийнятих замовлень (без «не буде»). */
 function seaLine(se){
@@ -1481,7 +1507,7 @@ function ofilt(o,f){ var k=okind(o.status);
   if(f==='ready') return o.base==='Прийняте'&&o.ready>0; if(f==='wait') return o.base==='Прийняте'&&o.waiting>0;
   return k===f; }
 function viewOrderList(){
-  var all=ST.D.orders, q=ST.cs.trim().toLowerCase(), cls={act:'',new:'c-new',wait:'c-wait',ready:'c-ready',pick:'c-pick',sent:'c-sent',no:'c-no',all:''};
+  var all=ST.D.orders, q=ST.cs.trim().toLowerCase(), cls={act:'',new:'c-new',pay:'c-pay',wait:'c-wait',ready:'c-ready',pick:'c-pick',sent:'c-sent',no:'c-no',all:''};
   var h='<div class="toolbar"><input class="search" id="cs" type="search" placeholder="Пошук: клієнт, телефон, номер, місто" value="'+esc(ST.cs)+'"><div class="chips">'+
     OFILT.map(function(f){ var n=all.filter(function(o){ return ofilt(o,f[0]); }).length; return '<button type="button" class="chip '+cls[f[0]]+(ST.of===f[0]?' on':'')+'" data-of="'+f[0]+'">'+esc(f[1])+'<i>'+n+'</i></button>'; }).join('')+'</div></div>';
   var list=all.filter(function(o){ return ofilt(o,ST.of) && (!q||(o.no+' '+o.phone+' '+o.login+' '+o.name+' '+o.city).toLowerCase().indexOf(q)>=0); });
@@ -1500,21 +1526,25 @@ function viewOrderList(){
 
 /* ---------- клієнт: робоче місце ---------- */
 function clientParts(){
-  var c=ST.client, S={new:0, wait:0, ready:0, pick:0, sent:0, no:0}, fresh=[], waitL=[], readyL=[];
+  var c=ST.client, paid=!c.fin||c.fin.prepayOk||!(c.fin.total>0), S={new:0, pay:0, wait:0, po:0, ready:0, pick:0, packed:0, sent:0, no:0}, fresh=[], payL=[], waitL=[], poL=[], readyL=[];
   c.orders.slice().reverse().forEach(function(o){
     if(o.base==='Скасоване') return;
     if(o.base==='Нове') fresh.push(o);
     o.lines.forEach(function(l){
       S.no+=l.cancelled;
       if(o.base==='Нове'){ S.new+=Math.max(0,l.ordered-l.cancelled); return; }
-      S.wait+=l.waiting; S.ready+=l.ready; S.pick+=l.inShip-l.shipped; S.sent+=l.shipped;
-      if(l.waiting>0) waitL.push({o:o, l:l});
+      if(!paid){ S.pay+=l.waiting; if(l.waiting>0) payL.push({o:o, l:l}); }
+      else if(l.po){ S.po+=l.waiting; if(l.waiting>0) poL.push({o:o, l:l}); }
+      else { S.wait+=l.waiting; if(l.waiting>0) waitL.push({o:o, l:l}); }
+      S.ready+=l.ready; S.sent+=l.shipped;
       if(l.ready>0) readyL.push({o:o, l:l});
     });
   });
-  var act=c.ships.filter(function(s){ return ['Сформовано','Чекає оплату','До збору','Зібрано'].indexOf(s.status)>=0; });
+  var act=c.ships.filter(function(s){ return ['Сформовано','Чекає оплату','До збору'].indexOf(s.status)>=0; });
+  var packed=c.ships.filter(function(s){ return s.status==='Зібрано'; });
   var done=c.ships.filter(function(s){ return s.status==='Відправлено'; });
-  return {S:S, fresh:fresh, waitL:waitL, readyL:readyL, act:act, done:done};
+  act.forEach(function(s){ S.pick+=s.packs; }); packed.forEach(function(s){ S.packed+=s.packs; });
+  return {S:S, paid:paid, fresh:fresh, payL:payL, waitL:waitL, poL:poL, readyL:readyL, act:act, packed:packed, done:done};
 }
 function stepSec(id, n, cls, title, hint, body, emptyText, head){
   if(!body) return '<div class="stp done-s" id="'+id+'"><span class="snum">'+n+'</span><b>'+esc(title)+'</b><span class="sub">'+esc(emptyText)+'</span></div>';
@@ -1525,6 +1555,9 @@ function qEd(o,l){
   var k=o.no+'|'+l.sku, eff=Math.max(0,l.ordered-l.cancelled), v=ST.qe[k]!=null?ST.qe[k]:eff;
   return '<span class="qed"><button type="button" class="qb" data-qs="'+esc(k)+'|-1" aria-label="Менше">−</button><input class="inp qin'+(ST.qe[k]!=null?' chgd':'')+'" type="number" min="0" step="1" inputmode="numeric" data-qe="'+esc(k)+'" data-q0="'+eff+'" value="'+esc(v)+'" aria-label="Кількість упаковок"><button type="button" class="qb" data-qs="'+esc(k)+'|1" aria-label="Більше">+</button></span>';
 }
+/* «Під замовлення»: товар не з поставки Grow — його замовляють у постачальника окремо (напр., клематиси). У новому замовленні — галочка, зберігається з «Прийняти» */
+function poBtn(o,l){ var on=poOn(o,l), ch=ST.pe[o.no+'|'+l.sku]!=null;
+  return '<button type="button" class="lb po'+(on?' on':'')+(ch?' chgd':'')+'" data-cpo="'+esc(o.no+'|'+l.sku)+'" aria-pressed="'+on+'">'+(on?'✓ Під замовл.':'Під замовл.')+'</button>'; }
 function obActs(o){
   var n=qeOf(o.no).length;
   return (n?'<span class="qbar">Змінено: '+plural(n,'позиція','позиції','позицій')+'</span><button type="button" class="lb" data-qx="'+esc(o.no)+'">Скасувати</button><button type="button" class="btn sm" data-qsave="'+esc(o.no)+'">Зберегти</button>'
@@ -1540,21 +1573,23 @@ function qSet(k, v){
 function qSave(no, accept){
   if(BUSY){ toast('Зачекайте, попередня дія ще виконується.', true); return; }
   var ks=qeOf(no), list=[], bad=false;
-  ks.forEach(function(k){ var x=cline(k), v=ST.qe[k]; if(v===''){ bad=true; return; }
-    list.push({sku:x.sku, name:x.l.name, from:Math.max(0,x.l.ordered-x.l.cancelled), to:v}); });
+  ks.forEach(function(k){ var x=cline(k); if(!x.l) return; var v=ST.qe[k], it={sku:x.sku, name:x.l.name, from:Math.max(0,x.l.ordered-x.l.cancelled), to:null, po:null};
+    if(v!=null){ if(v===''){ bad=true; return; } it.to=v; }
+    if(ST.pe[k]!=null && ST.pe[k]!==!!x.l.po) it.po=ST.pe[k];
+    if(it.to!=null||it.po!=null) list.push(it); });
   if(bad){ toast('Впишіть кількість (0 або більше) у всіх змінених рядках.', true); return; }
   if(!list.length){ if(accept) orderOp(no, function(){ return {status:'Прийняте'}; }, 'Замовлення '+no+' прийнято.'); return; }
   confirmBox(accept?'Зберегти зміни і прийняти замовлення '+no+'?':'Зберегти зміни в замовленні '+no+'?',
-    '<span class="clist">'+list.map(function(c){ return esc(c.name)+': '+int(c.from)+' → <b>'+int(c.to)+'</b> уп.'+(c.to===0?' (прибрати з замовлення)':''); }).join('<br>')+'</span>',
+    '<span class="clist">'+list.map(function(c){ return esc(c.name)+': '+[c.to!=null?int(c.from)+' → <b>'+int(c.to)+'</b> уп.'+(c.to===0?' (прибрати з замовлення)':''):'', c.po!=null?(c.po?'<b class="pot">під замовлення</b>':'<b>у поставку з Голландії</b>'):''].filter(String).join(' · '); }).join('<br>')+'</span>',
     accept?'Так, зберегти і прийняти':'Так, зберегти', function(){
       api('m.order',{no:no}).then(function(j){
         var o=j.order, lines=list.map(function(c){ var y=o.lines.filter(function(z){ return z.sku===c.sku; })[0];
           if(!y) throw new Error('Позиції «'+c.name+'» вже немає в замовленні — оновіть сторінку.');
           if(Math.max(0,y.ordered-y.cancelled)!==c.from) throw new Error('Кількість «'+c.name+'» вже хтось змінив — оновіть сторінку.');
-          return {sku:c.sku, ordered:c.to+y.cancelled}; });
+          var e={sku:c.sku}; if(c.to!=null) e.ordered=c.to+y.cancelled; if(c.po!=null) e.po=c.po; return e; });
         var p={lines:lines}; if(accept) p.status='Прийняте';
         return api('m.save',{no:no, stamp:o.stamp, p:p});
-      }).then(function(j){ ks.forEach(function(k){ delete ST.qe[k]; }); var m=allocMsg(j&&j.alloc);
+      }).then(function(j){ ks.forEach(function(k){ delete ST.qe[k]; delete ST.pe[k]; }); var m=allocMsg(j&&j.alloc);
         toast((accept?'Замовлення '+no+' збережено і прийнято.':'Зміни в замовленні '+no+' збережено.')+(m?' Зі складу відкладено: '+m+'.':'')); route(); })
         .catch(function(e){ fail(e); });
     });
@@ -1570,7 +1605,7 @@ function ltab(items, qh){
 function lineInfo(l){ return esc([l.packing,l.size].filter(String).join(' · '))+' · '+fmt(l.price)+' за уп.'; }
 function miniSteps(st){
   var p={'Сформовано':0,'Чекає оплату':0,'До збору':1,'Зібрано':2,'Відправлено':3}[st]; if(p==null) return '';
-  return '<div class="mini">'+['На збір','Зібрати','ТТН'].map(function(x,i){ return '<span class="'+(i<p?'d':i===p?'n':'')+'">'+(i<p?'✓ ':'')+x+'</span>'; }).join('<em>→</em>')+'</div>';
+  return '<div class="mini">'+['Передати на збір','Зібрати','Відправити з ТТН'].map(function(x,i){ return '<span class="'+(i<p?'d':i===p?'n':'')+'">'+(i<p?'✓ ':'')+x+'</span>'; }).join('<em>→</em>')+'</div>';
 }
 function npLink(ttn){ return ttn?'<a href="https://novaposhta.ua/tracking/?cargo_number='+encodeURIComponent(ttn)+'" target="_blank" rel="noopener noreferrer">ТТН '+esc(ttn)+'</a>':''; }
 function viewClient(){
@@ -1580,9 +1615,10 @@ function viewClient(){
     (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>'+docsBar();
   h+='<p class="lead" style="margin:6px 0 0">'+esc([c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · '))+'</p>'+profLine(c.prof)+seaLine(c.season);
   /* зведення */
-  var stats=[['s1','c-new',S.new,'нові, не прийняті'],['s2','c-wait',S.wait,'чекають поставки'],['s3','c-ready',S.ready,'готово до відправки'],['s4','c-pick',S.pick,'у відправках'],['s5','c-sent',S.sent,'відправлено'],['s6','c-no',S.no,'не буде']];
+  var stats=[['s1','c-new',S.new,'нові'],['s1p','c-pay',S.pay,'чекають оплату'],['s2','c-wait',S.wait,'чекають поставки'],['s2p','c-po',S.po,'під замовлення'],['s3','c-arr',S.ready,'приїхало'],
+    ['s4','c-pick',S.pick,'в роботі'],['s4r','c-ready',S.packed,'готово до відправки'],['s5','c-sent',S.sent,'відправлено'],['s6','c-no',S.no,'не буде']];
   h+='<div class="stats">'+stats.map(function(x){ return '<button type="button" class="st '+x[1]+(x[2]?'':' zero')+'" data-go="'+x[0]+'"><b>'+int(x[2])+' <small>уп.</small></b><span>'+x[3]+'</span></button>'; }).join('')+'</div>';
-  h+=bar2([['sent',S.sent],['pick',S.pick],['ready',S.ready],['wait',S.wait],['new',S.new],['no',S.no]]);
+  h+=bar2([['sent',S.sent],['ready',S.packed],['pick',S.pick],['arr',S.ready],['wait',S.wait],['po',S.po],['pay',S.pay],['new',S.new],['no',S.no]]);
   h+=payBlock(c);
 
   /* 1. нові */
@@ -1591,19 +1627,41 @@ function viewClient(){
       '<div class="acts" id="oba-'+esc(o.no)+'">'+obActs(o)+'</div></div>'+
       ltab(o.lines.map(function(l){ var eff=Math.max(0,l.ordered-l.cancelled);
         return {l:l, o:o, off:!eff&&ST.qe[o.no+'|'+l.sku]==null, sub:chgTag(l), q:qEd(o,l)+(l.cancelled?'<small class="r">не буде '+int(l.cancelled)+'</small>':''),
-          act:eff?'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button>':''}; }), 'Замовлено, уп.')+'</div>';
+          act:eff?'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button>'+poBtn(o,l):''}; }), 'Замовлено, уп.')+'</div>';
   }).join('');
   h+=stepSec('s1',1,'new','Нові замовлення — перевірити і прийняти',
     'Якщо якогось товару точно не буде — натисніть «Немає» або «Заміна». Потім «Прийняти»: замовлення стане в чергу на поставку.',
     b1, 'Нових замовлень немає', P.fresh.length>1?'<button type="button" class="btn sm blue" data-act="caccall">Прийняти всі ('+P.fresh.length+')</button>':'');
 
-  /* 2. чекає поставки */
+  /* 2. чекає оплату */
+  var rowsP=function(L, qcls){ return ltab(L.map(function(x){ var l=x.l, o=x.o;
+    return {l:l, o:o, sub:'<span class="sub">замовлення '+esc(o.no)+'</span>'+(l.po?'<span class="pill c-po potag">під замовлення</span>':''), q:'<span class="'+qcls+'">'+int(l.waiting)+'</span>',
+      act:'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button><button type="button" class="lb po'+(l.po?' on':'')+'" data-cpo2="'+esc(o.no+'|'+l.sku)+'">'+(l.po?'✓ Під замовл.':'Під замовл.')+'</button>'}; }), 'Чекає, уп.'); };
+  var b2a='';
+  if(P.payL.length){
+    var fx=c.fin||{};
+    b2a='<div class="paynow"><div><b>Передоплата: ще '+eur(fx.prepayLeft||0)+'</b><span class="sub">'+(fx.total>0?'замовлено на '+eur(fx.total)+' · сплачено '+eur(fx.paid||0)+' ('+int(fx.paidPct||0)+'%) · достатньо від '+int(fx.okPct||30)+'% ('+eur(fx.prepayMin||0)+')':'')+'</span></div>'+
+      '<button type="button" class="btn sm" data-pay="'+esc(c.phone)+'">+ Оплата</button></div>'+rowsP(P.payL,'pay');
+  }
+  h+=stepSec('s1p',2,'pay','Чекає оплату',
+    'Замовлення прийняте — тепер передоплата (~40%, достатньо від 30%). Як тільки запишете оплату, замовлення стане в чергу на поставку, а товар, що вже є на складі, відкладеться клієнту сам.',
+    b2a, 'Передоплату внесено — чекати оплату не треба');
+
+  /* 3. чекає поставки */
   var b2=P.waitL.length?ltab(P.waitL.map(function(x){ var l=x.l, o=x.o;
     return {l:l, o:o, sub:'<span class="sub">замовлення '+esc(o.no)+'</span>', q:'<span class="o">'+int(l.waiting)+'</span>',
-      act:'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button>'}; }), 'Чекає, уп.'):'';
-  h+=stepSec('s2',2,'wait','Чекає поставки з Голландії',
-    'Поки фури не приїхали, тут увесь прийнятий товар. Коли приїде фура і ви запишете надходження («+ Приїхав товар»), він сам перейде в крок 3 — хто раніше замовив, той першим. Якщо постачальник не привезе — «Немає» або «Заміна».',
-    b2, 'Усе прийняте вже приїхало');
+      act:'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button><button type="button" class="lb po" data-cpo2="'+esc(o.no+'|'+l.sku)+'">Під замовл.</button>'}; }), 'Чекає, уп.'):'';
+  h+=stepSec('s2',3,'wait','Чекає поставки з Голландії',
+    'Оплачене замовлення чекає фуру. Коли приїде і ви запишете надходження («+ Приїхав товар»), товар сам перейде в «Приїхало» — хто раніше замовив і оплатив, той першим. Якщо постачальник не привезе — «Немає» або «Заміна».',
+    b2, P.paid?'Усе оплачене вже приїхало':'З’явиться після передоплати');
+
+  /* 2б. під замовлення */
+  var b2p=P.poL.length?ltab(P.poL.map(function(x){ var l=x.l, o=x.o;
+    return {l:l, o:o, sub:'<span class="sub">замовлення '+esc(o.no)+'</span>', q:'<span class="pot">'+int(l.waiting)+'</span>',
+      act:'<button type="button" class="lb red" data-cnone="'+esc(o.no+'|'+l.sku)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(o.no+'|'+l.sku)+'">Заміна</button><button type="button" class="lb" data-cpo2="'+esc(o.no+'|'+l.sku)+'">У поставку</button>'}; }), 'Замовити, уп.'):'';
+  h+=stepSec('s2p','3б','po','Під замовлення — замовити в постачальника',
+    'Товар, якого немає в поставці з Голландії (напр., клематиси): його треба замовити в постачальника окремо. Коли приїде — запишіть надходження («+ Приїхав товар»), і він перейде в «Приїхало». «У поставку» — повернути позицію до звичайної поставки.',
+    b2p, 'Під замовлення нічого немає');
 
   /* 3. готово */
   var packs=0;
@@ -1612,22 +1670,31 @@ function viewClient(){
       '<span class="qwrap"><input class="inp qty" type="number" min="0" max="'+l.ready+'" inputmode="numeric" data-cship="'+esc(k)+'" value="'+(ST.cship[k]||0)+'" aria-label="Скільки відправити"> <small>з '+int(l.ready)+'</small></span>'+
       '<button type="button" class="lb pk" data-brak="ready|'+esc(l.sku)+'|'+esc(o.no)+'">Брак</button></div>'; }).join('');
   if(b3) b3+='<div class="sfoot"><span><b>Вибрано '+plural(packs,'упаковку','упаковки','упаковок')+'</b><span class="sub">Можна взяти позиції з різних замовлень — усе піде однією відправкою.</span></span>'+
-    '<button type="button" class="btn greenb" data-act="cship"'+(packs?'':' disabled')+'>Сформувати відправку</button></div>';
-  h+=stepSec('s3',3,'ready','Готово до відправки',
-    'Товар уже на складі і відкладений для клієнта. Позначте, що відправляємо зараз. Поганий товар — кнопка «Брак».',
-    b3, 'Готового товару поки немає — з’явиться, коли приїдуть фури');
+    '<button type="button" class="btn greenb" data-act="cship"'+(packs?'':' disabled')+'>Взяти в роботу</button></div>';
+  h+=stepSec('s3',4,'arr','Приїхало — взяти в роботу',
+    'Товар приїхав і відкладений для клієнта. Позначте, що берете в роботу зараз — можна частину. Натисніть «Взяти в роботу»: склад одразу почне збирати це однією відправкою. Поганий товар — «Брак».',
+    b3, 'Поки нічого не приїхало — з’явиться, коли приїдуть фури');
 
   /* 4. відправки в роботі */
   var b4=P.act.map(function(s){ var k=(SST[s.status]||['pay'])[0];
     return '<div class="shp k-'+k+'"><div><b>Відправка '+esc(s.no)+'</b> <span class="sub" style="display:inline">'+esc(d8(s.created))+' · '+plural(s.packs,'упаковка','упаковки','упаковок')+' · '+fmt(s.sum)+'</span>'+miniSteps(s.status)+
       '<span class="sub">'+esc((s.lines||[]).map(function(l){ return l.name+' × '+l.qty; }).join(', '))+'</span></div>'+
       '<div class="acts">'+payPill(s)+payBtn(s)+nextBtn(s)+'<button type="button" class="lb" data-ship="'+esc(s.no)+'">Деталі, брак, друк</button></div></div>'; }).join('');
-  h+=stepSec('s4',4,'pay','Відправки: на збір → зібрано → ТТН',
-    'Сформована відправка чекає вашого рішення: натисніть «На збір» — склад побачить її і збере. Далі «Зібрано» і «Відправлено» з ТТН. Оплату позначайте окремо кнопкою «Оплачено», коли клієнт заплатив.',
-    b4, 'Відправок у роботі немає');
+  h+=stepSec('s4',5,'pick','В роботі — склад збирає',
+    'Склад збирає ці відправки. Коли все зібрано — «Зібрано», і відправка перейде в «Готово до відправки». Оплату решти позначайте кнопкою «Оплачено», коли клієнт заплатив.',
+    b4, 'Зараз нічого не збирають');
+
+  /* 6. готово до відправки */
+  var b4r=P.packed.map(function(s){
+    return '<div class="shp k-ready"><div><b>Відправка '+esc(s.no)+'</b> <span class="sub" style="display:inline">'+esc(d8(s.created))+' · '+plural(s.packs,'упаковка','упаковки','упаковок')+' · '+fmt(s.sum)+'</span>'+
+      '<span class="sub">'+esc((s.lines||[]).map(function(l){ return l.name+' × '+l.qty; }).join(', '))+'</span></div>'+
+      '<div class="acts">'+payPill(s)+payBtn(s)+nextBtn(s)+'<button type="button" class="lb" data-ship="'+esc(s.no)+'">Деталі, друк</button></div></div>'; }).join('');
+  h+=stepSec('s4r',6,'ready','Готово до відправки',
+    'Зібрано і чекає відправки. Відправте Новою Поштою і натисніть «Відправлено + ТТН».',
+    b4r, 'Зібраних відправок немає');
 
   /* 5. відправлено */
-  h+=stepSec('s5',5,'sent','Відправлено — що і коли поїхало',
+  h+=stepSec('s5',7,'sent','Відправлено — що і коли поїхало',
     'Натисніть на відправку, щоб побачити, що в ній поїхало. Перемикайте вигляд і фільтри — наприклад, «Усе разом по товарах» за увесь час.',
     c.ships.length?histHTML():'', 'Ще нічого не відправляли');
 
@@ -1792,7 +1859,7 @@ function viewOrder(){
 }
 
 /* ---------- відправки ---------- */
-function sfilt(s,f){ if(f==='all') return true; if(f==='made') return s.status==='Сформовано'||s.status==='Чекає оплату'; if(f==='unpaid') return !s.paid&&s.status!=='Скасовано'; if(f==='pick') return s.status==='До збору'; if(f==='packed') return s.status==='Зібрано'; if(f==='sent') return s.status==='Відправлено'; if(f==='no') return s.status==='Скасовано'; return true; }
+function sfilt(s,f){ if(f==='all') return true; if(f==='made') return s.status==='Сформовано'||s.status==='Чекає оплату'; if(f==='unpaid') return !s.paid&&s.status!=='Скасовано'; if(f==='pick') return s.status==='Сформовано'||s.status==='Чекає оплату'||s.status==='До збору'; if(f==='packed') return s.status==='Зібрано'; if(f==='sent') return s.status==='Відправлено'; if(f==='no') return s.status==='Скасовано'; return true; }
 function payPill(s){ return s.status==='Скасовано'?'':(s.paid?' <span class="pill c-ready">оплачено</span>':' <span class="pill c-pay">не оплачено</span>'); }
 function payBtn(s){ return (!s.paid && s.status!=='Скасовано')?'<button type="button" class="btn sm ghost" data-next="paid|'+esc(s.no)+'">Оплачено</button>':''; }
 function nextBtn(s){
@@ -2053,7 +2120,7 @@ document.addEventListener('click', function(ev){
     if(ev.target.id==='modal') closeModal(); return; }
   var a;
   if(t.tagName==='A'){
-    if(isDirty()){ ev.preventDefault(); var hh=t.getAttribute('href').slice(1); confirmBox('Вийти без збереження?','Незбережені зміни в цьому замовленні пропадуть.','Вийти', function(){ setOrder(ST.order); ST.qe={}; go(hh); }, 'pink'); }
+    if(isDirty()){ ev.preventDefault(); var hh=t.getAttribute('href').slice(1); confirmBox('Вийти без збереження?','Незбережені зміни в цьому замовленні пропадуть.','Вийти', function(){ setOrder(ST.order); ST.qe={}; ST.pe={}; go(hh); }, 'pink'); }
     return;
   }
   if((a=t.getAttribute('data-cf'))){ ST.cf=(ST.cf===a&&a!=='act'&&a!=='all')?'act':a; if(ST.arg){ history.replaceState(null,'','#clients'); ST.arg=''; } render(); return; }
@@ -2076,10 +2143,15 @@ document.addEventListener('click', function(ev){
   if((a=t.getAttribute('data-go'))){ var el=$(a); if(el){ if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
   if((a=t.getAttribute('data-cacc'))){ if(qeOf(a).length){ qSave(a, true); return; } orderOp(a, function(){ return {status:'Прийняте'}; }, 'Замовлення '+a+' прийнято.'); return; }
   if((a=t.getAttribute('data-qsave'))){ qSave(a, false); return; }
-  if((a=t.getAttribute('data-qx'))){ qeOf(a).forEach(function(k){ delete ST.qe[k]; }); render(); return; }
+  if((a=t.getAttribute('data-qx'))){ qeOf(a).forEach(function(k){ delete ST.qe[k]; delete ST.pe[k]; }); render(); return; }
+  if((a=t.getAttribute('data-cpo'))){ var xp=cline(a); if(!xp.l) return; var nv=!poOn(xp.o,xp.l); if(nv===!!xp.l.po) delete ST.pe[a]; else ST.pe[a]=nv; render(); return; }
+  if((a=t.getAttribute('data-cpo2'))){ var xq=cline(a); if(!xq.l) return; var to=!xq.l.po;
+    confirmBox(to?'Перенести в «Під замовлення»?':'Перенести в поставку з Голландії?', '<b>'+esc(xq.l.name)+'</b> · замовлення '+esc(xq.o.no)+'<br>'+(to?'Позиція піде в окремий список — товар, який треба замовити в постачальника.':'Позиція чекатиме фуру з Голландії разом з іншим товаром.'), 'Так, перенести',
+      function(){ orderOp(xq.o.no, function(){ return {lines:[{sku:xq.sku, po:to}]}; }, to?'Позначено «під замовлення».':'Повернуто в поставку з Голландії.'); });
+    return; }
   if((a=t.getAttribute('data-qs'))){ var ix=a.lastIndexOf('|'), k=a.slice(0,ix), xq=cline(k); if(!xq.l) return;
     var cur=ST.qe[k]!=null&&ST.qe[k]!==''?ST.qe[k]:Math.max(0,xq.l.ordered-xq.l.cancelled); qSet(k, cur+Number(a.slice(ix+1))); render(); return; }
-  if((a=t.getAttribute('data-cnone'))){ var x=cline(a); delete ST.qe[a];
+  if((a=t.getAttribute('data-cnone'))){ var x=cline(a); delete ST.qe[a]; delete ST.pe[a];
     confirmBox('Цього товару не буде?', '<b>'+esc(x.l.name)+'</b> у замовленні '+esc(x.no)+': '+plural(x.l.waiting||Math.max(0,x.l.ordered-x.l.cancelled),'упаковка стане','упаковки стануть','упаковок стануть')+' «не буде». Клієнт побачить це у своєму кабінеті.', 'Так, не буде', function(){
       orderOp(x.no, function(o){ var y=o.lines.filter(function(z){ return z.sku===x.sku; })[0];
         if(!y||y.waiting<=0) throw new Error('Ця позиція вже не чекає поставки — оновіть сторінку.');
@@ -2156,11 +2228,11 @@ document.addEventListener('click', function(ev){
       var items=[], packs=0; Object.keys(ST.cship).forEach(function(k){ var q=ST.cship[k]|0; if(q>0){ var p=k.split('|'); items.push({no:p[0], sku:p[1], qty:q}); packs+=q; } });
       var c=ST.client;
       confirmBox('Відправити '+plural(packs,'упаковку','упаковки','упаковок')+'?', 'Створиться відправка для <b>'+esc(c.name||c.phone)+'</b>. Вона чекатиме оплату, а після позначки «Оплачено» піде на збір.', 'Сформувати відправку', function(){
-        api('m.ship',{phone:c.phone, items:items}).then(function(j){ setClient(j.client); render(); toast('Відправку '+j.ship+' сформовано. Натисніть «На збір», коли склад може збирати.'); }).catch(fail); }, 'greenb');
+        api('m.ship',{phone:c.phone, items:items, pick:true}).then(function(j){ ST.cship={}; setClient(j.client); render(); toast('Взято в роботу — відправка '+j.ship+' пішла на збір.'); }).catch(fail); }, 'greenb');
     }
     else if(a==='caccall'){
       if(BUSY){ toast('Зачекайте, попередня дія ще виконується.', true); return; }
-      if(Object.keys(ST.qe).length){ toast('Спершу збережіть або скасуйте зміни кількостей.', true); return; }
+      if(Object.keys(ST.qe).length||Object.keys(ST.pe).length){ toast('Спершу збережіть або скасуйте зміни в замовленнях.', true); return; }
       var nos=clientParts().fresh.map(function(o){ return o.no; }), got=[];
       nos.reduce(function(pr,no){ return pr.then(function(){ return api('m.order',{no:no}).then(function(j){ return api('m.save',{no:no, stamp:j.order.stamp, p:{status:'Прийняте'}}); }).then(function(j){ got=got.concat(j.alloc||[]); }); }); }, Promise.resolve())
         .then(function(){ var m=allocMsg(got); toast('Прийнято замовлень: '+nos.length+'.'+(m?' Зі складу відкладено: '+m+'.':'')); route(); })
