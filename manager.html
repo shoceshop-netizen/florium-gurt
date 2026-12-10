@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-pb8kgfEBWHVe+K9NuAPhd/lwMFKtJSfUnCqjfPCNisI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-evm3AyG/NckBVQvTlRtcSStWF/ivpMJh4KFwRR4wczw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,13 +133,15 @@ main{max-width:1300px;margin:0 auto;padding:22px 20px 120px}
 .ln2 .q{font-weight:800;white-space:nowrap}
 .ln2 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ln2.off b{text-decoration:line-through;color:var(--muted)}
-.ltab{min-width:980px;font-size:13.5px}.ltab td,.ltab th{padding:8px 10px;vertical-align:middle}.ltab th{font-size:12px;white-space:nowrap}
+.ltab{min-width:1000px;font-size:13px}.ltab td,.ltab th{padding:7px 6px;vertical-align:middle}.ltab td:first-child,.ltab th:first-child{padding-left:12px}.ltab th{font-size:11.5px;line-height:1.25}
 .htab.ltab td:first-child,.htab.ltab th:first-child{min-width:0;width:1%}.ltab td.pk{white-space:nowrap}.ltab .sku{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.ltab .nm{min-width:190px}.ltab .nm b{display:block}.ltab td.num{white-space:nowrap}.ltab td.q{font-weight:800;font-size:15px}.ltab td.q small{display:block;font-size:11.5px;font-weight:700}
-.ltab td.acts{white-space:nowrap;text-align:right}.ltab td.acts .lb+.lb{margin-left:6px}.ltab tr.off td{opacity:.45}.ltab tr.off td.q{opacity:1}
+.ltab .nm{min-width:150px}.ltab .nm b{display:block}.ltab td.num{white-space:nowrap}.ltab td.q{font-weight:800;font-size:15px}.ltab td.q small{display:block;font-size:11.5px;font-weight:700}
+.ltab td.acts{width:1%;padding-right:12px}.ltab td.acts .lb{display:block;width:100%;text-align:center;padding:4px 8px;font-size:12px;border-radius:8px}.ltab td.acts .lb+.lb{margin-top:4px}.ltab tr.off td{opacity:.45}.ltab tr.off td.q{opacity:1}
 .obox .scroll{border-top:1px solid #DCE6FA}
-.qed{display:inline-flex;align-items:center;gap:4px}.qb{width:28px;height:30px;border:1px solid var(--line);border-radius:8px;background:#fff;font:800 16px/1 var(--disp,inherit);color:var(--green-d,#1C5A2E);cursor:pointer;padding:0}
-.qb:hover{border-color:var(--green)}.qin{width:58px;height:30px;padding:2px 6px;text-align:center;font-weight:800;font-size:15px;-moz-appearance:textfield}
+.ltab .sup{min-width:120px;max-width:160px;line-height:1.3}.ltab td.sup b{display:block;font-size:14px}.ltab td.sup small{display:block;font-size:11.5px;color:var(--muted)}.ltab td.sup small.r{color:var(--no)}.ltab td.sup small.o{color:#B45309}
+.ltab th.sup{background:#EEF7EE}.ltab td.sup{background:#F6FBF6}
+.qed{display:inline-flex;align-items:center;gap:4px}.qb{width:24px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;font:800 16px/1 var(--disp,inherit);color:var(--green-d,#1C5A2E);cursor:pointer;padding:0}
+.qb:hover{border-color:var(--green)}.qin{width:46px;height:28px;padding:2px 6px;text-align:center;font-weight:800;font-size:15px;-moz-appearance:textfield}
 .qin::-webkit-outer-spin-button,.qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.qin.chgd{background:#FFF4C2;border-color:#E0B100}
 .qbar{font-size:12.5px;font-weight:800;color:#8A6200;background:#FFF4C2;border-radius:8px;padding:5px 9px}
 .ohist.cmp .ohist-h{cursor:pointer;border-bottom:0}.ohist.cmp .scroll{border-top:1px solid var(--line)}
@@ -336,6 +338,7 @@ b.r,.sub.r,small.r{color:var(--no)} b.g{color:var(--ready)} b.b{color:var(--new)
 .mbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.mbody>b{font-size:14.5px;line-height:1.25}.mbody>.sub{font-size:12px}
 .mvar{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px dashed var(--line2);padding-top:6px;margin-top:2px}.mvar.on .mstep{background:var(--green);color:#fff}
 .mvl{display:flex;flex-direction:column;gap:3px;min-width:0}.mvl .vsz{font-size:11.5px;color:var(--muted)}
+.mleft{display:block;font-size:11.5px;font-weight:800;margin-top:3px}.mleft.r{color:var(--no)}.mleft.o{color:#B45309}
 .mchip{display:inline-block;white-space:nowrap;align-self:flex-start;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:700}.mchip.box{background:#FBE7EE;color:#8E1B45}.mchip.pack{background:#E3F1E6;color:#1C5A2E}
 .vpr{font-size:13px;color:var(--ink2)}.vpr b{color:var(--ink)}.vpr small{display:block;font-size:11.5px;color:var(--muted)}
 .mstep{flex:none;display:flex;align-items:center;border-radius:12px;background:#EEF2EA;overflow:hidden}.mstep button{width:34px;height:36px;border:0;background:transparent;font-size:18px;font-weight:700;color:inherit;cursor:pointer}
@@ -490,11 +493,11 @@ function route(){
   if(r==='home'||r==='orders'||r==='ready'){ location.replace('#clients'+(r==='ready'?'=ready':'')); return; }
   if(r==='clients') p=Promise.all([api('m.orders'),api('m.ships')]).then(function(a){ ST.D.orders=a[0].orders; ST.D.ships=a[1].ships; ST.cc={}; });
   else if(r==='order') p=api('m.order',{no:ST.arg}).then(function(j){ setOrder(j.order); });
-  else if(r==='client'){ ST.docs=null; p=Promise.all([api('m.client',{phone:ST.arg}), api('m.docs',{phone:ST.arg}).catch(function(){ return {}; })]).then(function(a){ setClient(a[0].client); ST.docs=a[1].docs||null; }); }
+  else if(r==='client'){ ST.docs=null; growBg(); p=Promise.all([api('m.client',{phone:ST.arg}), api('m.docs',{phone:ST.arg}).catch(function(){ return {}; })]).then(function(a){ setClient(a[0].client); ST.docs=a[1].docs||null; }); }
   else if(r==='import'){
     if(/^0\d{9}$/.test(ST.arg) && (!ST.imp || ST.imp.pre!==ST.arg)){ ST.imp=impNew(); ST.imp.pre=ST.arg; ST.imp.phone=ST.arg.slice(0,3)+' '+ST.arg.slice(3,6)+' '+ST.arg.slice(6,8)+' '+ST.arg.slice(8); if(ST.client&&ST.client.phone===ST.arg) ST.imp.name=ST.client.name||''; }
     else if(ST.arg==='new' && (!ST.imp || ST.imp.done)){ ST.imp=impNew(); }
-    p=Promise.all([loadCat(), loadCatalog()]).then(function(a){ ST.catD=a[0]; }); }
+    growBg(); p=Promise.all([loadCat(), loadCatalog()]).then(function(a){ ST.catD=a[0]; }); }
   else if(r==='deleted') p=api('m.deleted').then(function(j){ ST.D.deleted=j.deleted; });
   else if(r==='grow') p=Promise.all([api('m.grow',{fresh:ST.gfresh?1:0}), loadCat()]).then(function(a){ ST.gfresh=false; setGrow(a[0], a[1]); });
   else if(r==='calls') p=Promise.all([api('m.visitors'), api('m.accounts'), api('m.orders'), api('m.ships'), loadCat().catch(function(){ return null; })]).then(function(a){ ST.D.acc=a[1].accounts; ST.D.vis=vMerge(a[0].visitors, a[1].accounts); ST.D.calls=a[0].calls; ST.D.orders=a[2].orders; ST.D.ships=a[3].ships; ST.cc={}; ST.vcat=a[4]; });
@@ -700,6 +703,12 @@ function mCatHTML(I){
   h+='<input class="search" id="mq" type="search" autocomplete="off" placeholder="Або пошук по всьому прайсу: назва, сорт, артикул" value="'+esc(I.mq||'')+'" style="max-width:none;width:100%;margin-top:8px">';
   return h+'<div id="mgrid">'+mGrid(I)+'</div>';
 }
+/* ручне замовлення: скільки ще вільно за даними постачальника (менеджера не блокує — лише підказка) */
+function mLeft(v){
+  var g=ST.G&&ST.G.bySku[String(v[0])]; if(!g) return '';
+  var n=Math.floor(Math.max(0,g.left)/(Number(v[3])||1));
+  return n<=0?'<span class="mleft r">'+(g.left<0?'продано більше, ніж буде':'розпродано')+'</span>':n<=20?'<span class="mleft o">вільно '+n+(v[1]===1?' ящ.':' уп.')+'</span>':'';
+}
 function mItems(I){
   var D=ST.catD, q=(I.mq||'').trim().toLowerCase();
   if(q){ var w=q.split(/\s+/).filter(String);
@@ -718,7 +727,7 @@ function mGrid(I){
     var inC=it.v.some(function(v){ return mQtyOf(v[0])>0; });
     return '<div class="mcard'+(inC?' in':'')+'" data-mitem="'+esc(it.v[0][0])+'"><div class="mimg">'+img+'</div><div class="mbody"><b>'+esc(it.t)+'</b><span class="sub">'+esc(it.s||ST.catD.cats[it.c])+'</span>'+
       it.v.map(function(v){ var box=v[1]!==0, q=mQtyOf(v[0]);
-        return '<div class="mvar'+(q?' on':'')+'"><div class="mvl"><span class="mchip '+(box?'box':'pack')+'">'+(box?'Ящик · <b>'+esc(v[3])+' шт</b>':'Дрібний гурт · <b>'+esc(v[3])+' шт</b>')+'</span>'+(v[2]?'<span class="vsz">'+esc(v[2])+'</span>':'')+
+        return '<div class="mvar'+(q?' on':'')+'"><div class="mvl"><span class="mchip '+(box?'box':'pack')+'">'+(box?'Ящик · <b>'+esc(v[3])+' шт</b>':'Дрібний гурт · <b>'+esc(v[3])+' шт</b>')+'</span>'+(v[2]?'<span class="vsz">'+esc(v[2])+'</span>':'')+mLeft(v)+
           '<div class="vpr"><b>'+fmt(v[5])+'</b> за '+(box?'ящик':'уп.')+'<small>'+fmt(v[4])+' за шт · ≈ '+fmt(v[4]*RATE)+' грн</small></div></div>'+
           '<div class="mstep"><button type="button" data-mstep="'+esc(v[0])+'|-1" aria-label="Менше"'+(q?'':' disabled')+'>−</button><span class="mqv" data-mqv="'+esc(v[0])+'">'+q+'</span><button type="button" data-mstep="'+esc(v[0])+'|1" aria-label="Більше">+</button></div></div>'; }).join('')+
       '</div></div>'; }).join('')+'</div>';
@@ -1034,72 +1043,56 @@ function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; var d=[]; for(var
 var NUMSZ=/^\d+\/\d+$/;
 /* зіставлення: сорт Grow (латинська назва + розмір) ↔ артикули сайту; ручні зв'язки — головніші */
 function setGrow(j, C){
-  var idx={}, items=C.items;
-  items.forEach(function(it){ var k=gnorm(it.t); (idx[k]=idx[k]||[]).push(it); });
-  var vars={}, order=[];
-  j.rows.forEach(function(r){
-    var key=gnorm(r[1])+'|'+r[2], v=vars[key];
-    if(!v){ v=vars[key]={key:key, cat:r[0], names:[], size:r[2], ord:0, ordTxt:'', conf:0, arr:0, arrAny:false, flo:0, opt:0, optSet:false, dutch:0, notes:[], skus:{}}; order.push(v); }
-    if(v.names.indexOf(r[1])<0) v.names.push(r[1]);
-    if(typeof r[3]==='number') v.ord+=r[3]; else if(r[3]) v.ordTxt=r[3];
-    v.conf+=gnum(r[4]); if(r[5]!==''){ v.arrAny=true; v.arr+=gnum(r[5]); }
-    v.flo+=gnum(r[6]); if(r[7]!=='') v.optSet=true; v.opt+=gnum(r[7]); v.dutch+=gnum(r[8]); if(r[9]&&v.notes.indexOf(r[9])<0) v.notes.push(r[9]);
-  });
-  var linked={}; Object.keys(j.links||{}).forEach(function(k){ linked[k]=1; });
-  order.forEach(function(v){
-    var name=v.names[0], w=name.replace(/\([^)]*\)/g,' ').trim().split(/\s+/), cand=[];
-    for(var k=1;k<Math.min(4,w.length)&&!cand.length;k++) cand=(idx[gnorm(w.slice(k).join(' '))]||[]).slice();
-    if(cand.length>1 && v.cat!=='Інше'){ var f=cand.filter(function(it){ return gpre(it.s||it.t, v.cat); }); if(f.length) cand=f; }
-    if(!cand.length && v.cat!=='Інше'){   /* схожа назва: різниця до 2 літер, той самий рід */
-      var key=gnorm(w.slice(1).join(' '));
-      if(key.length>=6){ var best=items.filter(function(it){ return gpre(it.s||'', v.cat) && lev(gnorm(it.t), key)<=2; }); if(best.length===1) cand=best; }
-    }
-    if(cand.length>1 && v.cat==='Інше') cand=[];
-    cand.forEach(function(it){ it.v.forEach(function(x){
-      var sk=String(x[0]); if(linked[sk]) return;
-      if(NUMSZ.test(v.size) && NUMSZ.test(String(x[2])) && String(x[2])!==v.size) return;
-      v.skus[sk]=1; }); });
-  });
-  Object.keys(j.links||{}).forEach(function(sk){ var l=j.links[sk], v=vars[gnorm(l[0])+'|'+l[1]]; if(v) v.skus[sk]=1; });
-  /* артикул, що потрапив у кілька сортів Grow, — об'єднуємо їх в одну групу */
-  var par={}; function fnd(k){ while(par[k]&&par[k]!==k) k=par[k]; return k; }
-  var bySku={}; order.forEach(function(v){ par[v.key]=v.key; Object.keys(v.skus).forEach(function(sk){ if(bySku[sk]) par[fnd(v.key)]=fnd(bySku[sk]); else bySku[sk]=v.key; }); });
-  var groups={}, glist=[];
-  order.forEach(function(v){ var g=groups[fnd(v.key)]; if(!g){ g=groups[fnd(v.key)]={vars:[], skus:{}}; glist.push(g); } g.vars.push(v); Object.keys(v.skus).forEach(function(sk){ g.skus[sk]=1; }); });
-  var sold=j.sold||{};
-  glist.forEach(function(g){
-    var V=g.vars; g.cat=V[0].cat; g.size=V.map(function(v){ return v.size; }).filter(function(x,i,a){ return a.indexOf(x)===i; }).join(', ');
-    g.names=[].concat.apply([],V.map(function(v){ return v.names; }));
-    ['ord','conf','arr','flo','opt','dutch'].forEach(function(k){ g[k]=V.reduce(function(a,v){ return a+v[k]; },0); });
-    g.ordTxt=V.map(function(v){ return v.ordTxt; }).filter(String)[0]||''; g.arrAny=V.some(function(v){ return v.arrAny; }); g.optSet=V.some(function(v){ return v.optSet; });
-    g.notes=[].concat.apply([],V.map(function(v){ return v.notes; }));
-    g.list=Object.keys(g.skus).map(function(sk){ var r=C.SKU[sk]; return r?{sku:sk, r:r, pcs:Number(r.v[3])||1, box:r.v[1]===1, s:sold[sk]||[0,0,0,0]}:null; }).filter(Boolean);
+  /* сорти Grow уже зіставлені з артикулами на сервері — той самий розрахунок, за яким сайт обмежує замовлення */
+  var sold=j.sold||{}, links=j.links||{};
+  var glist=(j.groups||[]).map(function(x){
+    var g={names:x.n, cat:x.c, size:x.z, ord:x.o, ordTxt:x.ot||'', conf:x.f, arr:x.a, arrAny:!!x.aa, flo:x.fl, opt:x.op, optSet:!!x.os, dutch:x.d, notes:x.nt||[], skus:{}, pool:x.p||0};
+    (x.k||[]).forEach(function(sk){ g.skus[sk]=1; });
+    g.list=(x.k||[]).map(function(sk){ var r=C.SKU[sk]; return r?{sku:sk, r:r, pcs:Number(r.v[3])||1, box:r.v[1]===1, s:sold[sk]||[0,0,0,0]}:null; }).filter(Boolean);
     var it=g.list[0]&&g.list[0].r.it; g.title=it?((it.s?it.s+' ':'')+it.t):g.names[0]; g.sub=it?C.cats[it.c]:'';
     g.sold=g.list.reduce(function(a,x){ return a+x.s[2]; },0); g.soldNew=g.list.reduce(function(a,x){ return a+x.s[3]; },0);
-    gStat(g);
+    gStat(g); return g;
   });
-  var loose=Object.keys(sold).filter(function(sk){ return !bySku[sk] && !(j.links||{})[sk]; }).map(function(sk){ var r=C.SKU[sk]; return {sku:sk, r:r, s:sold[sk]}; });
-  ST.G={groups:glist, loose:loose, at:j.at, arrivedCol:j.arrivedCol, cat:C, rows:j.rows, links:j.links||{}};
+  var bys={}; glist.forEach(function(g){ Object.keys(g.skus).forEach(function(sk){ bys[sk]=g; }); });
+  var loose=Object.keys(sold).filter(function(sk){ return !bys[sk] && !links[sk]; }).map(function(sk){ var r=C.SKU[sk]; return {sku:sk, r:r, s:sold[sk]}; });
+  ST.G={groups:glist, loose:loose, at:j.at, arrivedCol:j.arrivedCol, cat:C, rows:j.rows, links:links, bySku:bys, got:Date.now(), share:j.share||0.9};
 }
-/* стан: OPT — головне; не вистачає — добираємо з Florium; далі — «не вистачає» */
+/* стан сорту: скільки можна продати (Florium + гурт, без DUTCH; поки не приїхало — із запасом) мінус замовлене клієнтами */
 function gStat(g){
-  var supply=g.arrAny?g.arr:g.conf;
-  g.left=g.opt-g.sold; g.fromFlo=0; g.short=0;
-  if(g.optSet && g.left<0){ g.fromFlo=Math.min(-g.left, g.flo); g.short=Math.max(0, -g.left-g.flo); }
-  if(!g.optSet || (!g.opt && !g.flo)) g.st=g.sold>0?'nolimit':'none';
-  else if(g.short>0) g.st='short';
-  else if(g.fromFlo>0) g.st='flo';
-  else if(g.left<Math.max(g.opt*0.1, g.list.reduce(function(a,x){ return a?Math.min(a,x.pcs):x.pcs; },0))) g.st='low';
+  var minp=g.list.reduce(function(a,x){ return a?Math.min(a,x.pcs):x.pcs; },0)||1;
+  g.left=g.pool-g.sold; g.over=Math.max(0,-g.left);
+  if(g.pool<=0 && g.sold<=0) g.st='none';
+  else if(g.left<0) g.st='over';
+  else if(g.left<minp) g.st='out';
+  else if(g.left<Math.max(g.pool*0.1, minp*3)) g.st='low';
   else g.st='ok';
   g.confPart=(g.ord>0 && g.conf<g.ord); g.confNo=(g.conf<=0);
   g.arrLess=g.arrAny && g.arr<g.conf;
-  g.over=(g.opt+g.flo)>supply && supply>0;
 }
-var GST={ok:['ready','Є'], low:['wait','Закінчується'], flo:['pay','Беремо з Florium'], short:['no','Не вистачає'], nolimit:['pick','OPT порожній — без ліміту'], none:['sent','OPT не заповнено']};
-var GF=[['sold','Замовляли клієнти'],['short','Не вистачає'],['flo','З резерву Florium'],['low','Закінчується'],['conf','Не все підтверджено'],['nolimit','Без ліміту'],['all','Усі сорти']];
+var GST={ok:['ready','Є'], low:['wait','Закінчується'], out:['no','Розпродано'], over:['no','Продано більше, ніж буде'], none:['sent','Немає для продажу']};
+var GF=[['sold','Замовляли клієнти'],['over','Продано більше'],['out','Розпродано'],['low','Закінчується'],['conf','Не все підтверджено'],['all','Усі сорти']];
 function gfilt(g,f){
-  if(f==='sold') return g.sold>0; if(f==='short') return g.st==='short'; if(f==='flo') return g.st==='flo'; if(f==='low') return g.st==='low';
-  if(f==='conf') return g.confPart||g.confNo||g.arrLess; if(f==='nolimit') return g.st==='nolimit'; return true;
+  if(f==='sold') return g.sold>0; if(f==='over') return g.st==='over'; if(f==='out') return g.st==='out'; if(f==='low') return g.st==='low';
+  if(f==='conf') return g.confPart||g.confNo||g.arrLess; return true;
+}
+/* дані постачальника для картки клієнта: вантажимо у фоні, кнопки не блокуються */
+function growBg(){
+  if(ST.gload || (ST.G && Date.now()-ST.G.got<600000)) return;
+  ST.gload=1;
+  Promise.all([post({type:'m.grow', token:ST.token, fresh:0}), loadCat()]).then(function(a){
+    ST.gload=0; if(!a[0]||!a[0].ok) throw new Error((a[0]&&a[0].message)||'grow'); setGrow(a[0], a[1]); ST.gerr=''; if(ST.route==='client'||ST.route==='import') render(); })
+    .catch(function(e){ ST.gload=0; ST.gerr=String(e&&e.message||e); if(ST.route==='client') render(); });
+}
+/* клітинка «Підтвердив постачальник»: скільки підтвердили (в упаковках цього фасування), скільки замовили всі клієнти, скільки ще вільно на гурт */
+function supCell(l){
+  if(!ST.G) return ST.gerr?'<span class="zz" title="'+esc(ST.gerr)+'">—</span>':'<span class="zz">…</span>';
+  var g=ST.G.bySku[l.sku];
+  if(!g) return '<span class="zz" title="Цього артикула не знайдено в таблиці Grow — ліміту немає. Прив’язати можна в «Залишки гурту»">немає в Grow</span>';
+  var p=Number(l.pcs)||1, up=function(n){ return int(Math.floor((n||0)/p+1e-9)); };
+  var h=g.confNo?'<b class="r">не підтверджено</b>':'<b>'+up(g.conf)+' уп.</b>';
+  var sm='<small>'+int(g.conf)+' шт'+(g.confPart?' (хотіли '+int(g.ord)+')':'')+'</small><small>клієнти: '+up(g.sold)+' · вільно: '+(g.left>0?up(g.left):0)+' уп.</small>';
+  var w=g.st==='over'?'<small class="r">продано більше на '+int(Math.ceil(g.over/p))+' уп.</small>':g.st==='out'?'<small class="r">розпродано</small>':g.st==='low'?'<small class="o">закінчується</small>':'';
+  return h+sm+w;
 }
 function gPacks(g, pcs){
   if(pcs<=0) return '';
@@ -1108,35 +1101,36 @@ function gPacks(g, pcs){
   return out.slice(0,2).join(' / ');
 }
 function viewGrow(){
-  var G=ST.G, all=G.groups, q=ST.gq.trim().toLowerCase(), f=ST.gf;
-  var h='<div class="ohead" style="justify-content:space-between"><div><h1 class="h1">Залишки гурту</h1><p class="lead" style="margin:0">Скільки замовили в Голландії, що підтвердив постачальник, скільки виділено на гурт (OPT) і скільки вже замовили клієнти. Не вистачає OPT — добираємо з Florium.</p></div>'+
+  var G=ST.G, all=G.groups, q=ST.gq.trim().toLowerCase(), f=ST.gf, sh=Math.round((G.share||0.9)*100);
+  var h='<div class="ohead" style="justify-content:space-between"><div><h1 class="h1">Залишки гурту</h1><p class="lead" style="margin:0">Скільки кожного сорту ще можна продати, щоб не продати більше, ніж приїде. '+
+    'Можна продати = (підтвердив постачальник − DUTCH) × '+sh+'% — поки товар не приїхав (запас '+(100-sh)+'% на брак і недовіз); коли приїде — приїхало − DUTCH. Це спільне для Florium і гурту. '+
+    'Сайт не дає клієнтам замовити більше, ніж лишилось, і показує «залишилось N уп.», коли мало.</p></div>'+
     '<button type="button" class="btn sm ghost" data-act="gfresh">Оновити з Grow</button></div>';
   h+='<p class="sub" style="margin:6px 0 12px">Дані з таблиці «Grow Spring 2027» (лише читання), станом на '+esc(dt(G.at))+'.'+(G.arrivedCol?' Колонка «'+esc(G.arrivedCol)+'» враховується як фактично приїхало.':'')+'</p>';
   h+='<div class="toolbar"><input class="search" id="gq" type="search" placeholder="Пошук: сорт, категорія, артикул" value="'+esc(ST.gq)+'"><div class="chips">'+GF.map(function(x){
-    var n=all.filter(function(g){ return gfilt(g,x[0]); }).length, cls=x[0]==='short'?' c-no':x[0]==='flo'?' c-pay':x[0]==='low'?' c-wait':'';
+    var n=all.filter(function(g){ return gfilt(g,x[0]); }).length, cls=x[0]==='over'||x[0]==='out'?' c-no':x[0]==='low'?' c-wait':'';
     return '<button type="button" class="chip'+cls+(f===x[0]?' on':'')+'" data-gf="'+x[0]+'">'+x[1]+'<i>'+n+'</i></button>'; }).join('')+'</div></div>';
-  if(G.loose.length) h+='<div class="note" style="margin-bottom:12px;border-color:#F5C2C7;background:#FFF5F5"><b>'+plural(G.loose.length,'артикул','артикули','артикулів')+' із замовлень не знайдено в Grow</b> — для них ліміт не рахується. '+
+  if(G.loose.length) h+='<div class="note" style="margin-bottom:12px;border-color:#F5C2C7;background:#FFF5F5"><b>'+plural(G.loose.length,'артикул','артикули','артикулів')+' із замовлень не знайдено в Grow</b> — для них ліміту немає, сайт продає без обмеження. '+
     '<button type="button" class="lb" data-act="gloose">Показати і прив’язати</button></div>';
   var list=all.filter(function(g){ return gfilt(g,f) && (!q || (g.title+' '+g.names.join(' ')+' '+g.cat+' '+g.sub+' '+Object.keys(g.skus).join(' ')).toLowerCase().indexOf(q)>=0); });
-  var rank={short:0,flo:1,nolimit:2,low:3,ok:4,none:5};
+  var rank={over:0,out:1,low:2,ok:3,none:4};
   list.sort(function(a,b){ return rank[a.st]-rank[b.st] || b.sold-a.sold || (a.title<b.title?-1:1); });
   if(!list.length) return h+'<div class="empty">Тут порожньо — оберіть інший фільтр.</div>';
   var more=list.length>400; list=list.slice(0,400);
   h+='<div class="box scroll"><table class="gtab"><thead><tr><th>Сорт</th><th class="num">Замовили<br>в Голландії</th><th class="num">Підтвердив<br>постачальник</th>'+(G.arrivedCol?'<th class="num">Приїхало</th>':'')+
-    '<th class="num">На гурт<br>(OPT)</th><th class="num">Резерв<br>Florium</th><th class="num">Замовили<br>клієнти</th><th class="num">Ще можна<br>продати</th><th>Стан</th></tr></thead><tbody>'+
+    '<th class="num">DUTCH</th><th class="num">Можна<br>продати</th><th class="num">Замовили<br>клієнти</th><th class="num">Залишок</th><th>Стан</th></tr></thead><tbody>'+
     list.map(function(g){
-      var st=GST[g.st], left=g.st==='none'?'—':(g.st==='nolimit'?'—':int(Math.max(0,g.left)));
+      var st=GST[g.st];
       var cp=g.confNo?'<span class="pill c-no">не підтверджено</span>':g.confPart?'<span class="pill c-pay">частково</span>':'';
       var skus=g.list.map(function(x){ return x.sku+(x.s[0]?' ('+x.s[0]+(x.box?' ящ.':' уп.')+')':''); }).join(', ');
       return '<tr><td><b>'+esc(g.title)+'</b><span class="sub">'+esc([g.sub||g.cat, g.size].filter(String).join(' · '))+' · Grow: '+esc(g.names.join(' / '))+'</span>'+
         (skus?'<span class="sub">арт. '+esc(skus)+'</span>':'<span class="sub" style="color:#B45309">немає на сайті</span>')+(g.notes.length?'<span class="sub">'+esc(g.notes.join('; '))+'</span>':'')+'</td>'+
         '<td class="num">'+(g.ordTxt&&!g.ord?esc(g.ordTxt):int(g.ord))+'</td><td class="num">'+int(g.conf)+(cp?'<br>'+cp:'')+'</td>'+
         (G.arrivedCol?'<td class="num'+(g.arrLess?' r':'')+'">'+(g.arrAny?int(g.arr):'—')+'</td>':'')+
-        '<td class="num">'+(g.optSet?int(g.opt):'—')+'</td><td class="num">'+int(g.flo)+'</td>'+
+        '<td class="num">'+(g.dutch?int(g.dutch):'<span class="zz">·</span>')+'</td><td class="num"><b>'+int(g.pool)+'</b>'+(g.arrAny?'':'<span class="sub">'+sh+'%</span>')+'</td>'+
         '<td class="num">'+int(g.sold)+(g.soldNew?'<span class="sub">з них нові '+int(g.soldNew)+'</span>':'')+'</td>'+
-        '<td class="num"><b>'+left+'</b>'+(g.left>0&&g.optSet?'<span class="sub">'+esc(gPacks(g,g.left))+'</span>':'')+'</td>'+
-        '<td><span class="pill c-'+st[0]+'">'+esc(st[1])+'</span>'+(g.fromFlo?'<span class="sub">з Florium '+int(g.fromFlo)+' шт</span>':'')+(g.short?'<span class="sub r">бракує '+int(g.short)+' шт</span>':'')+
-        (g.over?'<span class="sub">OPT+Florium більше, ніж '+(g.arrAny?'приїхало':'підтверджено')+'</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+        '<td class="num"><b class="'+(g.left<0?'r':'')+'">'+int(g.left)+'</b>'+(g.left>0?'<span class="sub">'+esc(gPacks(g,g.left))+'</span>':'')+'</td>'+
+        '<td><span class="pill c-'+st[0]+'">'+esc(st[1])+'</span>'+(g.over?'<span class="sub r">на '+int(g.over)+' шт</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   if(more) h+='<p class="sub" style="margin-top:8px">Показано перші 400 — уточніть пошук.</p>';
   return h;
 }
@@ -1160,7 +1154,7 @@ function glRes(){
   var seen={}, out=[];
   ST.G.rows.forEach(function(r){ var k=r[1]+'|'+r[2]; if(seen[k]||gnorm(r[1]).indexOf(q)<0) return; seen[k]=1; out.push(r); });
   if(!out.length) return '<p class="sub">Нічого не знайдено.</p>';
-  return out.slice(0,30).map(function(r){ return '<button type="button" class="vrow gpick" data-glset="'+esc(r[1])+'" data-glsize="'+esc(r[2])+'"><span><b>'+esc(r[1])+'</b><span class="sub">'+esc(r[0])+' · '+esc(r[2])+'</span></span><span class="num">підтв. '+int(gnum(r[4]))+'</span><span class="num">OPT '+(r[7]===''?'—':int(gnum(r[7])))+'</span><span class="go">Обрати</span></button>'; }).join('');
+  return out.slice(0,30).map(function(r){ return '<button type="button" class="vrow gpick" data-glset="'+esc(r[1])+'" data-glsize="'+esc(r[2])+'"><span><b>'+esc(r[1])+'</b><span class="sub">'+esc(r[0])+' · '+esc(r[2])+'</span></span><span class="num">підтв. '+int(gnum(r[4]))+'</span><span class="num">DUTCH '+int(gnum(r[8]))+'</span><span class="go">Обрати</span></button>'; }).join('');
 }
 function glSet(name, size){
   var sku=GL&&GL.sku; if(!sku) return;
@@ -1567,10 +1561,10 @@ function qSave(no, accept){
 }
 /* позиції як у таблиці замовлень: арт., назва, фасування, розмір, шт в уп., ціна за шт (€ і грн), ціна за уп., кількість */
 function ltab(items, qh){
-  return '<div class="scroll"><table class="htab ltab"><thead><tr><th>Арт.</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="num">Шт в уп.</th><th class="num">Ціна за шт, €</th><th class="num">Ціна за шт, грн</th><th class="num">Ціна за уп., €</th><th class="num">'+qh+'</th><th></th></tr></thead><tbody>'+
+  return '<div class="scroll"><table class="htab ltab"><thead><tr><th>Арт.</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="num">Шт<br>в уп.</th><th class="num">Ціна<br>за шт, €</th><th class="num">Ціна<br>за шт, грн</th><th class="num">Ціна<br>за уп., €</th><th class="sup">Підтвердив<br>постачальник</th><th class="num">'+qh+'</th><th></th></tr></thead><tbody>'+
     items.map(function(x){ var l=x.l, rate=(x.o&&x.o.rate)||RATE, ppc=l.pcs>0?l.price/l.pcs:0;
       return '<tr'+(x.off?' class="off"':'')+'><td class="sku">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(x.sub||'')+'</td><td class="pk">'+esc(l.packing||'')+'</td><td>'+esc(l.size||'')+'</td>'+
-        '<td class="num">'+(l.pcs?int(l.pcs):'—')+'</td><td class="num">'+(ppc?fmt(ppc):'—')+'</td><td class="num">'+(ppc?fmt(ppc*rate):'—')+'</td><td class="num"><b>'+fmt(l.price)+'</b></td>'+
+        '<td class="num">'+(l.pcs?int(l.pcs):'—')+'</td><td class="num">'+(ppc?fmt(ppc):'—')+'</td><td class="num">'+(ppc?fmt(ppc*rate):'—')+'</td><td class="num"><b>'+fmt(l.price)+'</b></td><td class="sup">'+supCell(l)+'</td>'+
         '<td class="num q">'+x.q+'</td><td class="acts">'+(x.act||'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
 }
 function lineInfo(l){ return esc([l.packing,l.size].filter(String).join(' · '))+' · '+fmt(l.price)+' за уп.'; }
