@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AVcwFV9ebmj0x6z+b2fq/BeNutOT8M3qFHoNfllnhN0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uCOhv+yj60Ijd0+uM+9vY3fBacVsrPXR3/qtB7Ep6DU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -836,6 +836,8 @@ small.pre{display:block;color:var(--warn)}
 .ml .mq{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .ml .mq input{width:84px;min-height:40px;border:1px solid var(--line2);border-radius:10px;padding:6px 10px;text-align:right;font-size:16px}
 .qc{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.rch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rch .qc{white-space:normal}.qc.rp{background:#EAF0FF;color:#1E3A8A}.qc.ch{background:#FFF4D6;color:#7A5300}
+.ochg{margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:#F7F8FC;border:1px solid #E1E6F4}.ochg h3{margin:0 0 6px;font-size:14.5px}.ochg ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.ochg li small{color:var(--muted)}
 .qc.w{background:var(--warn-bg);color:var(--warn)}.qc.po{background:#F3EEFF;color:#6D28D9}.qc.r{background:#DDF1E3;color:#1C5A2E}.qc.p{background:#EEEDFE;color:#3C3489}.qc.s{background:#EEF1EE;color:#3B4A40}.qc.x{background:#FDECEA;color:var(--err)}
 .myo .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .btn.ghost.xcancel{color:var(--err);border-color:#F2C4BE;background:#fff}
@@ -981,7 +983,7 @@ function packChips(box, pcs, size, extra){
 /* «Мої замовлення»: ціна як у каталозі — за уп./ящик, за шт, у грн, і зі знижкою клієнта */
 function myPrice(l, kd){
   var box=/ящик/i.test(l.packing), unit=box?'ящик':'упаковку', p=l.price||0, pc=l.pcs?p/l.pcs:0, pd=p*(1-kd/100);
-  var h='<div class="lpr">'+(p?'<b>'+fmt(p)+'</b> за '+unit:'')+'<span class="art">арт. '+esc(l.sku)+'</span>'+(l.replaces?'<span class="art">заміна замість '+esc(l.replaces)+'</span>':'')+'</div>';
+  var h='<div class="lpr">'+(p?'<b>'+fmt(p)+'</b> за '+unit:'')+'<span class="art">арт. '+esc(l.sku)+'</span></div>';
   if(pc) h+='<div class="mpc">'+fmt(pc)+' за шт · ≈ '+fmt(pc*RATE)+' грн</div>';
   if(kd&&p) h+='<div class="yp myp">З вашою знижкою −'+kd+'%: <b>'+fmt(pd)+'</b> за '+unit+' · ≈ '+fmt(pd*RATE)+' грн</div>';
   else if(p) h+='<div class="mpc">≈ '+fmt(p*RATE)+' грн за '+unit+'</div>';
@@ -1906,6 +1908,27 @@ function chipsHTML(l){
   if(l.cancelled) c.push('<span class="qc x">не буде '+int(l.cancelled)+'</span>');
   return c.join('');
 }
+/* що менеджер змінив у позиції: заміна, кількість, прибрано, додано */
+function myChg(l){
+  var c=[];
+  if(l.repName) c.push('<span class="qc rp">⇄ заміна замість «'+esc(l.repName)+'»</span>');
+  if(l.repTo&&l.repTo.length) c.push('<span class="qc rp">⇄ замінено на «'+esc(l.repTo.join('», «'))+'»</span>');
+  if(l.was!=null) c.push(l.ordered===0?'<span class="qc x">прибрано з замовлення (було '+int(l.was)+')</span>':'<span class="qc ch">кількість змінено: '+int(l.was)+' → '+int(l.ordered)+'</span>');
+  else if(l.added) c.push('<span class="qc ch">додано</span>');
+  return c.length?'<div class="rch">'+c.join('')+'</div>':'';
+}
+var MY_CHG_WHO={'ви':'ви змінили','менеджер':'узгоджено з менеджером'};
+function myChgList(o){
+  var L=o.chgs||[]; if(!L.length) return '';
+  return '<div class="ochg"><h3>Зміни в замовленні</h3><ul>'+L.map(function(x){
+    var t=x.t==='rep'?'Замість «'+esc(x.name)+'» — «'+esc(x.to)+'»'+(x.qty?', '+int(x.qty)+' уп.':'')
+      :x.t==='none'?'«'+esc(x.name)+'» — не буде '+int(x.qty)+' уп. (немає в постачальника)'
+      :x.t==='del'?'«'+esc(x.name)+'» — прибрано з замовлення (було '+int(x.from)+' уп.)'
+      :x.t==='qty'?'«'+esc(x.name)+'» — кількість '+int(x.from)+' → '+int(x.to)+' уп.'
+      :x.t==='add'?'«'+esc(x.name)+'» — додано '+int(x.qty)+' уп.':'';
+    var w=[MY_CHG_WHO[x.who]||'', x.at?new Date(x.at).toLocaleDateString('uk-UA'):''].filter(String).join(', ');
+    return '<li>'+t+(w?' <small>('+esc(w)+')</small>':'')+'</li>'; }).join('')+'</ul></div>';
+}
 function viewMyServer(){
   var h=header('orders')+'<main class="ck my"><a class="back" href="#catalog">← Повернутися до каталогу</a><h1>Мої замовлення</h1><p class="hint" style="margin:0;max-width:70ch">Тут видно, що вже приїхало і готове до відправки, що ще чекає поставки з Голландії і що відправлено.</p>';
   if(!MY.data){ loadMy(); return h+(MY.err?'<div class="alert err" style="margin-top:16px">'+esc(MY.err)+'</div>':'<div class="empty" style="margin-top:20px;max-width:920px"><p>Завантажую ваші замовлення…</p></div>')+'</main>'+footer(); }
@@ -1935,9 +1958,10 @@ function viewMyServer(){
     var x='<article class="ocard myo"><div class="oh"><div><h2>Замовлення № '+esc(o.no)+'</h2><p>'+esc(new Date(o.time).toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+' · '+esc(o.payment||'')+(o.dpct||o.ppct?' · знижка −'+(o.dpct+o.ppct)+'%':'')+'</p></div>'+
       '<span class="ost s-'+esc(o.status.split(' ')[0])+'">'+esc(MY_ST[o.status]||o.status)+'</span><div class="tot">'+fmt(o.fact)+'<small>'+(kd&&base0>o.fact+0.005?'<s>'+fmt(base0)+'</s> · ':'')+'≈ '+fmt(o.fact*RATE)+' грн</small></div></div>';
     if(ed) x+='<p class="hint">Поки менеджер не прийняв замовлення, ви можете змінити кількість. Щоб скасувати замовлення, зателефонуйте менеджеру.</p>';
+    x+=myChgList(o);
     x+='<div class="mylines">'+o.lines.map(function(l){
       var q=E[l.sku]!=null?E[l.sku]:l.ordered;
-      return '<div class="ml'+(l.ordered-l.cancelled<=0&&!ed?' off':'')+'"><div class="mn"><b>'+esc(l.name)+'</b>'+packChips(/ящик/i.test(l.packing), l.pcs, l.size, '')+myPrice(l, kd)+'</div>'+
+      return '<div class="ml'+(l.ordered-l.cancelled<=0&&!ed?' off':'')+'"><div class="mn"><b>'+esc(l.name)+'</b>'+packChips(/ящик/i.test(l.packing), l.pcs, l.size, '')+myPrice(l, kd)+myChg(l)+'</div>'+
         (ed?'<label class="mq">Кількість <input type="number" min="0" inputmode="numeric" data-myq="'+esc(o.no)+'|'+esc(l.sku)+'" value="'+q+'"></label>':'<div class="mc">'+chipsHTML(l)+'</div>')+
         '<div class="mqty num">'+esc(qtyUnit(ed?q:Math.max(0,l.ordered-l.cancelled),l.packing))+mySum((ed?q:Math.max(0,l.ordered-l.cancelled))*(l.price||0), kd)+'</div></div>'; }).join('')+'</div>';
     x+='<div class="acts">';
