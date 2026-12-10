@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-evm3AyG/NckBVQvTlRtcSStWF/ivpMJh4KFwRR4wczw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-ScGuMR8pQ4SP2sqyGcEpL8NyIwru3IuQzS4XsaO3+qk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -421,7 +421,7 @@ var CATALOG_URL='catalog.json';
 var SKEY='fgm1';
 var ST={token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, qe:{}, xh:{}, cc:{}, ccL:{}, need:[], q:'', sf:'made', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
   order:null, edits:{}, add:[], editSku:null, cmSel:null, client:null, cship:{}, rsel:{}, catalog:null, arrPick:null, lastArr:null,
-  login:{step:'pw', login:'', pw:'', err:'', sending:false}, imp:null, docs:null, vf:'need', vq:'', xv:{}, vedit:{}, vcat:null, G:null, gf:'sold', gq:'', gfresh:false};
+  login:{step:'pw', login:'', pw:'', err:'', sending:false}, imp:null, docs:null, vf:'need', vq:'', xv:{}, vedit:{}, vcat:null, G:null, gf:'over', gq:'', gfresh:false};
 
 /* кольори станів: один стан — один колір усюди */
 var OST={'Нове':['new','Нове — прийняти'],'Очікує поставки':['wait','Чекає поставки'],'Частково готове':['part','Частина готова'],'Готове до відправки':['ready','Готове до відправки'],
@@ -707,7 +707,7 @@ function mCatHTML(I){
 function mLeft(v){
   var g=ST.G&&ST.G.bySku[String(v[0])]; if(!g) return '';
   var n=Math.floor(Math.max(0,g.left)/(Number(v[3])||1));
-  return n<=0?'<span class="mleft r">'+(g.left<0?'продано більше, ніж буде':'розпродано')+'</span>':n<=20?'<span class="mleft o">вільно '+n+(v[1]===1?' ящ.':' уп.')+'</span>':'';
+  return n<=0?'<span class="mleft r">'+(g.left<0?'треба дозамовити':'усе замовлено')+'</span>':n<=20?'<span class="mleft o">вільно '+n+(v[1]===1?' ящ.':' уп.')+'</span>':'';
 }
 function mItems(I){
   var D=ST.catD, q=(I.mq||'').trim().toLowerCase();
@@ -1055,9 +1055,9 @@ function setGrow(j, C){
   });
   var bys={}; glist.forEach(function(g){ Object.keys(g.skus).forEach(function(sk){ bys[sk]=g; }); });
   var loose=Object.keys(sold).filter(function(sk){ return !bys[sk] && !links[sk]; }).map(function(sk){ var r=C.SKU[sk]; return {sku:sk, r:r, s:sold[sk]}; });
-  ST.G={groups:glist, loose:loose, at:j.at, arrivedCol:j.arrivedCol, cat:C, rows:j.rows, links:links, bySku:bys, got:Date.now(), share:j.share||0.9};
+  ST.G={groups:glist, loose:loose, at:j.at, arrivedCol:j.arrivedCol, cat:C, rows:j.rows, links:links, bySku:bys, got:Date.now(), share:j.share||1};
 }
-/* стан сорту: скільки можна продати (Florium + гурт, без DUTCH; поки не приїхало — із запасом) мінус замовлене клієнтами */
+/* стан сорту: скільки приїде для нас (Florium + гурт, без DUTCH) мінус замовлене клієнтами; мінус — треба дозамовити в Голландії */
 function gStat(g){
   var minp=g.list.reduce(function(a,x){ return a?Math.min(a,x.pcs):x.pcs; },0)||1;
   g.left=g.pool-g.sold; g.over=Math.max(0,-g.left);
@@ -1069,8 +1069,8 @@ function gStat(g){
   g.confPart=(g.ord>0 && g.conf<g.ord); g.confNo=(g.conf<=0);
   g.arrLess=g.arrAny && g.arr<g.conf;
 }
-var GST={ok:['ready','Є'], low:['wait','Закінчується'], out:['no','Розпродано'], over:['no','Продано більше, ніж буде'], none:['sent','Немає для продажу']};
-var GF=[['sold','Замовляли клієнти'],['over','Продано більше'],['out','Розпродано'],['low','Закінчується'],['conf','Не все підтверджено'],['all','Усі сорти']];
+var GST={ok:['ready','Є запас'], low:['wait','Майже все замовили'], out:['pay','Усе замовлено'], over:['no','Дозамовити'], none:['sent','Не приїде']};
+var GF=[['over','Треба дозамовити'],['sold','Замовляли клієнти'],['out','Усе замовлено'],['low','Майже все замовили'],['conf','Не все підтверджено'],['all','Усі сорти']];
 function gfilt(g,f){
   if(f==='sold') return g.sold>0; if(f==='over') return g.st==='over'; if(f==='out') return g.st==='out'; if(f==='low') return g.st==='low';
   if(f==='conf') return g.confPart||g.confNo||g.arrLess; return true;
@@ -1087,30 +1087,30 @@ function growBg(){
 function supCell(l){
   if(!ST.G) return ST.gerr?'<span class="zz" title="'+esc(ST.gerr)+'">—</span>':'<span class="zz">…</span>';
   var g=ST.G.bySku[l.sku];
-  if(!g) return '<span class="zz" title="Цього артикула не знайдено в таблиці Grow — ліміту немає. Прив’язати можна в «Залишки гурту»">немає в Grow</span>';
+  if(!g) return '<span class="zz" title="Цього артикула не знайдено в таблиці Grow. Прив’язати можна в «Залишки гурту»">немає в Grow</span>';
   var p=Number(l.pcs)||1, up=function(n){ return int(Math.floor((n||0)/p+1e-9)); };
   var h=g.confNo?'<b class="r">не підтверджено</b>':'<b>'+up(g.conf)+' уп.</b>';
-  var sm='<small>'+int(g.conf)+' шт'+(g.confPart?' (хотіли '+int(g.ord)+')':'')+'</small><small>клієнти: '+up(g.sold)+' · вільно: '+(g.left>0?up(g.left):0)+' уп.</small>';
-  var w=g.st==='over'?'<small class="r">продано більше на '+int(Math.ceil(g.over/p))+' уп.</small>':g.st==='out'?'<small class="r">розпродано</small>':g.st==='low'?'<small class="o">закінчується</small>':'';
+  var sm='<small>'+int(g.conf)+' шт'+(g.confPart?' (хотіли '+int(g.ord)+')':'')+(g.dutch?' · DUTCH '+int(g.dutch):'')+'</small><small>клієнти: '+up(g.sold)+' · вільно: '+(g.left>0?up(g.left):0)+' уп.</small>';
+  var w=g.st==='over'?'<small class="r">дозамовити '+int(Math.ceil(g.over/p))+' уп.</small>':g.st==='out'?'<small class="o">усе замовлено</small>':g.st==='low'?'<small class="o">майже все замовили</small>':'';
   return h+sm+w;
 }
-function gPacks(g, pcs){
+function gPacks(g, pcs, up){
   if(pcs<=0) return '';
   var seen={}, out=[];
-  g.list.forEach(function(x){ var k=(x.box?'b':'d')+x.pcs; if(seen[k]) return; seen[k]=1; out.push('≈ '+int(Math.floor(pcs/x.pcs))+(x.box?' ящ. по ':' уп. по ')+x.pcs); });
+  g.list.forEach(function(x){ var k=(x.box?'b':'d')+x.pcs; if(seen[k]) return; seen[k]=1; out.push('≈ '+int(up?Math.ceil(pcs/x.pcs):Math.floor(pcs/x.pcs))+(x.box?' ящ. по ':' уп. по ')+x.pcs); });
   return out.slice(0,2).join(' / ');
 }
 function viewGrow(){
-  var G=ST.G, all=G.groups, q=ST.gq.trim().toLowerCase(), f=ST.gf, sh=Math.round((G.share||0.9)*100);
-  var h='<div class="ohead" style="justify-content:space-between"><div><h1 class="h1">Залишки гурту</h1><p class="lead" style="margin:0">Скільки кожного сорту ще можна продати, щоб не продати більше, ніж приїде. '+
-    'Можна продати = (підтвердив постачальник − DUTCH) × '+sh+'% — поки товар не приїхав (запас '+(100-sh)+'% на брак і недовіз); коли приїде — приїхало − DUTCH. Це спільне для Florium і гурту. '+
-    'Сайт не дає клієнтам замовити більше, ніж лишилось, і показує «залишилось N уп.», коли мало.</p></div>'+
+  var G=ST.G, all=G.groups, q=ST.gq.trim().toLowerCase(), f=ST.gf, sh=Math.round((G.share||1)*100);
+  var h='<div class="ohead" style="justify-content:space-between"><div><h1 class="h1">Залишки гурту</h1><p class="lead" style="margin:0">Що приїде від постачальника і що треба дозамовити в Голландії, бо клієнти хочуть більше. '+
+    'Приїде = підтвердив постачальник − DUTCH'+(sh<100?' (мінус запас '+(100-sh)+'%)':'')+'; коли товар приїде — приїхало − DUTCH. Це спільне для Florium і гурту. '+
+    'Сайт клієнтів не обмежує — це лише для менеджерів. Про нове замовлення понад те, що приїде, бот пише в Telegram «Дозамовити».</p></div>'+
     '<button type="button" class="btn sm ghost" data-act="gfresh">Оновити з Grow</button></div>';
   h+='<p class="sub" style="margin:6px 0 12px">Дані з таблиці «Grow Spring 2027» (лише читання), станом на '+esc(dt(G.at))+'.'+(G.arrivedCol?' Колонка «'+esc(G.arrivedCol)+'» враховується як фактично приїхало.':'')+'</p>';
   h+='<div class="toolbar"><input class="search" id="gq" type="search" placeholder="Пошук: сорт, категорія, артикул" value="'+esc(ST.gq)+'"><div class="chips">'+GF.map(function(x){
     var n=all.filter(function(g){ return gfilt(g,x[0]); }).length, cls=x[0]==='over'||x[0]==='out'?' c-no':x[0]==='low'?' c-wait':'';
     return '<button type="button" class="chip'+cls+(f===x[0]?' on':'')+'" data-gf="'+x[0]+'">'+x[1]+'<i>'+n+'</i></button>'; }).join('')+'</div></div>';
-  if(G.loose.length) h+='<div class="note" style="margin-bottom:12px;border-color:#F5C2C7;background:#FFF5F5"><b>'+plural(G.loose.length,'артикул','артикули','артикулів')+' із замовлень не знайдено в Grow</b> — для них ліміту немає, сайт продає без обмеження. '+
+  if(G.loose.length) h+='<div class="note" style="margin-bottom:12px;border-color:#F5C2C7;background:#FFF5F5"><b>'+plural(G.loose.length,'артикул','артикули','артикулів')+' із замовлень не знайдено в Grow</b> — для них не видно, скільки приїде. '+
     '<button type="button" class="lb" data-act="gloose">Показати і прив’язати</button></div>';
   var list=all.filter(function(g){ return gfilt(g,f) && (!q || (g.title+' '+g.names.join(' ')+' '+g.cat+' '+g.sub+' '+Object.keys(g.skus).join(' ')).toLowerCase().indexOf(q)>=0); });
   var rank={over:0,out:1,low:2,ok:3,none:4};
@@ -1118,7 +1118,7 @@ function viewGrow(){
   if(!list.length) return h+'<div class="empty">Тут порожньо — оберіть інший фільтр.</div>';
   var more=list.length>400; list=list.slice(0,400);
   h+='<div class="box scroll"><table class="gtab"><thead><tr><th>Сорт</th><th class="num">Замовили<br>в Голландії</th><th class="num">Підтвердив<br>постачальник</th>'+(G.arrivedCol?'<th class="num">Приїхало</th>':'')+
-    '<th class="num">DUTCH</th><th class="num">Можна<br>продати</th><th class="num">Замовили<br>клієнти</th><th class="num">Залишок</th><th>Стан</th></tr></thead><tbody>'+
+    '<th class="num">DUTCH</th><th class="num">Приїде<br>для нас</th><th class="num">Замовили<br>клієнти</th><th class="num">Вільно /<br>дозамовити</th><th>Стан</th></tr></thead><tbody>'+
     list.map(function(g){
       var st=GST[g.st];
       var cp=g.confNo?'<span class="pill c-no">не підтверджено</span>':g.confPart?'<span class="pill c-pay">частково</span>':'';
@@ -1127,10 +1127,10 @@ function viewGrow(){
         (skus?'<span class="sub">арт. '+esc(skus)+'</span>':'<span class="sub" style="color:#B45309">немає на сайті</span>')+(g.notes.length?'<span class="sub">'+esc(g.notes.join('; '))+'</span>':'')+'</td>'+
         '<td class="num">'+(g.ordTxt&&!g.ord?esc(g.ordTxt):int(g.ord))+'</td><td class="num">'+int(g.conf)+(cp?'<br>'+cp:'')+'</td>'+
         (G.arrivedCol?'<td class="num'+(g.arrLess?' r':'')+'">'+(g.arrAny?int(g.arr):'—')+'</td>':'')+
-        '<td class="num">'+(g.dutch?int(g.dutch):'<span class="zz">·</span>')+'</td><td class="num"><b>'+int(g.pool)+'</b>'+(g.arrAny?'':'<span class="sub">'+sh+'%</span>')+'</td>'+
+        '<td class="num">'+(g.dutch?int(g.dutch):'<span class="zz">·</span>')+'</td><td class="num"><b>'+int(g.pool)+'</b>'+(g.arrAny||sh>=100?'':'<span class="sub">'+sh+'%</span>')+'</td>'+
         '<td class="num">'+int(g.sold)+(g.soldNew?'<span class="sub">з них нові '+int(g.soldNew)+'</span>':'')+'</td>'+
-        '<td class="num"><b class="'+(g.left<0?'r':'')+'">'+int(g.left)+'</b>'+(g.left>0?'<span class="sub">'+esc(gPacks(g,g.left))+'</span>':'')+'</td>'+
-        '<td><span class="pill c-'+st[0]+'">'+esc(st[1])+'</span>'+(g.over?'<span class="sub r">на '+int(g.over)+' шт</span>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+        '<td class="num">'+(g.left<0?'<b class="r">+'+int(g.over)+' шт</b><span class="sub r">'+esc(gPacks(g,g.over,true))+'</span>':'<b>'+int(g.left)+'</b>'+(g.left>0?'<span class="sub">'+esc(gPacks(g,g.left))+'</span>':''))+'</td>'+
+        '<td><span class="pill c-'+st[0]+'">'+esc(st[1])+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
   if(more) h+='<p class="sub" style="margin-top:8px">Показано перші 400 — уточніть пошук.</p>';
   return h;
 }
