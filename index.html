@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uCOhv+yj60Ijd0+uM+9vY3fBacVsrPXR3/qtB7Ep6DU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-89x9l2fYL5bL7PuBtPk2XTCOW3QynFh0v8Yczf4rwXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1224,7 +1224,7 @@ function bentoHTML(){
    «Вхід» — номер + пароль. «Реєстрація» — ім'я + номер → код у SMS → код + пароль (номер прив'язується до акаунта).
    «Забули пароль?» — номер → код у SMS → новий пароль. Пароль ніде не зберігається на пристрої.
    Без адреси скрипта (сторінка в Claude) — тестовий вхід лише за номером. */
-function blankLogin(mode, err){ return {mode:mode||'in', step:'form', name:'', phone:'', code:'', pw:'', pw2:'', err:err||'', sending:false, resendAt:0, ch:'sms'}; }
+function blankLogin(mode, err){ return {mode:mode||'in', step:'form', name:'', first:'', last:'', phone:'', code:'', pw:'', pw2:'', err:err||'', sending:false, resendAt:0, ch:'sms'}; }
 var I_EYE=ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',20);
 var PW_RULE='Пароль: щонайменше 8 символів, літери й цифри.';
 function pwField(id, label, val, ac){
@@ -1253,9 +1253,10 @@ function loginFormHTML(glass){
     return h;
   }
   if(L.step==='form'){
-    h+='<form id="'+(L.mode==='reg'?'regf':'resf')+'" class="lform'+g+'" novalidate><div class="lfrow'+(L.mode==='reg'?'':' one')+'">';
-    if(L.mode==='reg') h+='<div class="f"><label for="lname">Ваше ім’я</label><input id="lname" type="text" maxlength="80" autocomplete="off" placeholder="Як до вас звертатися" value="'+esc(L.name)+'"></div>';
-    h+='<div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
+    h+='<form id="'+(L.mode==='reg'?'regf':'resf')+'" class="lform'+g+'" novalidate>';
+    if(L.mode==='reg') h+='<div class="lfrow"><div class="f"><label for="lfirst">Ім’я</label><input id="lfirst" type="text" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Напр.: Марина" value="'+esc(L.first)+'"></div>'+
+      '<div class="f"><label for="llast">Прізвище</label><input id="llast" type="text" maxlength="40" autocomplete="family-name" autocapitalize="words" placeholder="Напр.: Коваль" value="'+esc(L.last)+'"></div></div>';
+    h+='<div class="lfrow'+(L.mode==='reg'?'':' one')+'"><div class="f"><label for="lphone">Номер телефону</label>'+phoneInput('lphone', L.phone)+'</div></div>';
     h+='<button class="btn big" type="submit"'+(L.sending?' disabled':'')+'>'+(L.sending?'Надсилаю код…':'Отримати код')+'</button>'+err;
     h+='<p class="gnote">'+(L.mode==='reg'?'Надішлемо код у SMS — так номер прив’яжеться до вашого акаунта. Далі ви придумаєте пароль.':'Надішлемо код у SMS на номер, з яким ви реєструвалися.')+
       ' <button type="button" class="linkbtn" data-act="lmode" data-m="in">'+(L.mode==='reg'?'Уже маєте пароль? Увійти':'Повернутися до входу')+'</button></p></form>';
@@ -1299,6 +1300,7 @@ function loginErr(e, fallback){
     m==='sms_fail'?'Не вдалося надіслати SMS. Спробуйте ще раз за хвилину.':
     m==='bad_phone'?'Перевірте номер телефону.':
     m==='bad_name'?'Вкажіть ім’я.':
+    m==='bad_fullname'?'Вкажіть ім’я та прізвище.':
     m==='bad_code'?'Невірний код. Перевірте повідомлення і спробуйте ще раз.':
     m==='expired'?'Код застарів. Надішліть новий.':
     m==='tries'?'Забагато невдалих спроб. Надішліть новий код.':
@@ -1335,13 +1337,18 @@ function submitPw(){
 /* реєстрація / забули пароль: крок 1 — код у SMS */
 function submitPhone(){
   var L=S.login, ph=lval('lphone'); L.phone=ph; L.err='';
-  if(L.mode==='reg'){ L.name=lval('lname').trim(); if(L.name.length<2){ L.err='Вкажіть ім’я — так менеджер знатиме, як до вас звертатися.'; return render(function(){ $('lname').focus(); }); } }
+  if(L.mode==='reg'){
+    var nmOk=function(v){ return /[A-Za-zА-Яа-яІіЇїЄєҐґ'’ʼ-]{2,}/.test(v); };
+    L.first=lval('lfirst').replace(/\s+/g,' ').trim(); L.last=lval('llast').replace(/\s+/g,' ').trim(); L.name=(L.first+' '+L.last).trim();
+    if(!nmOk(L.first)){ L.err='Вкажіть ім’я.'; return render(function(){ $('lfirst').focus(); }); }
+    if(!nmOk(L.last)){ L.err='Вкажіть прізвище — без нього менеджер не оформить відправку.'; return render(function(){ $('llast').focus(); }); }
+  }
   if(!phoneOk(ph)){ L.err='Перевірте номер: потрібно 10 цифр, наприклад 067 123 45 67.'; return render(function(){ $('lphone').focus(); }); }
   requestCode();
 }
 function requestCode(){
   var L=S.login; L.sending=true; L.err=''; render();
-  var body=L.mode==='reg'?{type:'reg.code', phone:phoneFmt(L.phone), name:L.name}:{type:'reset.code', phone:phoneFmt(L.phone)};
+  var body=L.mode==='reg'?{type:'reg.code', phone:phoneFmt(L.phone), name:L.name, first:L.first, last:L.last}:{type:'reset.code', phone:phoneFmt(L.phone)};
   sendToSheet(body).then(function(j){
     L.sending=false; L.ch=(j && j.ch==='viber')?'viber':'sms'; L.step='code'; L.code=''; L.resendAt=Date.now()+60000;
     render(function(){ var c=$('lcode'); if(c) c.focus(); }); resendTick();
@@ -2260,9 +2267,9 @@ function onClick(e){
   else if(a==='more'){ S.limit+=PAGE; rerenderList(); var g=$('grid'); var cards=g&&g.querySelectorAll('.card'); var nx=cards&&cards[S.limit-PAGE]; if(nx){ var f=nx.querySelector('button'); if(f) f.focus({preventScroll:true}); } }
   else if(a==='drawer'){ openDrawer(); }
   else if(a==='drawer-close'){ closeDrawer(b.tagName==='A'); }
-  else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lphone')||$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
+  else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lfirst')||$('lphone')||$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
   else if(a==='lback'){ S.login.step='form'; S.login.err=''; S.login.pw=''; S.login.pw2=''; render(function(){ $('lphone').focus(); }); }
-  else if(a==='lmode'){ var L0=S.login, ph0=$('lphone')?$('lphone').value:L0.phone, nm0=$('lname')?$('lname').value:L0.name; S.login=blankLogin(b.getAttribute('data-m'),''); S.login.phone=ph0; S.login.name=nm0; render(function(){ var f=$(S.login.mode==='reg'?'lname':'lphone'); if(f) f.focus(); }); }
+  else if(a==='lmode'){ var L0=S.login, ph0=$('lphone')?$('lphone').value:L0.phone, nm0=$('lname')?$('lname').value:L0.name, fi0=$('lfirst')?$('lfirst').value:L0.first, la0=$('llast')?$('llast').value:L0.last; S.login=blankLogin(b.getAttribute('data-m'),''); S.login.phone=ph0; S.login.name=nm0; S.login.first=fi0||''; S.login.last=la0||''; render(function(){ var f=$(S.login.mode==='reg'?'lfirst':'lphone'); if(f) f.focus(); }); }
   else if(a==='pweye'){ var fm=b.closest('form'), on=b.getAttribute('aria-pressed')!=='true'; if(fm) fm.querySelectorAll('.pwx input').forEach(function(x){ x.type=on?'text':'password'; }); fm.querySelectorAll('.pweye').forEach(function(x){ x.setAttribute('aria-pressed', on?'true':'false'); x.setAttribute('aria-label', on?'Сховати пароль':'Показати пароль'); x.classList.toggle('on', on); }); }
   else if(a==='lresend'){ if(Date.now()>=S.login.resendAt) requestCode(); }
   else if(a==='logout'){
