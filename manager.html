@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KzcUSZzVxI/g+qC8ypK8TosJgkf8cvbUcuqiGpvYthU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hxisIgQBsK4b/6mIc8A9pl7Zz+VKvSSNnuxzVQU2iBk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -486,6 +486,28 @@ a.vrow:hover{border-color:var(--green)}
 .hgrp{border-bottom:1px solid var(--line)}.hgrp:last-child{border-bottom:0}.hgh{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#F6F8F5;position:sticky;top:0}
 .hln{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 12px 8px 30px;font-size:14px}.hln small{color:var(--muted)}.hln em{font-style:normal;font-size:12.5px;color:var(--muted);white-space:nowrap}
 @media (max-width:640px){.pkr .pka{grid-column:2/-1;justify-content:flex-start}.holdbar .seg{flex-wrap:wrap}}
+.chead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.chead .chn{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.chead h1{font-size:23px}.chead .ctel{font-weight:800;color:var(--ink2);text-decoration:none}.chead .cha{display:flex;gap:8px;flex-wrap:wrap}
+.cwrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.cside{position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.cmain{min-width:0}
+.sbx{background:#fff;border:1px solid var(--line);border-radius:16px}
+.sbx>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px}.sbx>summary::-webkit-details-marker{display:none}
+.sbx>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-size:13px}.sbx[open]>summary::after{content:'▴'}
+.sbx>summary b{font-family:var(--disp);font-size:14.5px}.sbs{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}.sbn{font-weight:800;color:var(--no)}
+.sbb{padding:0 14px 14px}.sbl{margin:0;font-size:14px;color:var(--ink2)}
+.cside .profline,.cside .sealine{font-size:13.5px}.cside .docs{gap:8px}
+.cside .paybox{margin:0;padding:0;border:0;background:none;box-shadow:none}.cside .pbh h2{display:none}.cside .pbh .pill{display:none}.cside .pbh .btn{margin-left:0!important;width:100%}
+.cside .pgrid{grid-template-columns:1fr 1fr;gap:8px}.cside .pgrid div:last-child{grid-column:1/-1}
+.cside .prow{grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0}.cside .prow .sub,.cside .prow .pn{grid-column:1/-1}.cside .prow .acts{grid-column:1/-1;justify-self:start}
+.cside .paywait{flex-direction:column;align-items:stretch}.cside .pman{flex-direction:column;align-items:flex-start}
+.cside .holdbar{margin:0;padding:0;border:0;flex-direction:column;align-items:stretch}.cside .holdbar .seg{display:flex;flex-direction:column;background:#E7ECE7}.cside .holdbar .seg button{text-align:left}
+.cside .chgb{margin:0;border:0;padding:0}.cside .chgb>summary{display:none}
+.stats2{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.stats2 .st{flex-direction:row;align-items:baseline;gap:6px;padding:8px 12px}.stats2 .st b{font-size:18px}.stats2 .st span{font-size:13px}
+.empt{margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.8}.empt>span:first-child{font-weight:800;margin-right:4px}
+@media (max-width:1100px){.cwrap{grid-template-columns:290px minmax(0,1fr)}}
+@media (max-width:900px){.cwrap{grid-template-columns:1fr}.cside{position:static;max-height:none;overflow:visible;order:2}.cmain{order:1}}
+.stp-h .sub.hint{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.stp-h .sub.hint.on{display:block;-webkit-line-clamp:unset}
 </style>
 </head>
 <body>
@@ -503,7 +525,7 @@ a.vrow:hover{border-color:var(--green)}
 var ORDERS_URL='https://script.google.com/macros/s/AKfycbwuYV22kHxZ0YR3B_FITtgQmWp_0A9H71kcReIovcCfRM20xX5oHin13f3D7JbCc9gT3A/exec';
 var CATALOG_URL='catalog.json';
 var SKEY='fgm1';
-var ST={tt:{}, token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, qe:{}, pe:{}, xh:{}, cc:{}, ccL:{}, need:[], q:'', sf:'pick', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
+var ST={cso:{}, tt:{}, token:'', name:'', phone:'', route:'clients', arg:'', D:{}, cf:'act', cs:'', cmode:'cl', of:'act', xc:{}, xo:{}, xmode:{}, qe:{}, pe:{}, xh:{}, cc:{}, ccL:{}, need:[], q:'', sf:'pick', sq:'', stab:'in', bq:'', bneed:true, aq:'', cq:'',
   order:null, edits:{}, add:[], editSku:null, cmSel:null, client:null, cship:{}, rsel:{}, catalog:null, arrPick:null, lastArr:null,
   login:{step:'pw', login:'', pw:'', err:'', sending:false}, imp:null, docs:null, vf:'need', vq:'', xv:{}, vedit:{}, vcat:null, G:null, gf:'over', gq:'', gfresh:false};
 
@@ -1942,9 +1964,10 @@ function clientParts(){
   act.forEach(function(s){ S.pick+=s.packs; }); packed.forEach(function(s){ S.packed+=s.packs; });
   return {S:S, paid:paid, fresh:fresh, payL:payL, waitL:waitL, poL:poL, readyL:readyL, act:act, packed:packed, done:done};
 }
+var EMPTY=[];
 function stepSec(id, n, cls, title, hint, body, emptyText, head){
-  if(!body) return '<div class="stp done-s" id="'+id+'"><span class="snum">'+n+'</span><b>'+esc(title)+'</b><span class="sub">'+esc(emptyText)+'</span></div>';
-  return '<section class="stp s-'+cls+'" id="'+id+'"><div class="stp-h"><span class="snum">'+n+'</span><div class="tx"><h2>'+esc(title)+'</h2><span class="sub">'+hint+'</span></div>'+(head||'')+'</div><div class="stp-b">'+body+'</div></section>';
+  if(!body){ EMPTY.push([id, esc(String(title).replace(/ — .*$/,'')), emptyText]); return ''; }
+  return '<section class="stp s-'+cls+'" id="'+id+'"><div class="stp-h"><span class="snum">'+n+'</span><div class="tx"><h2>'+esc(title)+'</h2><span class="sub hint'+(ST.hints?' on':'')+'" data-hint="1" title="Натисніть, щоб розгорнути підказку">'+hint+'</span></div>'+(head||'')+'</div><div class="stp-b">'+body+'</div></section>';
 }
 /* нове замовлення: кількість міняється прямо в таблиці; зміни зберігаються кнопкою «Зберегти» (з підтвердженням) */
 function qEd(o,l){
@@ -2006,20 +2029,19 @@ function miniSteps(st){
 }
 function npLink(ttn){ return ttn?'<a href="https://novaposhta.ua/tracking/?cargo_number='+encodeURIComponent(ttn)+'" target="_blank" rel="noopener noreferrer">ТТН '+esc(ttn)+'</a>':''; }
 function viewClient(){
-  var c=ST.client, P=clientParts(), S=P.S;
+  var c=ST.client, P=clientParts(), S=P.S; EMPTY=[];
   var h='<a class="back" href="#clients">← Усі клієнти</a>';
-  h+='<div class="ohead"><h1>'+esc(c.name||c.phone)+'</h1><a href="tel:+38'+esc(c.phone)+'" class="btn sm ghost">'+esc(c.phone)+'</a><a href="#import='+esc(c.phone)+'" class="btn sm">+ Нове замовлення</a><button type="button" class="btn sm ghost" data-act="addto">+ Додати товар у замовлення</button><button type="button" class="btn sm ghost" data-prof="'+esc(c.phone)+'">Змінити дані клієнта</button>'+
-    (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>'+docsBar();
-  h+='<p class="lead" style="margin:6px 0 0">'+esc([c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · '))+'</p>'+profLine(c.prof)+seaLine(c.season);
-  /* зведення */
+  /* шапка: хто це і дві головні дії */
+  h+='<div class="chead"><div class="chn"><h1>'+esc(c.name||c.phone)+'</h1><a href="tel:+38'+esc(c.phone)+'" class="ctel">'+esc(phFmt(c.phone))+'</a>'+(c.prof&&c.prof.company?'<span class="coname">'+esc(c.prof.company)+'</span>':'')+
+    (c.request?'<span class="pill c-pay">'+esc(c.request)+'</span><button type="button" class="lb" data-act="reqclear">Зняти запит</button>':'')+'</div>'+
+    '<div class="cha"><a href="#import='+esc(c.phone)+'" class="btn sm">+ Нове замовлення</a><button type="button" class="btn sm ghost" data-act="addto">+ Додати товар</button></div></div>';
+  h+='<div class="cwrap"><aside class="cside">'+clientSide(c, P)+'</aside><div class="cmain">';
+  /* зведення: лише етапи, де щось є */
   var stats=[['s1','c-new',S.new,'нові'],['s1p','c-pay',S.pay,'чекають оплату'],['s2','c-wait',S.wait,'чекають поставки'],['s2p','c-po',S.po,'під замовлення'],['s3','c-arr',S.ready,'приїхало'],
     ['s4','c-pick',S.pick,'в роботі'],['s4r','c-ready',S.packed,'готово до відправки'],['s5','c-sent',S.sent,'відправлено'],[(c.orders.some(function(o){ return o.chgs&&o.chgs.length; })?'schg':'s6'),'c-no',S.no,'не буде']];
-  h+='<div class="stats">'+stats.map(function(x){ return '<button type="button" class="st '+x[1]+(x[2]?'':' zero')+'" data-go="'+x[0]+'"><b>'+int(x[2])+' <small>уп.</small></b><span>'+x[3]+'</span></button>'; }).join('')+'</div>';
+  h+='<div class="stats2">'+stats.filter(function(x){ return x[2]>0; }).map(function(x){ return '<button type="button" class="st '+x[1]+'" data-go="'+x[0]+'"><b>'+int(x[2])+'</b><span>'+x[3]+'</span></button>'; }).join('')+'</div>';
   h+=bar2([['sent',S.sent],['ready',S.packed],['pick',S.pick],['arr',S.ready],['wait',S.wait],['po',S.po],['pay',S.pay],['new',S.new],['no',S.no]]);
   h+='<!--ARR-->';   /* «Приїхало — взяти в роботу» — найперше, що треба зробити, тому на самому верху */
-  h+=payBlock(c);
-  var allChg=[]; c.orders.forEach(function(o){ if(o.base!=='Скасоване') (o.chgs||[]).forEach(function(x){ allChg.push({x:x, no:o.no}); }); });
-  h+=chgList(allChg, 'schg', 'Заміни і зміни, узгоджені з клієнтом');
 
   /* 1. нові */
   var b1=P.fresh.map(function(o){
@@ -2108,17 +2130,40 @@ function viewClient(){
     'Натисніть на відправку, щоб побачити, що в ній поїхало. Перемикайте вигляд і фільтри — наприклад, «Усе разом по товарах» за увесь час.',
     c.ships.length?histHTML():'', 'Ще нічого не відправляли');
 
+  if(EMPTY.length) h+='<p class="empt"><span>Порожньо:</span> '+EMPTY.map(function(e){ return '<span id="'+e[0]+'">'+e[1]+'</span>'; }).join(' · ')+'</p>';
   /* усі замовлення */
   h+='<details class="box" style="margin-top:16px" id="s6"'+(ST.s6o?' open':'')+'><summary>Усі замовлення клієнта — список і разом по товарах <span class="sub">'+c.orders.length+'</span></summary><div style="padding:0 14px 14px">'+ordersPanel(c,'p',true)+'</div></details>';
-  return h.replace('<!--ARR-->', holdBar(c)+secArr);
+  h+='</div></div>';
+  return h.replace('<!--ARR-->', secArr);
 }
+
+/* ---------- картка клієнта: бокова панель (клієнт, оплати, як відправляти, зміни) — блоки згортаються ---------- */
+function sideBox(key, title, sum, body, defOpen){
+  var open=ST.cso[key]!=null?ST.cso[key]:(defOpen&&window.innerWidth>900);   /* на телефоні — згорнуто: спершу товари */
+  return '<details class="sbx" data-sbx="'+key+'"'+(open?' open':'')+'><summary><b>'+title+'</b>'+(sum?'<span class="sbs">'+sum+'</span>':'')+'</summary><div class="sbb">'+body+'</div></details>';
+}
+function clientSide(c, P){
+  var x=c.fin||{}, hd=c.hold||{}, h='';
+  var addr=[c.rname&&c.rname!==c.name?'отримувач '+c.rname:'', c.rphone, c.delivery, c.city, c.point].filter(String).join(' · ');
+  h+=sideBox('cli','Клієнт', esc(c.city||''), (addr?'<p class="sbl">'+esc(addr)+'</p>':'')+profLine(c.prof)+seaLine(c.season)+docsBar()+
+    '<button type="button" class="lb" data-prof="'+esc(c.phone)+'" style="margin-top:10px">Змінити дані клієнта</button>', true);
+  var paySum=c.fin?fpill(x.status)+(x.debt>0.5?' <span class="sbn">залишок '+eur(x.debt)+'</span>':''):'';
+  var payOpen=!!(x.formN||x.waitN||x.manual||x.canManual||(P&&P.payL.length));
+  h+=sideBox('pay','Оплати', paySum, payBlock(c), payOpen);
+  if(hd.active) h+=sideBox('hold','Як відправляти', esc(hd.mode==='all'?'усе разом':hd.mode==='some'?'частина разом ('+hd.lines+')':'що приїде — одразу'), holdBar(c), hd.mode!=='none');
+  var allChg=[]; c.orders.forEach(function(o){ if(o.base!=='Скасоване') (o.chgs||[]).forEach(function(y){ allChg.push({x:y, no:o.no}); }); });
+  if(allChg.length) h+=sideBox('chg','Зміни з клієнтом', int(allChg.length), chgList(allChg, 'schg', 'Заміни і зміни, узгоджені з клієнтом'), false);
+  return h;
+}
+document.addEventListener('click', function(ev){ var hn=ev.target.closest&&ev.target.closest('[data-hint]'); if(hn) hn.classList.toggle('on'); });
+document.addEventListener('toggle', function(ev){ var d=ev.target; if(d&&d.getAttribute&&d.getAttribute('data-sbx')) ST.cso[d.getAttribute('data-sbx')]=d.open; }, true);
 
 /* ---------- «відправити разом»: що приїхало, чекає решту позначеного ---------- */
 function holdBar(c){
   var hd=c.hold||{}; if(!hd.active) return '';
   var m=hd.mode||'none', sum='';
   if(m!=='none') sum=hd.released?'<span class="pill c-ready">усе позначене доїхало — можна відправляти разом</span>':'<span class="sub">чекаємо ще: '+plural(hd.missN||0,'позицію','позиції','позицій')+(hd.missing&&hd.missing.length?' ('+esc(hd.missing.slice(0,3).map(function(x){ return x.name; }).join(', '))+(hd.missN>3?'…':'')+')':'')+'</span>';
-  return '<div class="holdbar"><b>Як відправляти</b><div class="seg">'+[['none','Що приїде — одразу'],['all','Усе разом, коли доїде все'],['pick','Вибрати товари…']].map(function(x){
+  return '<div class="holdbar"><div class="seg">'+[['none','Що приїде — одразу'],['all','Усе разом, коли доїде все'],['pick','Вибрати товари…']].map(function(x){
       var on=x[0]===m||(x[0]==='pick'&&m==='some'); return '<button type="button" class="'+(on?'on':'')+'" data-hold="'+x[0]+'">'+x[1]+(x[0]==='pick'&&m==='some'?' ('+hd.lines+')':'')+'</button>'; }).join('')+'</div>'+sum+'</div>';
 }
 function holdAct(a){
@@ -2857,7 +2902,7 @@ document.addEventListener('click', function(ev){
     if(a==='reset'){ var v=ST.hx.view; ST.hx=hxDefault(); ST.hx.view=v; }
     if(a==='csv'){ histCSV(); return; }
     render(); return; }
-  if((a=t.getAttribute('data-go'))){ var el=$(a); if(el){ if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
+  if((a=t.getAttribute('data-go'))){ var el=$(a); if(el){ if(el.tagName==='DETAILS') el.open=true; var pd=el.parentNode&&el.parentNode.closest?el.parentNode.closest('details'):null; if(pd){ pd.open=true; var k0=pd.getAttribute('data-sbx'); if(k0) ST.cso[k0]=true; } el.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
   if((a=t.getAttribute('data-cacc'))){ if(qeOf(a).length){ qSave(a, true); return; } orderOp(a, function(){ return {status:'Прийняте'}; }, 'Замовлення '+a+' прийнято.'); return; }
   if((a=t.getAttribute('data-qsave'))){ qSave(a, false); return; }
   if((a=t.getAttribute('data-qx'))){ qeOf(a).forEach(function(k){ delete ST.qe[k]; delete ST.pe[k]; }); render(); return; }
