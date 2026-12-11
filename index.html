@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-89x9l2fYL5bL7PuBtPk2XTCOW3QynFh0v8Yczf4rwXA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b2bfwlEDS7IysF3MFlsbKZjzafeiEU9ydnRpgmzahzs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1011,7 +1011,7 @@ function termsModalHTML(){
     TERMS_STEPS.map(function(x){ var on=d===x[0]; return '<div class="tst'+(on?' on':'')+'" style="--h:'+x[2]+'%">'+(on?'<em>ваша знижка</em>':'')+'<b>−'+x[0]+'%</b><span>від '+int(x[1]).replace(/\s/g,'&nbsp;')+'</span></div>'; }).join('')+'</div>';
   if(live){ var tt=tierText(t); h+='<p class="tm-now '+tt.cls+'">'+(t.base?'За сезон з кошиком '+fmt(t.grand)+' · ':t.sum?'У кошику '+fmt(t.sum)+' · ':'')+esc(tt.txt)+'</p>'; }
   h+='</section>';
-  h+='<div class="tm-plus"><b>−2%</b><div><strong>Повна передплата передзамовлення</strong><span>Додається до знижки від обсягу. Діє лише для передзамовлення.</span></div></div>';
+  h+='<div class="tm-plus"><b>−2%</b><div><strong>Повна оплата одразу</strong><span>Якщо оплатите всю суму передзамовлення одразу — додається до знижки від обсягу. Менеджер перепитає вас і додасть знижку в рахунку.</span></div></div>';
   h+='<ul class="tm-list">'+
     '<li><i>'+I_COINS+'</i><span><b>250</b> — мінімальна сума замовлень за сезон: можна замовляти частинами</span></li>'+
     '<li><i>'+I_CARD+'</i><span><b>40% / 60%</b> — передоплата 40%, решта 60% перед відправкою зі складу в Україні</span></li>'+
@@ -1026,8 +1026,9 @@ function totals(){
   var sum=0, lines=0, packs=0;
   S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(!r||q<=0) return; sum+=q*r.v[5]; lines++; packs+=q; });
   var base=(S.token&&SEA)?(Number(SEA.total)||0):0, grand=base+sum, mn=(SEA&&SEA.min!=null)?Number(SEA.min):MIN;
-  var d=disc(grand), sv=sum*d/100, pp=(S.form.prepay && grand>=mn && sum>0)?2:0, psv=sum*pp/100;
-  return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:pp, psave:psv, fin:sum-sv-psv};
+  var d=disc(grand), sv=sum*d/100, okf=grand>=mn&&sum>0, fsv=okf?sum*2/100:0;
+  /* −2% за повну оплату в суму замовлення не входить: клієнт лише позначає бажання, знижку додає менеджер у рахунку */
+  return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:0, psave:0, full:!!(S.form.prepay&&okf), fsave:fsv, ffin:sum-sv-fsv, fin:sum-sv};
 }
 function tierText(t){
   if(t.grand===0) return {cls:'warn', txt:'Мінімум за сезон — '+int(t.min)};
@@ -1650,7 +1651,7 @@ function viewOrders(){
   var h=header('orders')+'<main class="ck"><a class="back" href="#catalog">← Повернутися до каталогу</a><h1>Мої замовлення</h1><p class="hint" style="margin:0;max-width:64ch">Історія зберігається в цьому браузері. «Повторити» додає ті самі позиції в кошик за цінами поточного прайсу.</p>';
   if(!ORD.length) return h+'<div class="empty" style="margin-top:20px;max-width:920px">'+POT+'<h2>Замовлень ще немає</h2><p>Після першого замовлення тут з’явиться його склад і кнопка «Повторити».</p><a class="btn" href="#catalog">Перейти до каталогу</a></div></main>'+footer();
   h+='<div class="orders">'+ORD.map(function(o,i){ var dt=new Date(o.created);
-    return '<article class="ocard"><div><h2>Замовлення № '+esc(o.number)+'</h2><p>'+esc(dt.toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+(o.d?' · знижка −'+esc(o.d)+'%':'')+(o.pp?' · повна передплата −'+esc(o.pp)+'%':'')+'</p></div><div class="tot">'+fmt(o.total)+'</div>'+
+    return '<article class="ocard"><div><h2>Замовлення № '+esc(o.number)+'</h2><p>'+esc(dt.toLocaleDateString('uk-UA'))+' · '+plural(o.lines.length,'позиція','позиції','позицій')+(o.d?' · знижка −'+esc(o.d)+'%':'')+(o.pp?' · повна оплата −'+esc(o.pp)+'%':'')+'</p></div><div class="tot">'+fmt(o.total)+'</div>'+
       '<details><summary>Склад замовлення</summary>'+o.lines.map(function(l){ return '<div class="ol"><span>'+esc(l.name)+' <span class="hint">· '+esc(l.packing)+' '+esc(l.size)+'</span></span><span class="num">'+esc(qtyUnit(l.packs,l.packing))+' · '+fmt(l.sum)+'</span></div>'; }).join('')+'</details>'+
       '<div class="acts"><button type="button" class="btn" data-act="reorder" data-o="'+i+'">'+I_REPEAT+'Повторити замовлення</button></div></article>'; }).join('')+'</div>';
   return h+'</main>'+footer();
@@ -1666,7 +1667,7 @@ function drawerBodyHTML(){
   var t=totals(), tt=tierText(t);
   var h='<ul class="dlist">'+rows.map(function(x){ var r=x[0], it=r.it, v=r.v, q=x[1];
     return '<li class="dl"><div class="th">'+imgHTML(it,'thumb')+'</div><div class="dn"><b>'+esc((it.s?it.s+' ':'')+it.t)+'</b><small>'+packName(v[1])+' · '+esc(v[2])+' · '+esc(v[3])+' шт · '+fmt(v[5])+' за '+(v[1]===0?'уп.':'ящик')+'</small></div><button type="button" class="icon-btn" data-act="rm" data-sku="'+esc(v[0])+'" aria-label="Видалити '+esc(it.t)+'">'+I_X+'</button><div class="dq">'+stepper(v[0],q)+'<b class="sum">'+fmt(q*v[5])+'</b></div></li>'; }).join('')+'</ul>';
-  h+='<div class="dr-foot"><div class="row"><span>Сума</span><b>'+fmt(t.sum)+'</b></div>'+(t.d?'<div class="row pk"><span>Знижка −'+t.d+'%</span><b>−'+fmt(t.save)+'</b></div>':'')+(t.pp?'<div class="row pk"><span>Повна передплата −'+t.pp+'%</span><b>−'+fmt(t.psave)+'</b></div>':'')+'<div class="row grand"><span>Разом</span><b>'+fmt(t.fin)+'</b></div><div class="tierline '+tt.cls+'">'+esc(tt.txt)+'</div>';
+  h+='<div class="dr-foot"><div class="row"><span>Сума</span><b>'+fmt(t.sum)+'</b></div>'+(t.d?'<div class="row pk"><span>Знижка −'+t.d+'%</span><b>−'+fmt(t.save)+'</b></div>':'')+'<div class="row grand"><span>Разом</span><b>'+fmt(t.fin)+'</b></div>'+(t.full?'<div class="row pk"><span>Якщо оплатите всю суму (−2%)</span><b>'+fmt(t.ffin)+'</b></div>':'')+'<div class="tierline '+tt.cls+'">'+esc(tt.txt)+'</div>';
   h+='<a class="btn pink big" href="#cart" data-act="drawer-close">Оформити замовлення</a><button type="button" class="btn ghost" data-act="drawer-close">Продовжити вибір</button></div>';
   return h;
 }
@@ -1707,15 +1708,15 @@ function summaryHTML(){
   var h='<h2>Підсумок</h2><div class="row"><span>Сума замовлення</span><b>'+fmt(t.sum)+'</b></div>';
   if(t.base) h+='<div class="row sea"><span>Уже замовлено в цьому сезоні</span><span>'+fmt(t.base)+'</span></div>';
   if(t.d) h+='<div class="row"><span>Знижка за сезон −'+t.d+'%</span><b class="pkt">−'+fmt(t.save)+'</b></div>';
-  if(t.pp) h+='<div class="row"><span>Повна передплата −'+t.pp+'%</span><b class="pkt">−'+fmt(t.psave)+'</b></div>';
-  h+='<div class="grand"><span>'+(t.d||t.pp?'Разом зі знижкою':'Разом')+'</span><b>'+fmt(t.fin)+'</b></div><div class="uah">≈ '+fmt(t.fin*RATE)+' грн</div>';
+  h+='<div class="grand"><span>'+(t.d?'Разом зі знижкою':'Разом')+'</span><b>'+fmt(t.fin)+'</b></div><div class="uah">≈ '+fmt(t.fin*RATE)+' грн</div>';
+  if(t.full) h+='<div class="row"><span>Якщо оплатите всю суму одразу (−2%)</span><b class="pkt">'+fmt(t.ffin)+'</b></div>';
   if(t.sum>0&&t.grand<t.min) h+='<p class="need">Мінімальна сума замовлень за сезон — '+int(t.min)+'. Додайте ще '+fmt(t.min-t.grand)+'.</p>';
   if(t.sum>0) h+='<p class="sdisc">Знижка рахується від суми всіх ваших замовлень за сезон'+(t.base?' (разом з цим — '+fmt(t.grand)+')':'')+'. Остаточно — після підтвердження менеджером. Можна замовляти частинами: мінімум '+int(t.min)+' — на весь сезон.</p>';
-  h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(t.sum>0&&t.grand>=t.min?'':' disabled')+'><span><strong>Оплачу повну суму одразу</strong>Повна передплата передзамовлення — ще −2% до знижки за сезон.</span><b class="b2">−2%</b></label>';
+  h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(t.sum>0&&t.grand>=t.min?'':' disabled')+'><span><strong>Хочу оплатити всю суму одразу</strong>Ще −2% до знижки за сезон'+(t.fsave>0?': '+fmt(t.ffin)+' замість '+fmt(t.fin):'')+'. Менеджер перепитає вас і додасть цю знижку в рахунку.</span><b class="b2">−2%</b></label>';
   if(ov.length) h+='<p class="need">'+(ov.length===1?'Одного сорту':'Деяких сортів')+' залишилось менше, ніж у кошику. <button type="button" class="linkbtn" data-act="limfix">Зменшити до доступного</button></p>';
   if(S.ferr._summary) h+='<div class="alert err" role="alert">'+esc(S.ferr._summary)+'</div>';
   h+='<button type="button" class="btn pink big" data-act="submit"'+(ok?'':' disabled')+'>Надіслати замовлення</button>';
-  h+='<p class="paynote">'+(t.pp?'Оплата: 100% передплата після підтвердження замовлення.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
+  h+='<p class="paynote">'+(t.full?'Повна оплата: після підтвердження менеджер виставить рахунок на всю суму зі знижкою −2%.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
   h+='<button type="button" class="linkbtn xl" data-act="xlsx-cart"'+(t.lines?'':' disabled')+'>Завантажити кошик в Excel</button><p class="hint2" id="cartmsg" role="status" aria-live="polite"></p>';
   return h;
 }
@@ -1747,7 +1748,7 @@ function buildOrder(draft){
   var lines=[]; S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(r) lines.push({sku:sku, orig:r.v[6]||'', note:r.v[7]||'', name:(r.it.s?r.it.s+' ':'')+r.it.t, category:D.cats[r.it.c], packing:packName(r.v[1]), size:r.v[2], pcs_in_pack:r.v[3], price_pc:r.v[4], price_pack:r.v[5], packs:q, sum:Math.round(q*r.v[5]*100)/100}); });
   var hp=$('c-hp');
   return { hp:hp?hp.value:'', token:S.token, client_name:S.clientName, number:no, created:now.toISOString(), client_phone:S.session, recipient:{name:F.name.trim(), phone:F.phone.trim()?phoneFmt(F.phone):'', email:F.email.trim(), company:''},
-    delivery:(F.dl==='pick'?{service:'Самовивіз', type:'', city:'', point:''}:{service:'Нова Пошта', type:F.dl==='wh'?'відділення':'кур\'єр', city:F.city.trim(), point:F.dl==='wh'?F.wh.trim():F.addr.trim()}), comment:F.note.trim(), substitution_allowed:!!F.subst, pictures_and_boxes:!!F.extras, payment:(t.pp?'Повна передплата (−2%)':'Передоплата 40%, решта 60% перед відправкою'),
+    delivery:(F.dl==='pick'?{service:'Самовивіз', type:'', city:'', point:''}:{service:'Нова Пошта', type:F.dl==='wh'?'відділення':'кур\'єр', city:F.city.trim(), point:F.dl==='wh'?F.wh.trim():F.addr.trim()}), comment:F.note.trim(), substitution_allowed:!!F.subst, pictures_and_boxes:!!F.extras, payment:(t.full?'Хоче оплатити всю суму одразу (−2% — коли менеджер підтвердить)':'Передоплата 40%, решта 60% перед відправкою'),
     lines:lines, totals:{sum:Math.round(t.sum*100)/100, discount_pct:t.d, discount:Math.round(t.save*100)/100, prepay_discount_pct:t.pp, prepay_discount:Math.round(t.psave*100)/100, total:Math.round(t.fin*100)/100, uah_estimate:Math.round(t.fin*RATE*100)/100, rate:RATE} };
 }
 function submitOrder(){
@@ -1881,10 +1882,18 @@ function loadStock(force){
   sendToSheet({type:'c.stock', token:S.token}).then(function(j){
     var m={}; (j.skus||[]).forEach(function(k){ m[String(k)]=1; }); INSTOCK=m; LIM=j.lim||{}; STK.at=Date.now(); STK.loading=false;
     if(j.season) SEA=j.season;
+    if(j.rate) rateKeep(j.rate);
     var v=current(); if(v==='catalog') rerenderList(); else if(v==='cart') refreshCart(); try{ updateStrip(); }catch(x){}
   }).catch(function(e){ STK.loading=false; STK.at=Date.now(); if(e && e.message==='auth') expireLogin(); });
 }
 function inStock(sku){ return !!INSTOCK[String(sku)]; }
+/* курс євро для «≈ грн»: сервер щодня бере його з Говерли; у браузері пам’ятаємо 3 години */
+function rateKeep(r){ r=Number(r); if(!(r>20&&r<200)) return false; try{ localStorage.setItem('fg_rate', JSON.stringify({r:r, at:Date.now()})); }catch(e){} var ch=r!==RATE; RATE=r; return ch; }
+function rateLoad(){
+  try{ var c=JSON.parse(localStorage.getItem('fg_rate')||'null'); if(c&&c.r>20&&c.r<200){ RATE=c.r; if(Date.now()-c.at<3*3600e3) return; } }catch(e){}
+  if(!ORDERS_URL) return;
+  fetch(ORDERS_URL+'?rate=1').then(function(r){ return r.json(); }).then(function(j){ if(j&&j.ok&&rateKeep(j.rate)&&D) render(); }).catch(function(){});
+}
 /* скільки упаковок ще можна замовити — з сервера, за даними постачальника; приходить лише коли лишилось мало (до 20 уп.) або вже розпродано */
 var LIM={};
 function limOf(sku){ var n=LIM[String(sku)]; return n==null?null:n; }
@@ -2446,6 +2455,7 @@ if(window.claude && window.claude.use){
   }).catch(function(){ if(current()==='table') paintTable(); });
 }
 load();
+rateLoad();
 render();
 cartPull();
 fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
