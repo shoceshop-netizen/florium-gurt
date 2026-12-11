@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-f1nyyWXelxSBuLjobVIgmkWk8UooozMwBTV9ifLu3oc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HRmLS936aCioLOWTBrW+SDaD2zOboEF08BN3692YbMc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -521,7 +521,7 @@ function route(){
   var r=ST.route, p;
   if(r==='acc'){ location.replace('#calls'); return; }
   if(r==='home'||r==='orders'||r==='ready'){ location.replace('#clients'+(r==='ready'?'=ready':'')); return; }
-  if(r==='clients') p=Promise.all([api('m.orders'),api('m.ships')]).then(function(a){ ST.D.orders=a[0].orders; ST.D.pre=a[0].pre||{}; ST.D.ships=a[1].ships; ST.cc={}; });
+  if(r==='clients') p=api('m.orders',{ships:1}).then(function(j){ ST.D.orders=j.orders; ST.D.pre=j.pre||{}; ST.D.ships=j.ships||[]; ST.cc={}; });   /* один запит замість двох */
   else if(r==='order') p=api('m.order',{no:ST.arg}).then(function(j){ setOrder(j.order); });
   else if(r==='client'){ ST.docs=null; growBg(); p=Promise.all([api('m.client',{phone:ST.arg}), api('m.docs',{phone:ST.arg}).catch(function(){ return {}; })]).then(function(a){ setClient(a[0].client); ST.docs=a[1].docs||null; }); }
   else if(r==='import'){
@@ -530,10 +530,10 @@ function route(){
     growBg(); p=Promise.all([loadCat(), loadCatalog()]).then(function(a){ ST.catD=a[0]; }); }
   else if(r==='deleted') p=api('m.deleted').then(function(j){ ST.D.deleted=j.deleted; });
   else if(r==='grow') p=Promise.all([api('m.grow',{fresh:ST.gfresh?1:0}), loadCat()]).then(function(a){ ST.gfresh=false; setGrow(a[0], a[1]); });
-  else if(r==='calls') p=Promise.all([api('m.visitors'), api('m.accounts'), api('m.orders'), api('m.ships'), loadCat().catch(function(){ return null; })]).then(function(a){ ST.D.acc=a[1].accounts; ST.D.vis=vMerge(a[0].visitors, a[1].accounts); ST.D.calls=a[0].calls; ST.D.orders=a[2].orders; ST.D.pre=a[2].pre||{}; ST.D.ships=a[3].ships; ST.cc={}; ST.vcat=a[4]; });
+  else if(r==='calls') p=Promise.all([api('m.visitors'), api('m.orders',{ships:1, acc:1}), loadCat().catch(function(){ return null; })]).then(function(a){ ST.D.acc=a[1].accounts; ST.D.vis=vMerge(a[0].visitors, a[1].accounts); ST.D.calls=a[0].calls; ST.D.orders=a[1].orders; ST.D.pre=a[1].pre||{}; ST.D.ships=a[1].ships||[]; ST.cc={}; ST.vcat=a[2]; });
   else if(r==='ships') p=api('m.ships').then(function(j){ ST.D.ships=j.ships; });
   else if(r==='pay') p=api('m.fin').then(function(j){ ST.D.fin=j; });
-  else if(r==='stock') p=Promise.all([api('m.stock'),api('m.buy')]).then(function(a){ ST.D.stock=a[0].stock; ST.D.grow=a[0].grow; ST.D.arrivals=a[0].arrivals; ST.D.buy=a[1].rows; });
+  else if(r==='stock') p=api('m.stock',{buy:1}).then(function(j){ ST.D.stock=j.stock; ST.D.grow=j.grow; ST.D.arrivals=j.arrivals; ST.D.buy=j.buy||[]; });
   else { location.replace('#clients'); return; }
   render();
   p.then(function(){ render(); }).catch(function(e){ fail(e); render(); });
@@ -1271,9 +1271,9 @@ function gfilt(g,f){
 }
 /* дані постачальника для картки клієнта: вантажимо у фоні, кнопки не блокуються */
 function growBg(){
-  if(ST.gload || (ST.G && Date.now()-ST.G.got<600000)) return;
+  if(ST.gload || (ST.G && Date.now()-ST.G.got<1800000)) return;   /* дані постачальника міняються рідко — раз на 30 хв досить */
   ST.gload=1;
-  Promise.all([post({type:'m.grow', token:ST.token, fresh:0}), loadCat()]).then(function(a){
+  Promise.all([post({type:'m.grow', token:ST.token, fresh:0, lite:1}), loadCat()]).then(function(a){
     ST.gload=0; if(!a[0]||!a[0].ok) throw new Error((a[0]&&a[0].message)||'grow'); setGrow(a[0], a[1]); ST.gerr=''; if(ST.route==='client'||ST.route==='import') render(); })
     .catch(function(e){ ST.gload=0; ST.gerr=String(e&&e.message||e); if(ST.route==='client') render(); });
 }
@@ -2490,7 +2490,7 @@ document.addEventListener('click', function(ev){
     else if(a==='growsync'){
       if(BUSY){ toast('Зачекайте, попередня дія ще виконується.', true); return; }
       api('m.growsync').then(function(j){ var x=j.sync||{}, m=allocMsg(x.alloc);
-        ST.D.stock=j.stock; ST.D.grow=j.grow; ST.D.arrivals=j.arrivals;
+        ST.D.stock=j.stock; ST.D.grow=j.grow; ST.D.arrivals=j.arrivals; if(j.buy) ST.D.buy=j.buy;
         ST.lastSync=(x.changes&&x.changes.length?'<b>Змін у «ФУРИ»: '+x.changes.length+'.</b> '+esc(x.changes.slice(0,6).join('; '))+(x.changes.length>6?' …':''):'<b>Таблиця Grow перевірена — нових надходжень немає.</b>')+
           (m?'<br>Відкладено клієнтам: '+esc(m)+'.':'')+(x.unmatched?'<br>Не прив’язано до товару на сайті: '+int(x.unmatched)+'.':'');
         render(); toast('Оновлено з таблиці Grow.'); }).catch(fail);
