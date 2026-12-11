@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HRmLS936aCioLOWTBrW+SDaD2zOboEF08BN3692YbMc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WJlrjlGAR7cEfyLvZt2i5xdDsdfaZ2rR+DsTE5u88zU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -987,7 +987,15 @@ function payModal(phone){
   var ords=c.orders.length?c.orders:[];
   $('pwhat').value='Оплата за садивний матеріал'+(ords.length?' згідно замовлення № '+ords.join(', '):'');
   payPaint(); var a=$('pam'); if(a) a.focus();
-  loadFops().then(function(){ payPaint(); }).catch(function(e){ var w=$('pfopw'); if(w) w.innerHTML='<div class="pwarn">Не вдалося завантажити ФОП: '+esc(e.message||e)+'</div>'; });
+  loadFops(true).then(function(){ payPaint(); }).catch(function(e){ var w=$('pfopw'); if(w) w.innerHTML='<div class="pwarn">Не вдалося завантажити ФОП: '+esc(e.message||e)+'</div>'; });
+}
+/* що не так з реквізитами ФОП — без показу самих номерів */
+function fopProbs(f){
+  var p=[], ib=String(f.iban||''), cd=String(f.code||'');
+  if(!/^UA\d{27}$/.test(ib)) p.push('IBAN має бути UA і 27 цифр, разом 29 знаків (зараз '+(ib?ib.length+' знак.'+(/^UA/.test(ib)?'':', без UA на початку'):'порожньо')+')');
+  if(!/^\d{8,10}$/.test(cd)) p.push('ІПН ФОП — 10 цифр (ЄДРПОУ — 8) (зараз '+(cd?cd.length+' цифр':'порожньо')+')');
+  if(!p.length) p.push(f.err||'перевірте реквізити');
+  return p;
 }
 function payBank(){ return PAYM&&(PAYM.kind==='Рахунок'||PAYM.kind==='Реквізити'); }
 function payPaint(inputOnly){
@@ -1005,7 +1013,10 @@ function payPaint(inputOnly){
     else if(!ST.fops.length) fw.innerHTML='<div class="pwarn"><b>Ще немає жодного ФОП.</b> Власник додає ФОП і їхні реквізити в таблиці замовлень, аркуш «'+esc(ST.fopSheet||'ФОП для рахунків')+'» (назва, отримувач, ІПН, IBAN, банк). Менеджер у кабінеті лише вибирає ФОП — змінити рахунок отримувача тут не можна.</div>';
     else {
       if(!ST.fops.some(function(f){ return f.id===PAYM.fop&&!f.err; })){ var f0=ST.fops.filter(function(f){ return !f.err; })[0]; PAYM.fop=f0?f0.id:''; }
-      fw.innerHTML='<label class="pfop">ФОП, на який платитиме клієнт<select class="inp" id="pfop">'+ST.fops.map(function(f){ return '<option value="'+esc(f.id)+'"'+(f.id===PAYM.fop?' selected':'')+(f.err?' disabled':'')+'>'+esc(f.id)+(f.err?' — '+esc(f.err):' · '+esc(f.iban.slice(0,4)+' … '+f.iban.slice(-4)))+'</option>'; }).join('')+'</select></label>';
+      var good=ST.fops.filter(function(f){ return !f.err; }), bad=ST.fops.filter(function(f){ return f.err; });
+      fw.innerHTML=(good.length?'<label class="pfop">ФОП, на який платитиме клієнт<select class="inp" id="pfop">'+good.map(function(f){ return '<option value="'+esc(f.id)+'"'+(f.id===PAYM.fop?' selected':'')+'>'+esc(f.id)+' · '+esc(f.iban.slice(0,4)+' … '+f.iban.slice(-4))+'</option>'; }).join('')+'</select></label>':'')+
+        (bad.length?'<div class="pwarn"><b>'+(good.length?'Ще не можна вибрати — неправильні реквізити в таблиці:':'Жодного ФОП не можна вибрати — неправильні реквізити в таблиці:')+'</b>'+bad.map(function(f){ return '<br>«'+esc(f.id)+'»: '+esc(fopProbs(f).join('; ')); }).join('')+
+          '<br><span class="sub">Власник виправляє рядок в аркуші «'+esc(ST.fopSheet||'ФОП для рахунків')+'» таблиці замовлень — після цього відкрийте вікно оплати ще раз.</span></div>':'');
     }
     var go=PAYM.kind==='Рахунок'?'Сформувати рахунок':PAYM.kind==='Реквізити'?'Сформувати реквізити':'Записати оплату';
     $('pbtns').innerHTML='<button type="button" class="btn ghost" data-m="close">Скасувати</button>'+(bank?'<button type="button" class="btn ghost" data-m="paynow" title="Клієнт уже заплатив — записати одразу як оплачене">Гроші вже надійшли</button>':'')+'<button type="button" class="btn" data-m="payok">'+go+'</button>';
