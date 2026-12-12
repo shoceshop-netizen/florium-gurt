@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lJ2csa5fReKssJ3xxeYf3zj95Y26gH4PzAAaMDc0mpU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-McZHmgVLCzVNovIDnZu7ueSJw/5v+dk3mw/O9r9+6O4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -142,6 +142,13 @@ main{max-width:1300px;margin:0 auto;padding:22px 20px 120px}
 .pfull{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-size:13.5px}
 .pfull input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--green)}.pfull>span{display:flex;flex-direction:column;gap:3px}.pfull .sub{display:block}
 .pfull.on{border-color:var(--green);background:#F1F8F2}.pwish{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;color:var(--pay);background:#FCEEF4;border-radius:8px;padding:3px 8px}.pfon{margin-top:8px}
+.qwho{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink2);font-weight:800;font-size:12px;line-height:1;cursor:help;vertical-align:1px;padding:0}
+.qwho:hover,.qwho:focus-visible{border-color:var(--green);color:var(--green);outline:none}
+#whotip{position:absolute;z-index:80;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,40,24,.16);padding:10px 12px;font-size:13px;max-height:340px;overflow:auto;text-align:left}
+#whotip .wtt{margin-bottom:6px;color:var(--ink2)}#whotip .wtt b{color:var(--ink)}
+#whotip .wtr{display:flex;flex-direction:column;padding:6px 0;border-top:1px solid var(--line)}#whotip .wtn{font-weight:800}#whotip .wtq{color:var(--ink2)}#whotip .wtq b{color:var(--ink)}
+.whop{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}.whoh{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}.whoh>b{font-size:16px}
+.whot{width:100%}.whot th,.whot td{padding:10px 16px}.whot td .sub{display:block}
 .optw{display:block;margin-top:3px}.optw small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}
 .ltab td.sup.r b{color:var(--no,#B42318)}.ltab td.sup.o b{color:#B45309}.optw .r{color:var(--no,#B42318)}.optw .o{color:#B45309}
 .pwarn{padding:10px 12px;border-radius:12px;background:#FFF5F5;border:1px solid #F5C2C7;font-size:13.5px;margin-top:8px}
@@ -1492,6 +1499,47 @@ function setGrow(j, C){
 }
 /* стан сорту: скільки приїде для нас (Florium + гурт, без DUTCH) мінус замовлене клієнтами; мінус — треба дозамовити в Голландії */
 var LOW_SHARE=0.6, OPT_LOW=0.8;
+/* ===== хто що замовив (пошук за артикулом, «?» у «Залишках гурту») ===== */
+function isSkuQ(q){ return /^[1-9]\d{7}$/.test(String(q||'').trim()); }
+function whoLoad(force){
+  if(ST.whoLoading||(!force&&ST.WHO&&Date.now()-ST.whoAt<60000)) return;
+  ST.whoLoading=1; ST.whoErr='';
+  api('m.who').then(function(j){ ST.WHO=j.who||{}; ST.whoAt=Date.now(); ST.whoLoading=0;
+    if(ST.route==='clients'&&isSkuQ(ST.cs)) render(); whoTipRefresh(); }).catch(function(e){ ST.whoLoading=0; ST.whoErr=e.message||'помилка'; if(ST.route==='clients') render(); });
+}
+function whoRows(skus){ var out=[]; skus.forEach(function(sk){ ((ST.WHO||{})[sk]||[]).forEach(function(r){ out.push({sku:sk, phone:r[0], name:r[1], no:r[2], st:r[3], packs:r[4], pcs:r[5], shipped:r[6], prod:r[7], packing:r[8], per:r[9]}); }); });
+  return out.sort(function(a,b){ return (a.name||'').localeCompare(b.name||'','uk') || (Number(a.no)||0)-(Number(b.no)||0); }); }
+function whoPanel(sku){
+  sku=String(sku).trim();
+  if(!ST.WHO){ whoLoad(); return '<div class="empty">'+(ST.whoErr?'Не вдалося завантажити: '+esc(ST.whoErr):'Шукаю, хто замовив арт. '+esc(sku)+'…')+'</div>'; }
+  var rows=whoRows([sku]);
+  if(!rows.length) return '<div class="empty">Арт. '+esc(sku)+' ще ніхто не замовляв.</div>';
+  var P=rows.reduce(function(a,r){ return a+r.packs; },0), N=rows.reduce(function(a,r){ return a+r.pcs; },0), cl={}; rows.forEach(function(r){ cl[r.phone]=1; });
+  var f=rows[0], box=/ящик/i.test(f.packing), u=box?'ящ.':'уп.';
+  return '<div class="whop"><div class="whoh"><b>Арт. '+esc(sku)+' · '+esc(f.prod)+'</b><span class="sub">'+esc(f.packing||'')+(f.per?' по '+int(f.per)+' шт':'')+' — замовили '+plural(Object.keys(cl).length,'клієнт','клієнти','клієнтів')+': <b>'+int(P)+' '+u+'</b> · <b>'+int(N)+' шт</b></span></div>'+
+    '<div class="scroll"><table class="whot"><thead><tr><th>Клієнт</th><th>Замовлення</th><th>Стан</th><th class="num">'+(box?'Ящиків':'Упаковок')+'</th><th class="num">Штук</th></tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr><td><a href="#client='+esc(r.phone)+'"><b>'+esc(r.name)+'</b></a><span class="sub">'+esc(/^\d{10}$/.test(r.phone)?phFmt(r.phone):r.phone)+'</span></td><td><a href="#order='+esc(r.no)+'">№ '+esc(r.no)+'</a></td><td>'+opill(r.st)+(r.shipped?'<span class="sub">відправлено '+int(r.shipped)+' '+u+'</span>':'')+'</td><td class="num"><b>'+int(r.packs)+'</b></td><td class="num">'+int(r.pcs)+'</td></tr>'; }).join('')+
+    '</tbody><tfoot><tr><td colspan="3">Разом</td><td class="num">'+int(P)+'</td><td class="num">'+int(N)+'</td></tr></tfoot></table></div></div>';
+}
+/* підказка «?»: хто замовив сорт — клієнт, упаковки і штуки */
+function whoTipHTML(skus){
+  if(!ST.WHO) return '<div class="sub">'+(ST.whoErr?'Не вдалося завантажити':'Завантажую…')+'</div>';
+  var rows=whoRows(skus); if(!rows.length) return '<div class="sub">Ще ніхто не замовляв.</div>';
+  var by={}, order=[]; rows.forEach(function(r){ var k=r.phone; if(!by[k]){ by[k]={name:r.name, items:[], pcs:0}; order.push(k); } by[k].items.push(r); by[k].pcs+=r.pcs; });
+  var N=rows.reduce(function(a,r){ return a+r.pcs; },0);
+  return '<div class="wtt"><b>Хто замовив</b> · разом '+int(N)+' шт</div>'+order.map(function(k){ var c=by[k];
+    return '<div class="wtr"><span class="wtn">'+esc(c.name)+'</span><span class="wtq">'+c.items.map(function(r){ return int(r.packs)+' '+(/ящик/i.test(r.packing)?'ящ.':'уп.')+' по '+int(r.per)+' (№ '+esc(r.no)+')'; }).join(', ')+' · <b>'+int(c.pcs)+' шт</b></span></div>'; }).join('');
+}
+function whoTipShow(btn){
+  var tip=$('whotip'); if(!tip){ tip=document.createElement('div'); tip.id='whotip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip); }
+  ST.whoBtn=btn; tip.innerHTML=whoTipHTML(btn.getAttribute('data-who').split(',')); tip.hidden=false;
+  var r=btn.getBoundingClientRect(), w=Math.min(360, window.innerWidth-16); tip.style.width=w+'px';
+  var x=Math.max(8, Math.min(window.innerWidth-w-8, r.right-w));
+  tip.style.left=(x+window.scrollX)+'px'; tip.style.top=(r.bottom+6+window.scrollY)+'px';
+  if(!ST.WHO) whoLoad();
+}
+function whoTipHide(){ var tip=$('whotip'); if(tip) tip.hidden=true; ST.whoBtn=null; }
+function whoTipRefresh(){ if(ST.whoBtn&&document.body.contains(ST.whoBtn)) whoTipShow(ST.whoBtn); }
 /* гурт (OPT, колонка K у Grow) проти замовленого клієнтами в штуках: '' | 'low' (80%+) | 'over' (більше за OPT) */
 function optSt(g){ if(!g||!g.optSet) return ''; return g.sold>g.opt?'over':g.opt>0&&g.sold>=g.opt*OPT_LOW?'low':''; }
 function optNote(g, brief){
@@ -1597,7 +1645,7 @@ function viewGrow(){
         '<td class="num">'+(g.ordTxt&&!g.ord?esc(g.ordTxt):int(g.ord))+'</td><td class="num">'+int(g.conf)+(cp?'<br>'+cp:'')+'</td>'+
         (G.arrivedCol?'<td class="num'+(g.arrLess?' o':'')+'">'+(g.arrAny?int(g.arr)+(g.brak?'<span class="sub r">брак '+int(g.brak)+'</span>':'')+(g.arrLess?'<span class="sub">ще '+int(g.conf-g.dutch-g.arr)+'</span>':''):'—')+'</td>':'')+
         '<td class="num">'+(g.dutch?int(g.dutch):'<span class="zz">·</span>')+'</td><td class="num"><b>'+int(g.pool)+'</b>'+(g.arrAny||sh>=100?'':'<span class="sub">'+sh+'%</span>')+'</td>'+
-        '<td class="num">'+int(g.sold)+(g.soldNew?'<span class="sub">з них нові '+int(g.soldNew)+'</span>':'')+(g.optSet?'<span class="sub'+(optSt(g)==='over'?' r':optSt(g)==='low'?' o':'')+'">OPT '+int(g.opt)+(g.flo?' · Florium '+int(g.flo):'')+'</span>':'')+'</td>'+
+        '<td class="num">'+(g.sold>0?'<button type="button" class="qwho" data-who="'+esc(Object.keys(g.skus).join(','))+'" aria-label="Хто замовив">?</button>':'')+int(g.sold)+(g.soldNew?'<span class="sub">з них нові '+int(g.soldNew)+'</span>':'')+(g.optSet?'<span class="sub'+(optSt(g)==='over'?' r':optSt(g)==='low'?' o':'')+'">OPT '+int(g.opt)+(g.flo?' · Florium '+int(g.flo):'')+'</span>':'')+'</td>'+
         '<td class="num">'+(g.left<0?'<b class="r">+'+int(g.over)+' шт</b><span class="sub r">'+esc(gPacks(g,g.over,true))+'</span>':'<b>'+int(g.left)+'</b>'+(g.left>0?'<span class="sub">'+esc(gPacks(g,g.left))+'</span>':''))+'</td>'+
         '<td><span class="pill c-'+st[0]+'">'+esc(st[1])+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
   if(more) h+='<p class="sub" style="margin-top:8px">Показано перші 400 — уточніть пошук.</p>';
@@ -1854,6 +1902,11 @@ function cfilt(c,f){
   return true;
 }
 function needN(){ return ST.D.orders?clientAgg().filter(function(c){ return crank(c)<=2; }).length:0; }
+function clientsToolbar(all){
+  return '<div class="toolbar"><input class="search" id="cs" type="search" placeholder="Пошук: ім’я, телефон, місто, № замовлення або артикул" value="'+esc(ST.cs)+'"><div class="chips">'+
+    '<button type="button" class="chip'+(ST.cf==='act'?' on':'')+'" data-cf="act">Потребують дії<i>'+all.filter(function(c){ return cfilt(c,'act'); }).length+'</i></button>'+
+    '<button type="button" class="chip'+(ST.cf==='all'?' on':'')+'" data-cf="all">Усі клієнти<i>'+all.length+'</i></button></div></div>';
+}
 function viewClients(){
   if(ST.arg && (ST.arg==='act'||ST.arg==='all'||CF.some(function(f){ return f[0]===ST.arg; }))) ST.cf=ST.arg;
   var all=clientAgg(), q=ST.cs.trim().toLowerCase();
@@ -1874,9 +1927,8 @@ function viewClients(){
     else sub=plural(cl.reduce(function(a,c){ return a+c.waiting; },0),'упаковка','упаковки','упаковок')+' з Голландії';
     if(!n) sub='немає';
     return '<button type="button" class="ct '+f[1]+(n?'':' zero')+(ST.cf===f[0]?' on':'')+'" data-cf="'+f[0]+'"><span class="tt"><span class="ic">'+IC[f[2]]+'</span><span class="n">'+n+'</span></span><span class="t">'+esc(f[3])+'</span><span class="s">'+sub+'</span></button>'; }).join('')+'</div>';
-  h+='<div class="toolbar"><input class="search" id="cs" type="search" placeholder="Пошук: ім’я, телефон, місто, номер замовлення" value="'+esc(ST.cs)+'"><div class="chips">'+
-    '<button type="button" class="chip'+(ST.cf==='act'?' on':'')+'" data-cf="act">Потребують дії<i>'+all.filter(function(c){ return cfilt(c,'act'); }).length+'</i></button>'+
-    '<button type="button" class="chip'+(ST.cf==='all'?' on':'')+'" data-cf="all">Усі клієнти<i>'+all.length+'</i></button></div></div>';
+  h+=clientsToolbar(all);
+  if(isSkuQ(q)) return h+whoPanel(q);
   var list=all.filter(function(c){ return cfilt(c,ST.cf) && (!q||c.find.indexOf(q)>=0); }).sort(function(a,b){ return crank(a)-crank(b) || b.last-a.last; });
   if(!list.length) return h+'<div class="empty">'+(all.length?'Тут порожньо — оберіть інший фільтр.':'Замовлень ще немає.')+'</div>';
   return h+'<div class="cards">'+list.map(function(c){ return '<div class="cwrap">'+clientCardHTML(c)+(ST.xc[c.phone]?xpanelClient(c.phone):'')+'</div>'; }).join('')+'</div>';
@@ -1995,8 +2047,9 @@ function ofilt(o,f){ var k=okind(o.status);
   return k===f; }
 function viewOrderList(){
   var all=ST.D.orders, q=ST.cs.trim().toLowerCase(), cls={act:'',new:'c-new',pay:'c-pay',wait:'c-wait',ready:'c-ready',pick:'c-pick',sent:'c-sent',no:'c-no',all:''};
-  var h='<div class="toolbar"><input class="search" id="cs" type="search" placeholder="Пошук: клієнт, телефон, номер, місто" value="'+esc(ST.cs)+'"><div class="chips">'+
+  var h='<div class="toolbar"><input class="search" id="cs" type="search" placeholder="Пошук: клієнт, телефон, номер, місто або артикул" value="'+esc(ST.cs)+'"><div class="chips">'+
     OFILT.map(function(f){ var n=all.filter(function(o){ return ofilt(o,f[0]); }).length; return '<button type="button" class="chip '+cls[f[0]]+(ST.of===f[0]?' on':'')+'" data-of="'+f[0]+'">'+esc(f[1])+'<i>'+n+'</i></button>'; }).join('')+'</div></div>';
+  if(isSkuQ(q)) return h+whoPanel(q);
   var list=all.filter(function(o){ return ofilt(o,ST.of) && (!q||(o.no+' '+o.phone+' '+o.login+' '+o.name+' '+o.city).toLowerCase().indexOf(q)>=0); });
   if(!list.length) return h+'<div class="empty">Тут порожньо — оберіть інший фільтр.</div>';
   return h+'<div class="cards">'+list.map(function(o){
@@ -3155,7 +3208,7 @@ document.addEventListener('click', function(ev){
 });
 document.addEventListener('input', function(ev){
   var t=ev.target, a0;
-  if(t.id==='cs'){ ST.cs=t.value; render(); return; }
+  if(t.id==='cs'){ ST.cs=t.value; if(isSkuQ(t.value)) whoLoad(); render(); return; }
   if(t.id==='vq'){ ST.vq=t.value; render(); return; }
   if(t.id==='gq'){ ST.gq=t.value; render(); return; }
   if(t.id==='glq'){ GL.q=t.value; var gr=$('glres'); if(gr) gr.innerHTML=glRes(); return; }
@@ -3189,7 +3242,12 @@ document.addEventListener('keydown', function(ev){
 });
 document.addEventListener('toggle', function(ev){ var d=ev.target; if(d&&d.id==='s6') ST.s6o=d.open; if(d&&d.id==='arrman') ST.arrOpen=d.open; if(d&&d.getAttribute&&d.getAttribute('data-sh')&&ST.hx) ST.hx.open[d.getAttribute('data-sh')]=d.open; }, true);
 window.addEventListener('beforeunload', function(ev){ if(isDirty()){ ev.preventDefault(); ev.returnValue=''; } });
-$('reload').addEventListener('click', function(){ if(isDirty()){ toast('Є незбережені зміни — збережіть їх.', true); return; } route(); });
+document.addEventListener('mouseover', function(ev){ var b=ev.target.closest&&ev.target.closest('.qwho'); if(b&&b!==ST.whoBtn) whoTipShow(b); });
+document.addEventListener('mouseout', function(ev){ var b=ev.target.closest&&ev.target.closest('.qwho'); if(b&&!(ev.relatedTarget&&b.contains(ev.relatedTarget))) whoTipHide(); });
+document.addEventListener('focusin', function(ev){ if(ev.target.classList&&ev.target.classList.contains('qwho')) whoTipShow(ev.target); });
+document.addEventListener('focusout', function(ev){ if(ev.target.classList&&ev.target.classList.contains('qwho')) whoTipHide(); });
+document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('.qwho'); if(b){ ev.preventDefault(); ev.stopPropagation(); whoTipShow(b); } else if(ST.whoBtn&&!(ev.target.closest&&ev.target.closest('#whotip'))) whoTipHide(); }, true);
+$('reload').addEventListener('click', function(){ ST.WHO=null; if(isDirty()){ toast('Є незбережені зміни — збережіть їх.', true); return; } route(); });
 $('logout').addEventListener('click', function(){ if(ST.token) post({type:'logout',token:ST.token}).catch(function(){}); dropLogin(); location.hash=''; render(); });
 
 loadLogin();
