@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TjhQQ5+8f5W4ijH7LYitRvlD+zQ7kQUZH3w67u5aA0c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VU1LrMovw/WKKR7r3786JF55rIyjGXcZlw4x9iwskxw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -839,7 +839,7 @@ function viewFind(){
   }
   var cl=D?clientAgg(D).filter(function(c){ var f=c.find+' '+String(c.company||'').toLowerCase(); return words.every(function(w){ return f.indexOf(w)>=0; }); })
     .sort(function(a,b){ return crank(a)-crank(b) || b.last-a.last; }):[];
-  var clHTML=cl.length?'<section class="fsec"><h2 class="fh">Клієнти <i>'+cl.length+'</i></h2><div class="cards">'+cl.slice(0,30).map(function(c){ return '<div class="cwrap">'+clientCardHTML(c)+(ST.xc[c.phone]?xpanelClient(c.phone):'')+'</div>'; }).join('')+'</div>'+
+  var clHTML=cl.length?'<section class="fsec"><h2 class="fh">Клієнти <i>'+cl.length+'</i></h2><div class="cards">'+cl.slice(0,30).map(function(c){ return '<div class="cwrap">'+clientCardHTML(c)+'</div>'; }).join('')+'</div>'+
     (cl.length>30?'<p class="sub">Показано 30 з '+cl.length+'. Уточніть пошук.</p>':'')+'</section>':'';
   if(sku||digits){ out.push(prodHTML); out.push(clHTML); } else { out.push(clHTML); out.push(prodHTML); }
   var body=out.join('');
@@ -848,14 +848,15 @@ function viewFind(){
 }
 function findProducts(words, exactSku){
   var cat=ST.catalog||[], gis={}, gord=[], byGi={}, inCat={};
-  cat.forEach(function(c){ inCat[c.sku]=1; if(words.every(function(w){ return c.key.indexOf(w)>=0; }) && !gis[c.gi]){ gis[c.gi]=1; gord.push(c.gi); } });
+  var dq=qDigits(words.join(''));
+  cat.forEach(function(c){ inCat[c.sku]=1; if((dq?String(c.sku).indexOf(dq)>=0:words.every(function(w){ return c.key.indexOf(w)>=0; })) && !gis[c.gi]){ gis[c.gi]=1; gord.push(c.gi); } });
   cat.forEach(function(c){ if(gis[c.gi]) (byGi[c.gi]=byGi[c.gi]||[]).push(c); });
   var res=gord.map(function(gi){ var v=byGi[gi]; return {key:'i'+gi, name:v[0].name, size:v[0].size, cat:v[0].cat, vars:v.map(function(c){ return {sku:c.sku, packing:c.packing, pcs:c.pcs}; })}; });
   Object.keys(ST.WHO||{}).forEach(function(sk){ if(inCat[sk]) return; var r=(ST.WHO[sk]||[])[0]; if(!r) return;
     var key=(sk+' '+(r[7]||'')).toLowerCase();
-    if(words.every(function(w){ return key.indexOf(w)>=0; })) res.push({key:'w'+sk, name:r[7]||('Арт. '+sk), size:'', cat:'', off:true, vars:[{sku:sk, packing:r[8]||'', pcs:r[9]||0}]}); });
-  res.forEach(function(p){ p.skus=p.vars.map(function(v){ return v.sku; }); p.rows=ST.WHO?whoRows(p.skus):null; p.pcs=(p.rows||[]).reduce(function(a,r){ return a+r.pcs; },0); p.exact=!!exactSku&&p.skus.indexOf(exactSku)>=0; });
-  return res.sort(function(a,b){ return (b.exact?1:0)-(a.exact?1:0) || b.pcs-a.pcs || String(a.name).localeCompare(String(b.name),'uk'); });
+    if(dq?sk.indexOf(dq)>=0:words.every(function(w){ return key.indexOf(w)>=0; })) res.push({key:'w'+sk, name:r[7]||('Арт. '+sk), size:'', cat:'', off:true, vars:[{sku:sk, packing:r[8]||'', pcs:r[9]||0}]}); });
+  res.forEach(function(p){ p.skus=p.vars.map(function(v){ return v.sku; }); p.rows=ST.WHO?whoRows(p.skus):null; p.pcs=(p.rows||[]).reduce(function(a,r){ return a+r.pcs; },0); p.exact=!!exactSku&&p.skus.indexOf(exactSku)>=0; p.rk=dq?skuRank(p.skus, dq):9; });
+  return res.sort(function(a,b){ return (b.exact?1:0)-(a.exact?1:0) || a.rk-b.rk || b.pcs-a.pcs || String(a.name).localeCompare(String(b.name),'uk'); });
 }
 function fpHTML(p, defOpen){
   var n=null; p.skus.some(function(sk){ n=supNums({sku:sk}); return !!n; });
@@ -1115,8 +1116,12 @@ function mLeft(v){
 }
 function mItems(I){
   var D=ST.catD, q=(I.mq||'').trim().toLowerCase();
-  if(q){ var w=q.split(/\s+/).filter(String);
-    return D.items.filter(function(it){ var hay=((it.s||'')+' '+it.t+' '+D.cats[it.c]+' '+it.v.map(function(v){ return v[0]; }).join(' ')).toLowerCase(); return w.every(function(x){ return hay.indexOf(x)>=0; }); }); }
+  if(q){ var w=q.split(/\s+/).filter(String), d=qDigits(q);
+    return D.items.map(function(it, i){
+      if(d){ var r=skuRank(it.v.map(function(v){ return String(v[0]); }), d); return r<9?[r, i, it]:null; }
+      var hay=((it.s||'')+' '+it.t+' '+D.cats[it.c]+' '+it.v.map(function(v){ return v[0]; }).join(' ')).toLowerCase();
+      return w.every(function(x){ return hay.indexOf(x)>=0; })?[nameRank((it.s?it.s+' ':'')+it.t, q), i, it]:null; })
+      .filter(Boolean).sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; }).map(function(x){ return x[2]; }); }
   if(I.cat==null) return null;
   return D.items.filter(function(it){ return it.c===I.cat; });
 }
@@ -1816,9 +1821,10 @@ function viewGrow(){
     return '<button type="button" class="chip'+cls+(f===x[0]?' on':'')+'" data-gf="'+x[0]+'">'+x[1]+'<i>'+n+'</i></button>'; }).join('')+'</div></div>';
   if(G.loose.length) h+='<div class="note" style="margin-bottom:12px;border-color:#F5C2C7;background:#FFF5F5"><b>'+plural(G.loose.length,'артикул','артикули','артикулів')+' із замовлень не знайдено в Grow</b> — для них не видно, скільки приїде. '+
     '<button type="button" class="lb" data-act="gloose">Показати і прив’язати</button></div>';
-  var list=all.filter(function(g){ return gfilt(g,f) && (!q || (g.title+' '+g.names.join(' ')+' '+g.cat+' '+g.sub+' '+Object.keys(g.skus).join(' ')).toLowerCase().indexOf(q)>=0); });
+  var gd=qDigits(q);
+  var list=all.filter(function(g){ return gd?skuRank(Object.keys(g.skus), gd)<9:(gfilt(g,f) && (!q || (g.title+' '+g.names.join(' ')+' '+g.cat+' '+g.sub+' '+Object.keys(g.skus).join(' ')).toLowerCase().indexOf(q)>=0)); });
   var rank={over:0,out:1,low:2,ok:3,none:4}, orank={over:0,low:1,'':2};
-  list.sort(function(a,b){ return rank[a.st]-rank[b.st] || orank[optSt(a)]-orank[optSt(b)] || b.sold-a.sold || (a.title<b.title?-1:1); });
+  list.sort(function(a,b){ return (gd?skuRank(Object.keys(a.skus), gd)-skuRank(Object.keys(b.skus), gd):0) || rank[a.st]-rank[b.st] || orank[optSt(a)]-orank[optSt(b)] || b.sold-a.sold || (a.title<b.title?-1:1); });
   if(!list.length) return h+'<div class="empty">Тут порожньо — оберіть інший фільтр.</div>';
   var more=list.length>400; list=list.slice(0,400);
   h+='<div class="box scroll"><table class="gtab"><thead><tr><th>Сорт</th><th class="num">Замовили<br>в Голландії</th><th class="num">Підтвердив<br>постачальник</th>'+(G.arrivedCol?'<th class="num">Приїхало</th>':'')+
@@ -2121,7 +2127,7 @@ function viewClients(){
   h+=clientsToolbar(all);
   var list=all.filter(function(c){ return cfilt(c,ST.cf); }).sort(function(a,b){ return crank(a)-crank(b) || b.last-a.last; });
   if(!list.length) return h+'<div class="empty">'+(all.length?'Тут порожньо — оберіть інший фільтр.':'Замовлень ще немає.')+'</div>';
-  return h+'<div class="cards">'+list.map(function(c){ return '<div class="cwrap">'+clientCardHTML(c)+(ST.xc[c.phone]?xpanelClient(c.phone):'')+'</div>'; }).join('')+'</div>';
+  return h+'<div class="cards">'+list.map(function(c){ return '<div class="cwrap">'+clientCardHTML(c)+'</div>'; }).join('')+'</div>';
 }
 function clientCardHTML(c){
   var ch=[];
@@ -2137,10 +2143,9 @@ function clientCardHTML(c){
   if(c.waiting) ch.push('<span class="pill c-wait">чекає поставки '+int(c.waiting)+' уп.</span>');
   if(c.po) ch.push('<span class="pill c-po">під замовлення '+int(c.po)+' уп.</span>');
   if(!ch.length) ch.push('<span class="pill c-sent">усе відправлено</span>');
-  var open=!!ST.xc[c.phone];
-  return '<div class="oc k-'+ckind(c)+(open?' open':'')+'" data-xc="'+esc(c.phone)+'"><div class="who"><b>'+esc(c.name||c.phone)+'</b>'+(c.company?'<span class="coname">'+esc(c.company)+'</span>':'')+'<small>'+esc(c.phone)+(c.city?' · '+esc(c.city):'')+' · '+plural(c.orders,'замовлення','замовлення','замовлень')+'</small></div>'+
+  return '<div class="oc k-'+ckind(c)+'" data-xc="'+esc(c.phone)+'"><div class="who"><b>'+esc(c.name||c.phone)+'</b>'+(c.company?'<span class="coname">'+esc(c.company)+'</span>':'')+'<small>'+esc(c.phone)+(c.city?' · '+esc(c.city):'')+' · '+plural(c.orders,'замовлення','замовлення','замовлень')+'</small></div>'+
     '<div class="mid chipsrow">'+ch.join('')+'</div>'+
-    '<div class="rt">'+bar2([['sent',c.shipped],['ready',c.packedPacks],['pick',c.workPacks],['arr',c.ready],['wait',c.waiting],['po',c.po],['pay',c.payW],['new',c.freshPacks]])+'<span class="rtb"><span class="xbtn">'+(open?'Сховати ▴':'Замовлення ▾')+'</span><a class="btn sm" href="#client='+esc(c.phone)+'">Відкрити →</a></span></div></div>';
+    '<div class="rt">'+bar2([['sent',c.shipped],['ready',c.packedPacks],['pick',c.workPacks],['arr',c.ready],['wait',c.waiting],['po',c.po],['pay',c.payW],['new',c.freshPacks]])+'<span class="rtb"><a class="btn sm" href="#client='+esc(c.phone)+'">Відкрити →</a></span></div></div>';
 }
 function bar2(segs){
   var tot=segs.reduce(function(a,s){ return a+s[1]; },0); if(!tot) return '<div class="bar"></div>';
@@ -2242,14 +2247,9 @@ function viewOrderList(){
   var list=all.filter(function(o){ return ofilt(o,ST.of); });
   if(!list.length) return h+'<div class="empty">Тут порожньо — оберіть інший фільтр.</div>';
   return h+'<div class="cards">'+list.map(function(o){
-    var k=okind(o.status), open=!!ST.xo[o.no], r='<div class="cwrap"><div class="oc k-'+k+(open?' open':'')+'" data-xo="'+esc(o.no)+'" data-ph="'+esc(o.phone)+'"><div class="who"><b>'+esc(o.login||o.name||o.phone)+'</b>'+(o.company?'<span class="coname">'+esc(o.company)+'</span>':'')+'<small>'+esc(o.no)+' · '+esc(d8(o.time))+' · '+esc(o.phone)+(o.city?' · '+esc(o.city):'')+'</small></div>'+
+    var k=okind(o.status), r='<div class="cwrap"><div class="oc k-'+k+'" data-xo="'+esc(o.no)+'" data-ph="'+esc(o.phone)+'"><div class="who"><b>'+esc(o.login||o.name||o.phone)+'</b>'+(o.company?'<span class="coname">'+esc(o.company)+'</span>':'')+'<small>'+esc(o.no)+' · '+esc(d8(o.time))+' · '+esc(o.phone)+(o.city?' · '+esc(o.city):'')+'</small></div>'+
       '<div class="mid">'+(o.base==='Прийняте'?bar2([['sent',o.shipped],['pick',o.picking],['ready',o.ready],['wait',o.waiting]])+legend(o.waiting,o.ready,o.picking,o.shipped,0):'<span class="sub">'+plural(o.packs,'упаковка','упаковки','упаковок')+(o.base==='Нове'?' · ще не прийняте':'')+'</span>')+'</div>'+
-      '<div class="rt"><span class="sum">'+fmt(o.fact)+'</span>'+opill(o.status)+'<span class="xbtn">'+(open?'Сховати ▴':'Що в замовленні ▾')+'</span></div></div>';
-    if(open){ var c=ST.cc[o.phone];
-      if(!c){ ST.need.push(o.phone); r+='<div class="xpanel"><div class="sub">Завантажую…</div></div>'; }
-      else { var oo=c.orders.filter(function(x){ return x.no===o.no; })[0];
-        r+='<div class="xpanel">'+(oo?orderTable(oo):'')+'<div class="hrow" style="margin:10px 0 0">'+(o.base==='Нове'?'<button type="button" class="btn sm blue" data-cacc="'+esc(o.no)+'">Прийняти</button>':'')+
-          '<a class="lb" href="#order='+esc(o.no)+'">Відкрити замовлення</a><a class="lb" href="#client='+esc(o.phone)+'">Сторінка клієнта</a></div></div>'; } }
+      '<div class="rt"><span class="sum">'+fmt(o.fact)+'</span>'+opill(o.status)+'<a class="btn sm" href="#order='+esc(o.no)+'">Відкрити →</a></div></div>';
     return r+'</div>'; }).join('')+'</div>';
 }
 
@@ -3282,8 +3282,16 @@ function loadCatalog(){
     ST.catalog=out; return out;
   });
 }
-function findCat(q, max){ var w=q.trim().toLowerCase().split(/\s+/).filter(String), res=[];
-  for(var i=0;i<ST.catalog.length&&res.length<(max||50);i++){ var c=ST.catalog[i]; if(w.every(function(x){ return c.key.indexOf(x)>=0; })) res.push(c); } return res; }
+/* пошук товару: артикул у пріоритеті. Цифри (від 3) шукаються лише в артикулах: спершу точний збіг, потім початок, кінець, будь-де.
+   Слова — у назві, сорті, категорії; спершу ті, де назва починається з написаного */
+function qDigits(q){ var d=String(q||'').replace(/[\s\-]/g,''); return /^\d{3,}$/.test(d)?d:''; }
+function skuRank(skus, d){ var best=9; (skus||[]).forEach(function(s){ s=String(s); var r=s===d?0:s.indexOf(d)===0?1:s.slice(-d.length)===d?2:s.indexOf(d)>=0?3:9; if(r<best) best=r; }); return best; }
+function nameRank(name, q){ var n=String(name||'').toLowerCase(); q=String(q||'').trim().toLowerCase(); return n.indexOf(q)===0?0:n.indexOf(' '+q)>=0?1:n.indexOf(q)>=0?2:3; }
+function findCat(q, max){ var d=qDigits(q), w=q.trim().toLowerCase().split(/\s+/).filter(String), res=[];
+  ST.catalog.forEach(function(c, i){
+    if(d){ var r=skuRank([c.sku], d); if(r<9) res.push([r, i, c]); }
+    else if(w.length&&w.every(function(x){ return c.key.indexOf(x)>=0; })) res.push([nameRank(c.name, q), i, c]); });
+  return res.sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; }).slice(0, max||50).map(function(x){ return x[2]; }); }
 function catBtn(c, attr, on){ return '<button type="button" '+attr+'="'+esc(c.sku)+'"'+(on?' class="on"':'')+'><b>'+esc(c.name)+'</b> <small>'+esc(c.sku)+'</small><br><small>'+esc([c.cat,c.packing,c.size,c.pcs?c.pcs+' шт':''].filter(String).join(' · '))+' · '+fmt(c.price)+' за уп.</small></button>'; }
 var PICK={rep:null, sel:null};
 function openPicker(rep, ctx){
@@ -3433,7 +3441,10 @@ document.addEventListener('click', function(ev){
     var xc=ev.target.closest('[data-xc],[data-xo],[data-xv],[data-xh]');
     if(xc && !ev.target.closest('a,input,select,summary')){
       var kc=xc.getAttribute('data-xc'), ko=xc.getAttribute('data-xo'), kv=xc.getAttribute('data-xv'), kh=xc.getAttribute('data-xh');
-      if(kh) ST.xh[kh]=!ST.xh[kh]; else if(kv) ST.xv[kv]=!ST.xv[kv]; else if(kc) ST.xc[kc]=!ST.xc[kc]; else ST.xo[ko]=!ST.xo[ko];
+      if(kc||ko){ var hh2=kc?'client='+kc:'order='+ko;   /* картка клієнта чи замовлення — відкриваємо повністю, як «Відкрити» */
+        if(isDirty()) confirmBox('Вийти без збереження?','Незбережені зміни пропадуть.','Вийти', function(){ if(ST.order) setOrder(ST.order); ST.qe={}; ST.pe={}; ST.OE=null; go(hh2); }, 'pink'); else go(hh2);
+        return; }
+      if(kh) ST.xh[kh]=!ST.xh[kh]; else if(kv) ST.xv[kv]=!ST.xv[kv];
       render(); return; }
     if(ev.target.id==='modal') closeModal(); return; }
   var a;
