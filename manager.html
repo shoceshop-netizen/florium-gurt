@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kmgpv7XyiTL0syj78oujJ5bvXQbEIhhvSDnyfPDgV9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v0RLtCJXvsU2IiC5hSAhNnhzw8h6TjIzISw+jcbCjOM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1899,7 +1899,7 @@ function supTds(l, d){
 }
 /* три числа одним рядком: замовили OPT · лишилось OPT · Florium */
 /* «Є інший розмір»: скільки гурту лишилось у інших розмірах того самого сорту */
-function altList(g){ return (g&&g.altG||[]).map(function(a){ var o=a.o||gOpt(a); return {size:a.size, left:o.left, flo:o.flo, opt:o.opt}; }); }
+function altList(g){ return (g&&g.altG||[]).map(function(a){ var o=a.o||gOpt(a); return {size:a.size, left:o.left, flo:o.flo, opt:o.opt, site:!!(a.list&&a.list.length)}; }); }
 function altLine(g){ var L=altList(g); if(!L.length) return '';
   return '<span class="sub galt">інший розмір: '+L.map(function(a){ return esc(a.size)+' — лишилось OPT '+int(Math.max(0,a.left)); }).join('; ')+'</span>'; }
 /* позначки Grow під назвою — завжди, на всіх етапах: «дубль» (рахуємо разом) та інші розміри того самого сорту.
@@ -1908,8 +1908,8 @@ function gMarks(l){
   var g=ST.G&&ST.G.bySku[l.sku]; if(!g) return '';
   var out=g.dup&&g.dq&&g.dq.length>1?'<span class="sub gmk">дубль: '+g.dq.map(int).join(' + ')+' шт разом</span>':'';
   var L=altList(g); if(!L.length) return out;
-  var n=supNums(l), any=L.some(function(a){ return a.left>0||a.flo>0; }), hot=n&&n.rest!=null&&n.rest<0&&any;
-  return out+'<span class="sub '+(hot?'galt':'gmk')+'">'+(hot?'є інший розмір ':'інший розмір ')+L.map(function(a){ return esc(a.size)+': лишилось '+int(Math.max(0,a.left))+(a.flo>0?' + Florium '+int(a.flo):''); }).join(' · ')+'</span>';
+  var n=supNums(l), any=L.some(function(a){ return a.site&&(a.left>0||a.flo>0); }), hot=n&&n.rest!=null&&n.rest<0&&any;   /* замінити можна лише розміром, що є на сайті */
+  return out+'<span class="sub '+(hot?'galt':'gmk')+'">'+(hot?'є інший розмір ':'інший розмір ')+L.map(function(a){ return esc(a.size)+': лишилось '+int(Math.max(0,a.left))+(a.flo>0?' + Florium '+int(a.flo):'')+(a.site?'':' (немає на сайті)'); }).join(' · ')+'</span>';
 }
 function supLine(l){
   var n=ST.G?supNums(l):null; if(!n) return '';
