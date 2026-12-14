@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CuedDHjp+HxT+xbkO6k3oARFaKmGmN5ZOelb62VLNxA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kmgpv7XyiTL0syj78oujJ5bvXQbEIhhvSDnyfPDgV9E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -580,7 +580,7 @@ a.vrow:hover{border-color:var(--green)}
 .supl.fl{color:#6D28D9;font-weight:700}.supl.r{color:#B3261E;font-weight:700}.supl.o{color:#B26A00}
 .oet td.oes small{display:block;font-size:11px;font-weight:700;white-space:nowrap}.oet td.oes.flo{background:#F3ECFF}.oet td.oes.flo b{color:#6D28D9}.oet td.oes.flo small{color:#6D28D9}
 .oet td.oes.lack{background:#FFF0F0}.oet td.oes.lack b{color:#B3261E}.oet td.oes.lack small{color:#B3261E}.oet td.oes.sup:not(.flo):not(.lack){background:#F1F8F2}
-.gdup{color:#0E7490;font-weight:600}.galt{color:#6D28D9;font-weight:600}
+.gdup{color:#0E7490;font-weight:600}.sub.gmk{color:var(--muted);font-size:11.5px}.galt{color:#6D28D9;font-weight:600}
 /* кілька артикулів одним рядком */
 .pmulti{display:flex;gap:8px;align-items:center;margin-top:8px}
 .pmulti .inp{flex:1;min-width:0}
@@ -1902,11 +1902,14 @@ function supTds(l, d){
 function altList(g){ return (g&&g.altG||[]).map(function(a){ var o=a.o||gOpt(a); return {size:a.size, left:o.left, flo:o.flo, opt:o.opt}; }); }
 function altLine(g){ var L=altList(g); if(!L.length) return '';
   return '<span class="sub galt">інший розмір: '+L.map(function(a){ return esc(a.size)+' — лишилось OPT '+int(Math.max(0,a.left)); }).join('; ')+'</span>'; }
-/* у таблиці товарів: цей розмір закінчився, а інший є — ним можна замінити */
-function altHint(l){
-  var g=ST.G&&ST.G.bySku[l.sku], n=g?supNums(l):null; if(!n||n.rest==null||n.rest>=0) return '';
-  var L=altList(g).filter(function(a){ return a.left>0||a.flo>0; }); if(!L.length) return '';
-  return '<span class="sub galt">є інший розмір: '+L.map(function(a){ return esc(a.size)+' — '+int(Math.max(0,a.left))+' шт'+(a.left<=0&&a.flo>0?' (Florium '+int(a.flo)+')':''); }).join('; ')+'</span>';
+/* позначки Grow під назвою — завжди, на всіх етапах: «дубль» (рахуємо разом) та інші розміри того самого сорту.
+   Коли цей розмір закінчився, а інший ще є, — рядок фіолетовий: ним можна замінити. */
+function gMarks(l){
+  var g=ST.G&&ST.G.bySku[l.sku]; if(!g) return '';
+  var out=g.dup&&g.dq&&g.dq.length>1?'<span class="sub gmk">дубль: '+g.dq.map(int).join(' + ')+' шт разом</span>':'';
+  var L=altList(g); if(!L.length) return out;
+  var n=supNums(l), any=L.some(function(a){ return a.left>0||a.flo>0; }), hot=n&&n.rest!=null&&n.rest<0&&any;
+  return out+'<span class="sub '+(hot?'galt':'gmk')+'">'+(hot?'є інший розмір ':'інший розмір ')+L.map(function(a){ return esc(a.size)+': лишилось '+int(Math.max(0,a.left))+(a.flo>0?' + Florium '+int(a.flo):''); }).join(' · ')+'</span>';
 }
 function supLine(l){
   var n=ST.G?supNums(l):null; if(!n) return '';
@@ -2534,7 +2537,7 @@ function ltab(items, qh){
   return '<div class="scroll"><table class="htab ltab"><thead><tr><th>Арт.</th><th>Назва</th><th>Фасування</th><th>Розмір</th><th class="num">Шт<br>в уп.</th><th class="num">Ціна<br>за шт, €</th><th class="num">Ціна<br>за шт, грн</th><th class="num">Ціна<br>за уп., €</th><th class="num" title="Скільки цибулин цього сорту вже замовили гурт-клієнти — усі замовлення, і ще не прийняті теж">Замовили<br>OPT, шт</th><th class="num sup" title="Розподіл OPT у Grow мінус уже замовлене">Лишилось<br>OPT, шт</th><th class="num" title="Розподіл Florium у Grow — скільки можна перекинути гурту">Florium,<br>шт</th><th class="num qh" title="Скільки упаковок цього товару в замовленні цього клієнта">'+qh+'</th><th></th></tr></thead><tbody>'+
     items.map(function(x){ var l=x.l, rate=(x.o&&x.o.rate)||RATE, ppc=l.pcs>0?l.price/l.pcs:0;
       var lc=lineCats(l.sku), fx=[lc[0]?'Група:'+lc[0]:'', lc[1]?'Категорія:'+lc[1]:'', x.o&&x.o.no?'Замовлення:'+x.o.no:'', ST.G?'Гурт (OPT):'+supCat(l):'', l.po?'Позначка:під замовлення':'', l.hold?'Позначка:разом з рештою':'', l.repName||(l.repTo&&l.repTo.length)?'Позначка:заміна':'', l.chg?'Позначка:змінено':''].filter(String).join('|');
-      return '<tr'+(x.off?' class="off"':'')+(fx?' data-fx="'+esc(fx)+'"':'')+'><td class="sku">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(x.sub||'')+altHint(l)+'</td><td class="pk">'+esc(l.packing||'')+'</td><td>'+esc(l.size||'')+'</td>'+
+      return '<tr'+(x.off?' class="off"':'')+(fx?' data-fx="'+esc(fx)+'"':'')+'><td class="sku">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(x.sub||'')+gMarks(l)+'</td><td class="pk">'+esc(l.packing||'')+'</td><td>'+esc(l.size||'')+'</td>'+
         '<td class="num">'+(l.pcs?int(l.pcs):'—')+'</td><td class="num">'+(ppc?fmt(ppc):'—')+'</td><td class="num">'+(ppc?fmt(ppc*rate):'—')+'</td><td class="num"><b>'+fmt(l.price)+'</b></td>'+supTds(l)+
         '<td class="num q">'+x.q+'</td><td class="acts">'+(x.act||'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
 }
@@ -2612,7 +2615,7 @@ function viewClient(){
   /* 3. готово */
   var packs=0;
   var rrow=function(g){ var l=g.l, k=g.key, sel=g.parts.reduce(function(a,x){ return a+(ST.cship[x.o.no+'|'+x.l.sku]||0); },0), big=g.parts.slice().sort(function(a,b){ return b.l.ready-a.l.ready; })[0]; packs+=sel;
-    return '<div class="pkr"><input type="checkbox" class="ckb" data-ck="'+esc(k)+'"'+(sel?' checked':'')+' aria-label="Відправити"><div><b>'+esc(l.name)+'</b><span class="sub">'+lineInfo(l)+' · '+partsTxt(g,'ready')+(l.waiting>0?' · ще чекає '+int(l.waiting)+' уп.':'')+'</span>'+supLine(l)+repTag(l)+'</div>'+
+    return '<div class="pkr"><input type="checkbox" class="ckb" data-ck="'+esc(k)+'"'+(sel?' checked':'')+' aria-label="Відправити"><div><b>'+esc(l.name)+'</b><span class="sub">'+lineInfo(l)+' · '+partsTxt(g,'ready')+(l.waiting>0?' · ще чекає '+int(l.waiting)+' уп.':'')+'</span>'+supLine(l)+gMarks(l)+repTag(l)+'</div>'+
       '<span class="qwrap"><input class="inp qty" type="number" min="0" max="'+l.ready+'" inputmode="numeric" data-cship="'+esc(k)+'" value="'+sel+'" aria-label="Скільки відправити"> <small>з '+int(l.ready)+'</small></span>'+
       '<span class="pka"><button type="button" class="lb pk" data-brak="ready|'+esc(l.sku)+'|'+esc(big.o.no)+'">Брак</button><button type="button" class="lb red" data-cnoner="'+esc(k)+'">Не треба</button><button type="button" class="lb bl" data-crepr="'+esc(k)+'">Заміна</button></span></div>'; };
   var rGo=mergeL(P.readyL.filter(function(x){ return !x.held; })), rHold=mergeL(P.readyL.filter(function(x){ return x.held; })), hd=c.hold||{};
@@ -2949,14 +2952,14 @@ function viewOEdit(){
   o.lines.forEach(function(l){
     var e0=oeEff(l), q=oeQ(l), qn=Number(q)||0, chg=E.q[l.sku]!=null&&q!==e0, bad=q===''||qn<l.inShip;
     var notes=[l.size?esc(l.size):'', l.inShip?'у відправці '+int(l.inShip):'', l.cancelled?'не буде '+int(l.cancelled):''].filter(String).join(' · ');
-    h+='<tr class="'+(qn===0?'off ':'')+(chg?'oechg':'')+'" data-oer="'+esc(l.sku)+'"><td class="sku">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(notes?'<span class="sub">'+notes+'</span>':'')+'</td><td>'+esc(l.packing||'')+'</td>'+
+    h+='<tr class="'+(qn===0?'off ':'')+(chg?'oechg':'')+'" data-oer="'+esc(l.sku)+'"><td class="sku">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(notes?'<span class="sub">'+notes+'</span>':'')+gMarks(l)+'</td><td>'+esc(l.packing||'')+'</td>'+
       '<td class="num">'+(l.pcs?int(l.pcs):'—')+'</td><td class="num">'+fmt(l.price)+'</td>'+oeSup(l.sku, GD)+
       '<td class="num"><span class="qed"><button type="button" class="qb" data-oes="'+esc(l.sku)+'|-1" aria-label="Менше">−</button><input class="inp qin'+(bad?' bad':'')+'" type="number" min="'+l.inShip+'" step="1" inputmode="numeric" data-oeq="'+esc(l.sku)+'" value="'+esc(q)+'" aria-label="Кількість упаковок"><button type="button" class="qb" data-oes="'+esc(l.sku)+'|1" aria-label="Більше">+</button></span><small class="was">'+(chg?'було '+int(e0):'')+'</small><small class="oefl" data-oefl="'+esc(l.sku)+'"></small></td>'+
       '<td class="num" data-oesum="'+esc(l.sku)+'">'+fmt(qn*l.price)+'</td>'+
       '<td>'+(qn>l.inShip?'<button type="button" class="lb red" data-oedel="'+esc(l.sku)+'">Прибрати</button>':(chg?'<button type="button" class="lb" data-oeback="'+esc(l.sku)+'">Повернути</button>':''))+'</td></tr>';
   });
   E.add.forEach(function(n,i){ var qn=Number(n.qty)||0;
-    h+='<tr class="nw" data-oea="'+esc(n.sku)+'"><td class="sku">'+esc(n.sku)+'</td><td class="nm"><b>'+esc(n.name)+'</b><span class="sub">нова позиція'+(n.size?' · '+esc(n.size):'')+'</span></td><td>'+esc(n.packing||'')+'</td><td class="num">'+(n.pcs?int(n.pcs):'—')+'</td><td class="num">'+fmt(n.price)+'</td>'+oeSup(n.sku, GD)+
+    h+='<tr class="nw" data-oea="'+esc(n.sku)+'"><td class="sku">'+esc(n.sku)+'</td><td class="nm"><b>'+esc(n.name)+'</b><span class="sub">нова позиція'+(n.size?' · '+esc(n.size):'')+'</span>'+gMarks({sku:n.sku})+'</td><td>'+esc(n.packing||'')+'</td><td class="num">'+(n.pcs?int(n.pcs):'—')+'</td><td class="num">'+fmt(n.price)+'</td>'+oeSup(n.sku, GD)+
       '<td class="num"><span class="qed"><button type="button" class="qb" data-oeas="'+i+'|-1" aria-label="Менше">−</button><input class="inp qin'+(qn<1?' bad':'')+'" type="number" min="1" step="1" inputmode="numeric" data-oeaq="'+i+'" value="'+esc(n.qty)+'" aria-label="Кількість упаковок"><button type="button" class="qb" data-oeas="'+i+'|1" aria-label="Більше">+</button></span><small class="was"></small><small class="oefl" data-oefl="'+esc(n.sku)+'"></small></td>'+
       '<td class="num" data-oeasum="'+i+'">'+fmt(qn*n.price)+'</td><td><button type="button" class="lb red" data-oeadel="'+i+'">Прибрати</button></td></tr>';
   });
