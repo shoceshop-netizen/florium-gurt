@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-b2bfwlEDS7IysF3MFlsbKZjzafeiEU9ydnRpgmzahzs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VWB08KlnSgtPBuj709U8Mbs273zKLXNKLiihNxuheLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1027,6 +1027,8 @@ function totals(){
   S.cart.forEach(function(q,sku){ var r=SKU[sku]; if(!r||q<=0) return; sum+=q*r.v[5]; lines++; packs+=q; });
   var base=(S.token&&SEA)?(Number(SEA.total)||0):0, grand=base+sum, mn=(SEA&&SEA.min!=null)?Number(SEA.min):MIN;
   var d=disc(grand), sv=sum*d/100, okf=grand>=mn&&sum>0, fsv=okf?sum*2/100:0;
+  /* менеджер увімкнув клієнту «Повна передплата −2% на сезон» — −2% одразу в сумі замовлення */
+  if(S.token&&SEA&&SEA.full){ var ps=sum*2/100; return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:2, psave:ps, full:false, fseason:true, fsave:0, ffin:sum-sv-ps, fin:sum-sv-ps}; }
   /* −2% за повну оплату в суму замовлення не входить: клієнт лише позначає бажання, знижку додає менеджер у рахунку */
   return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:0, psave:0, full:!!(S.form.prepay&&okf), fsave:fsv, ffin:sum-sv-fsv, fin:sum-sv};
 }
@@ -1667,7 +1669,7 @@ function drawerBodyHTML(){
   var t=totals(), tt=tierText(t);
   var h='<ul class="dlist">'+rows.map(function(x){ var r=x[0], it=r.it, v=r.v, q=x[1];
     return '<li class="dl"><div class="th">'+imgHTML(it,'thumb')+'</div><div class="dn"><b>'+esc((it.s?it.s+' ':'')+it.t)+'</b><small>'+packName(v[1])+' · '+esc(v[2])+' · '+esc(v[3])+' шт · '+fmt(v[5])+' за '+(v[1]===0?'уп.':'ящик')+'</small></div><button type="button" class="icon-btn" data-act="rm" data-sku="'+esc(v[0])+'" aria-label="Видалити '+esc(it.t)+'">'+I_X+'</button><div class="dq">'+stepper(v[0],q)+'<b class="sum">'+fmt(q*v[5])+'</b></div></li>'; }).join('')+'</ul>';
-  h+='<div class="dr-foot"><div class="row"><span>Сума</span><b>'+fmt(t.sum)+'</b></div>'+(t.d?'<div class="row pk"><span>Знижка −'+t.d+'%</span><b>−'+fmt(t.save)+'</b></div>':'')+'<div class="row grand"><span>Разом</span><b>'+fmt(t.fin)+'</b></div>'+(t.full?'<div class="row pk"><span>Якщо оплатите всю суму (−2%)</span><b>'+fmt(t.ffin)+'</b></div>':'')+'<div class="tierline '+tt.cls+'">'+esc(tt.txt)+'</div>';
+  h+='<div class="dr-foot"><div class="row"><span>Сума</span><b>'+fmt(t.sum)+'</b></div>'+(t.d?'<div class="row pk"><span>Знижка −'+t.d+'%</span><b>−'+fmt(t.save)+'</b></div>':'')+(t.pp?'<div class="row pk"><span>Повна передплата −2%</span><b>−'+fmt(t.psave)+'</b></div>':'')+'<div class="row grand"><span>Разом</span><b>'+fmt(t.fin)+'</b></div>'+(t.full?'<div class="row pk"><span>Якщо оплатите всю суму (−2%)</span><b>'+fmt(t.ffin)+'</b></div>':'')+'<div class="tierline '+tt.cls+'">'+esc(tt.txt)+'</div>';
   h+='<a class="btn pink big" href="#cart" data-act="drawer-close">Оформити замовлення</a><button type="button" class="btn ghost" data-act="drawer-close">Продовжити вибір</button></div>';
   return h;
 }
@@ -1708,15 +1710,16 @@ function summaryHTML(){
   var h='<h2>Підсумок</h2><div class="row"><span>Сума замовлення</span><b>'+fmt(t.sum)+'</b></div>';
   if(t.base) h+='<div class="row sea"><span>Уже замовлено в цьому сезоні</span><span>'+fmt(t.base)+'</span></div>';
   if(t.d) h+='<div class="row"><span>Знижка за сезон −'+t.d+'%</span><b class="pkt">−'+fmt(t.save)+'</b></div>';
-  h+='<div class="grand"><span>'+(t.d?'Разом зі знижкою':'Разом')+'</span><b>'+fmt(t.fin)+'</b></div><div class="uah">≈ '+fmt(t.fin*RATE)+' грн</div>';
+  if(t.pp) h+='<div class="row"><span>Повна передплата −2%</span><b class="pkt">−'+fmt(t.psave)+'</b></div>';
+  h+='<div class="grand"><span>'+(t.d||t.pp?'Разом зі знижкою':'Разом')+'</span><b>'+fmt(t.fin)+'</b></div><div class="uah">≈ '+fmt(t.fin*RATE)+' грн</div>';
   if(t.full) h+='<div class="row"><span>Якщо оплатите всю суму одразу (−2%)</span><b class="pkt">'+fmt(t.ffin)+'</b></div>';
   if(t.sum>0&&t.grand<t.min) h+='<p class="need">Мінімальна сума замовлень за сезон — '+int(t.min)+'. Додайте ще '+fmt(t.min-t.grand)+'.</p>';
   if(t.sum>0) h+='<p class="sdisc">Знижка рахується від суми всіх ваших замовлень за сезон'+(t.base?' (разом з цим — '+fmt(t.grand)+')':'')+'. Остаточно — після підтвердження менеджером. Можна замовляти частинами: мінімум '+int(t.min)+' — на весь сезон.</p>';
-  h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(t.sum>0&&t.grand>=t.min?'':' disabled')+'><span><strong>Хочу оплатити всю суму одразу</strong>Ще −2% до знижки за сезон'+(t.fsave>0?': '+fmt(t.ffin)+' замість '+fmt(t.fin):'')+'. Менеджер перепитає вас і додасть цю знижку в рахунку.</span><b class="b2">−2%</b></label>';
+  if(!t.fseason) h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(t.sum>0&&t.grand>=t.min?'':' disabled')+'><span><strong>Хочу оплатити всю суму одразу</strong>Ще −2% до знижки за сезон'+(t.fsave>0?': '+fmt(t.ffin)+' замість '+fmt(t.fin):'')+'. Менеджер перепитає вас і додасть цю знижку в рахунку.</span><b class="b2">−2%</b></label>';
   if(ov.length) h+='<p class="need">'+(ov.length===1?'Одного сорту':'Деяких сортів')+' залишилось менше, ніж у кошику. <button type="button" class="linkbtn" data-act="limfix">Зменшити до доступного</button></p>';
   if(S.ferr._summary) h+='<div class="alert err" role="alert">'+esc(S.ferr._summary)+'</div>';
   h+='<button type="button" class="btn pink big" data-act="submit"'+(ok?'':' disabled')+'>Надіслати замовлення</button>';
-  h+='<p class="paynote">'+(t.full?'Повна оплата: після підтвердження менеджер виставить рахунок на всю суму зі знижкою −2%.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
+  h+='<p class="paynote">'+(t.fseason?'Повна передплата: менеджер виставить рахунок на всю суму зі знижкою.':t.full?'Повна оплата: після підтвердження менеджер виставить рахунок на всю суму зі знижкою −2%.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
   h+='<button type="button" class="linkbtn xl" data-act="xlsx-cart"'+(t.lines?'':' disabled')+'>Завантажити кошик в Excel</button><p class="hint2" id="cartmsg" role="status" aria-live="polite"></p>';
   return h;
 }
@@ -1917,7 +1920,8 @@ var MY_ST={'Нове':'Нове — менеджер ще не обробив','
 var SH_ST={'Сформовано':'Готуємо до відправки','Чекає оплату':'Готуємо до відправки','До збору':'Збираємо на складі','Зібрано':'Зібрано, готуємо до відправки','Відправлено':'Відправлено','Скасовано':'Скасовано'};
 function chipsHTML(l){
   var c=[];
-  if(l.waiting) c.push(l.po?'<span class="qc po">під замовлення '+int(l.waiting)+'</span>':'<span class="qc w">чекає '+int(l.waiting)+'</span>');
+  var un=/ящик/i.test(l.packing||'')?' ящ.':' уп.';
+  if(l.waiting) c.push(l.po?'<span class="qc po">під замовлення '+int(l.waiting)+un+'</span>':'<span class="qc w">чекає поставки: '+int(l.waiting)+un+'</span>');
   if(l.ready) c.push('<span class="qc r">готово '+int(l.ready)+'</span>');
   if(l.picking) c.push('<span class="qc p">у відправці '+int(l.picking)+'</span>');
   if(l.shipped) c.push('<span class="qc s">відправлено '+int(l.shipped)+'</span>');
@@ -1942,8 +1946,7 @@ function myChgList(o){
       :x.t==='del'?'«'+esc(x.name)+'» — прибрано з замовлення (було '+int(x.from)+' уп.)'
       :x.t==='qty'?'«'+esc(x.name)+'» — кількість '+int(x.from)+' → '+int(x.to)+' уп.'
       :x.t==='add'?'«'+esc(x.name)+'» — додано '+int(x.qty)+' уп.':'';
-    var w=[MY_CHG_WHO[x.who]||'', x.at?new Date(x.at).toLocaleDateString('uk-UA'):''].filter(String).join(', ');
-    return '<li>'+t+(w?' <small>('+esc(w)+')</small>':'')+'</li>'; }).join('')+'</ul></div>';
+    return '<li>'+t+'</li>'; }).join('')+'</ul></div>';
 }
 function viewMyServer(){
   var h=header('orders')+'<main class="ck my"><a class="back" href="#catalog">← Повернутися до каталогу</a><h1>Мої замовлення</h1><p class="hint" style="margin:0;max-width:70ch">Тут видно, що вже приїхало і готове до відправки, що ще чекає поставки з Голландії і що відправлено.</p>';
