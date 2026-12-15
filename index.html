@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VWB08KlnSgtPBuj709U8Mbs273zKLXNKLiihNxuheLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zLseqaHuRoBQcs9lCh0TTeFFJ/kwljkjvn2nPzhrqfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -858,9 +858,9 @@ var HERO_IMG='hero.jpg';
 var HERO_IMG_M='hero-m.jpg';
 /* Вигляд першої сторінки: 'side' — текст ліворуч і вхід праворуч; 'glass' — фото на весь екран і скляна плашка по центру. */
 var HERO_STYLE='glass';
-var RATE=50, MIN=250, PAGE=48;
+var RATE=50, MIN=0, PAGE=48;   /* мінімальної суми немає (15.12.2026) */
 var TIERS=[[800,2],[1500,4],[4000,6],[8000,8],[15000,10]];
-var LADDER=[[0,''],[250,'250 мін.'],[800,'800 · −2%'],[1500,'1 500 · −4%'],[4000,'4 000 · −6%'],[8000,'8 000 · −8%'],[15000,'15 000 · −10%']];
+var LADDER=[[0,''],[800,'800 · −2%'],[1500,'1 500 · −4%'],[4000,'4 000 · −6%'],[8000,'8 000 · −8%'],[15000,'15 000 · −10%']];
 var LOGO='<svg width="30" height="30" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><ellipse cx="17" cy="9" rx="5" ry="7"/><ellipse cx="17" cy="25" rx="5" ry="7"/><ellipse cx="9" cy="17" rx="7" ry="5"/><ellipse cx="25" cy="17" rx="7" ry="5"/><circle cx="17" cy="17" r="3" fill="#D94B85" stroke="none"/></svg>';
 var FLOWER='<svg width="44" height="44" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="17" cy="9" rx="5" ry="7"/><ellipse cx="17" cy="25" rx="5" ry="7"/><ellipse cx="9" cy="17" rx="7" ry="5"/><ellipse cx="25" cy="17" rx="7" ry="5"/></svg>';
 function ic(p,s,w){ return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
@@ -1013,7 +1013,7 @@ function termsModalHTML(){
   h+='</section>';
   h+='<div class="tm-plus"><b>−2%</b><div><strong>Повна оплата одразу</strong><span>Якщо оплатите всю суму передзамовлення одразу — додається до знижки від обсягу. Менеджер перепитає вас і додасть знижку в рахунку.</span></div></div>';
   h+='<ul class="tm-list">'+
-    '<li><i>'+I_COINS+'</i><span><b>250</b> — мінімальна сума замовлень за сезон: можна замовляти частинами</span></li>'+
+    '<li><i>'+I_COINS+'</i><span><b>Без мінімальної суми</b> — замовляйте скільки потрібно, можна частинами</span></li>'+
     '<li><i>'+I_CARD+'</i><span><b>40% / 60%</b> — передоплата 40%, решта 60% перед відправкою зі складу в Україні</span></li>'+
     '<li><i>'+I_TRUCK+'</i><span>Доставка Новою Поштою після <b>15.03.2027</b>, за рахунок покупця</span></li>'+
     '<li><i>'+I_BOX20+'</i><span>Пакування дрібного гурту та ящиків — <b>безкоштовно</b></span></li></ul>';
@@ -1033,8 +1033,8 @@ function totals(){
   return {sum:sum, lines:lines, packs:packs, base:base, grand:grand, min:mn, d:d, save:sv, pp:0, psave:0, full:!!(S.form.prepay&&okf), fsave:fsv, ffin:sum-sv-fsv, fin:sum-sv};
 }
 function tierText(t){
-  if(t.grand===0) return {cls:'warn', txt:'Мінімум за сезон — '+int(t.min)};
-  if(t.grand<t.min) return {cls:'warn', txt:'До мінімуму за сезон ще '+fmt(t.min-t.grand)};
+  if(t.min>0&&t.grand===0) return {cls:'warn', txt:'Мінімум за сезон — '+int(t.min)};
+  if(t.min>0&&t.grand<t.min) return {cls:'warn', txt:'До мінімуму за сезон ще '+fmt(t.min-t.grand)};
   var nx=null; for(var i=0;i<TIERS.length;i++){ if(TIERS[i][1]>t.d){ nx=TIERS[i]; break; } }
   if(!nx) return {cls:'', txt:'У вас максимальна знижка −10%'};
   return {cls:'', txt:(t.d?'Знижка −'+t.d+'% · ':'')+'до −'+nx[1]+'% ще '+fmt(nx[0]-t.grand)};
@@ -1174,7 +1174,7 @@ function footer(){
   var links=S.session?'<a href="#catalog">Каталог</a><br><a href="#orders">Мої замовлення</a><br><a href="#cart">Оформлення замовлення</a>'+(ADMIN?'<br><a href="#table">Таблиця замовлень</a>':''):'<a href="#login">Вхід для клієнтів</a>';
   return '<footer class="ft"><div class="ftw"><p class="ft-big" aria-hidden="true">FLORIUM<span>.</span></p><div class="ft-cols">'+
     '<div><h3>Гуртовий відділ</h3><p><a href="tel:+380661481902">066-148-19-02</a><br><a href="mailto:plants@florium.com.ua">plants@florium.com.ua</a></p></div>'+
-    '<div><h3>Умови</h3><p>Мінімум 250 за сезон — можна замовляти частинами<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2027</p></div>'+
+    '<div><h3>Умови</h3><p>Без мінімальної суми — можна замовляти частинами<br>Передоплата 40%, решта 60% перед відправкою<br>Нова Пошта після 15.03.2027</p></div>'+
     '<div><h3>Кабінет</h3><p>'+links+'<br><button type="button" class="linkbtn" data-act="terms">Усі умови співпраці</button></p></div>'+
     '</div><div class="ft-bot"><span>Florium · гуртовий прайс весна 2027</span><span>© 2026 Florium</span></div></div></footer>';
 }
@@ -1185,7 +1185,7 @@ function stepper(sku,q,zero){
 function termsBand(){
   var st=[[2,800,36],[4,1500,52],[6,4000,68],[8,8000,84],[10,15000,100]];
   return '<section class="tband"><div class="wrap"><h2>Умови співпраці</h2><div class="tlay"><div class="tgrid">'+
-    '<div class="ttile"><b>250</b><span>Мінімальна сума за сезон</span></div>'+
+    '<div class="ttile"><b>від 1 уп.</b><span>Без мінімальної суми</span></div>'+
     '<div class="ttile"><b>40 / 60</b><span>Передоплата 40%, решта 60% — перед відправкою зі складу в Україні</span></div>'+
     '<div class="ttile"><b>15.03</b><span>Доставка Новою Поштою після 15.03.2027, за рахунок покупця</span></div>'+
     '<div class="ttile"><b>0 грн</b><span>Пакування дрібного гурту та ящиків — безкоштовно</span></div>'+
@@ -1221,7 +1221,7 @@ function bentoHTML(){
     '<div class="bt fact"><b>'+int(totalPositions())+'</b><span>позицій у прайсі</span></div>'+
     '<div class="bt fact pk"><b>−10%</b><span>знижка від 15 000</span></div>'+
     ph(2,'')+ph(3,'bt-wide')+
-    '<div class="bt fact lf"><b>250</b><span>мінімум за сезон</span></div>'+ph(4,'');
+    '<div class="bt fact lf"><b>від 1 уп.</b><span>без мінімальної суми</span></div>'+ph(4,'');
 }
 /* Вхід: дві вкладки.
    «Вхід» — номер + пароль. «Реєстрація» — ім'я + номер → код у SMS → код + пароль (номер прив'язується до акаунта).
@@ -1279,7 +1279,7 @@ function viewLogin(){
   if(HERO_STYLE==='glass') return viewLoginGlass();
   var h=header('auth')+'<main><section class="hero hero-pic" style="'+heroVars()+'"><div class="hgrid">';
   h+='<div class="intro"><span class="eyebrow">Весна 2027 · гуртовий прайс</span><h1>Гуртові замовлення посадкового матеріалу</h1><p class="lead"><span id="poscount">'+int(totalPositions())+'</span> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>'+
-    '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>250</b><span>мінімум за сезон</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
+    '<ul class="hfacts"><li><b id="poscount2">'+int(totalPositions())+'</b><span>позицій у прайсі</span></li><li><b>від 1 уп.</b><span>без мінімальної суми</span></li><li class="pk"><b>до −10%</b><span>знижка за обсяг</span></li></ul></div>';
   h+='<section class="lcard" aria-labelledby="lh"><h2 id="lh">Вхід для гуртових клієнтів</h2>'+loginFormHTML(false)+'</section>';
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
@@ -1291,7 +1291,7 @@ function viewLoginGlass(){
   h+='<span class="eyebrow">Весна 2027 · гуртовий прайс</span>';
   h+='<h1>Гуртові замовлення посадкового матеріалу</h1>';
   h+='<p class="glead"><b id="poscount">'+int(totalPositions())+'</b> позицій: лілії, жоржини, півонії, хости, гладіолуси, клематиси та багаторічники.</p>';
-  h+='<ul class="gfacts"><li>мінімум за сезон <b>250</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
+  h+='<ul class="gfacts"><li><b>без мінімальної суми</b></li><li>знижка <b>до −10%</b></li><li>−2% за повну передплату</li></ul>';
   h+=loginFormHTML(true);
   h+='</div></section>'+termsBand()+stepsBand()+'</main>'+footer();
   return h;
@@ -1535,16 +1535,16 @@ function obarHTML(){
   return h;
 }
 /* discount scale in the sticky strip: equal steps between thresholds, a marker at the current sum */
-var MILES=[[250,'мін.',0],[800,'−2%',2],[1500,'−4%',4],[4000,'−6%',6],[8000,'−8%',8],[15000,'−10%',10]];
-function ladderPos(sum){ var pts=[0,250,800,1500,4000,8000,15000]; if(sum>=15000) return 1; for(var i=1;i<pts.length;i++){ if(sum<pts[i]) return ((i-1)+(sum-pts[i-1])/(pts[i]-pts[i-1]))/6; } return 1; }
-function mileOn(i,t){ return i===0 ? t.grand>=t.min : t.d>=MILES[i][2]; }
+var MILES=[[800,'−2%',2],[1500,'−4%',4],[4000,'−6%',6],[8000,'−8%',8],[15000,'−10%',10]];
+function ladderPos(sum){ var pts=[0,800,1500,4000,8000,15000], n=pts.length-1; if(sum>=15000) return 1; for(var i=1;i<pts.length;i++){ if(sum<pts[i]) return ((i-1)+(sum-pts[i-1])/(pts[i]-pts[i-1]))/n; } return 1; }
+function mileOn(i,t){ return t.d>=MILES[i][2]; }
 function stripLbl(t){ return (t.lines?plural(t.lines,'позиція','позиції','позицій')+' · '+t.packs+' уп.':'Кошик порожній')+(t.base?' · за сезон '+fmt(t.grand):''); }
 function trackLbl(t,tt){ return 'Шкала знижки: '+(t.d?'зараз −'+t.d+'%':'знижки ще немає')+'. '+tt.txt; }
 function stripHTML(){
   var t=totals(), tt=tierText(t), p=ladderPos(t.grand);
   var h='<div class="swrap"><div class="ssum"><small id="slbl">'+stripLbl(t)+'</small><b id="ssum">'+fmt(t.sum)+'</b><span class="stier '+tt.cls+'" id="stier">'+esc(tt.txt)+'</span></div>';
   h+='<div class="track" id="track" role="img" aria-label="'+esc(trackLbl(t,tt))+'"><div class="rail"><i id="sfill" style="transform:scaleX('+p.toFixed(4)+')"></i></div>';
-  h+=MILES.map(function(m,i){ return '<span class="mile'+(i===MILES.length-1?' last':'')+(mileOn(i,t)?' on':'')+'" style="left:'+((i+1)/6*100).toFixed(3)+'%"><b>'+m[1]+'</b><i></i><small>'+int(m[0])+'</small></span>'; }).join('');
+  h+=MILES.map(function(m,i){ return '<span class="mile'+(i===MILES.length-1?' last':'')+(mileOn(i,t)?' on':'')+'" style="left:'+((i+1)/MILES.length*100).toFixed(3)+'%"><b>'+m[1]+'</b><i></i><small>'+int(m[0])+'</small></span>'; }).join('');
   h+='<div class="youw"><div class="youl" id="youl" style="transform:translateX('+(p*100).toFixed(3)+'%)"><span class="you"></span></div></div></div>';
   return h+'<a class="btn pink" href="#cart"><span class="l">Оформити замовлення</span><span class="s">Оформити</span></a></div>';
 }
@@ -1556,7 +1556,7 @@ function updateStrip(){
   $('sfill').style.transform='scaleX('+p.toFixed(4)+')';
   $('youl').style.transform='translateX('+(p*100).toFixed(3)+'%)';
   tr.setAttribute('aria-label', trackLbl(t,tt));
-  tr.querySelectorAll('.mile').forEach(function(m,i){ var on=mileOn(i,t), was=m.classList.contains('on'); m.classList.toggle('on',on); if(on && !was && i>0){ m.classList.remove('won'); void m.offsetWidth; m.classList.add('won'); } });
+  tr.querySelectorAll('.mile').forEach(function(m,i){ var on=mileOn(i,t), was=m.classList.contains('on'); m.classList.toggle('on',on); if(on && !was){ m.classList.remove('won'); void m.offsetWidth; m.classList.add('won'); } });
 }
 function annHTML(){
   if(S.annHidden) return '';
@@ -1832,7 +1832,7 @@ function orderBook(o){
         row.getCell(12).value=l.note||null;
       });
       if(o.pictures_and_boxes) ws.getRow(14+n).getCell(4).value='Картинки і коробки';
-      var low=t.sum<250;
+      var low=false;   /* мінімальної суми немає */
       function fr(addr,result){ var c=ws.getCell(addr); var f=c.formula; c.value=f?{formula:f, result:result}:result; }
       fr('I7', r2(t.sum));
       var pp=t.prepay_discount_pct||0, dAll=t.discount+(t.prepay_discount||0);
