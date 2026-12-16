@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hYC8lypqmjbiluaFkIZt6tbZYWyLl2gVkt/tR7ZSeRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uij8X/yKMJv1QhZqrUo05h4DfDpREfePR8wR3uGIfsk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -798,6 +798,14 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 
 /* кабінет клієнта: стан замовлень і наявність */
 .mchip.stock{background:#DDF1E3;color:#1C5A2E;font-weight:700}
+/* «на зріз»: маленький секатор, що час від часу клацає (зсув у часі, щоб картки не клацали разом); reduced-motion вимикає */
+.mchip.cut{background:#E3F1E7;color:#1C5A2E;font-weight:700}
+.snip{flex:none;overflow:visible}.snip .bl{fill:#1E3A2A}.snip .hd{fill:none;stroke:#C0264F;stroke-width:3.4;stroke-linecap:round}
+.snip .pv{fill:#fff;stroke:#1E3A2A;stroke-width:1.2}
+.snip .mv{transform-box:view-box;transform-origin:12.5px 11.5px;animation:snip 3.6s ease-in-out infinite}
+.snip.d1 .mv{animation-delay:-.5s}.snip.d2 .mv{animation-delay:-1s}.snip.d3 .mv{animation-delay:-1.5s}.snip.d4 .mv{animation-delay:-2s}.snip.d5 .mv{animation-delay:-2.5s}.snip.d6 .mv{animation-delay:-3s}
+@keyframes snip{0%,52%,100%{transform:rotate(-22deg)}60%{transform:rotate(0)}68%{transform:rotate(-22deg)}76%{transform:rotate(0)}86%{transform:rotate(-22deg)}}
+.lnm small.cutl{display:flex;align-items:center;gap:4px;color:#1C5A2E;font-weight:700}
 .mchip.few{background:#FFF1D6;color:#8A4B00;font-weight:700}.mchip.sold{background:#FBE3EA;color:#A3214F;font-weight:700}
 .lnm small.few{color:#8A4B00;font-weight:700}.lnm small.sold{color:#A3214F;font-weight:700}
 .add:disabled{box-shadow:inset 0 0 0 1.5px #D6D6D2;color:#8B8B86;background:#F4F4F1;cursor:not-allowed}
@@ -873,6 +881,7 @@ var I_SEARCH=ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',18)
 var I_CART=ic('<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/>');
 var I_GRID=ic('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',18);
 var I_BOX=ic('<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',14);
+function snipIcon(n){ return '<svg class="snip d'+(n%7)+'" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="hd" d="M12.3 12.2C9.5 14.3 7 17 4.2 20.6"/><path class="bl" d="M12.5 11.5C15.5 10.5 18.5 9.2 20.8 6.6C20.6 9.8 18 12.6 13.6 13.4Z"/><g class="mv"><path class="hd" d="M12.8 12.3C12.4 15.6 11.4 18.8 9.2 22.2"/><path class="bl" d="M12.5 11.5C13.4 8.4 15.6 5 19.6 2.6C20.6 6.6 17.4 10.4 13.2 12.4Z"/></g><circle class="pv" cx="12.5" cy="11.5" r="1.4"/></svg>'; }   /* секатор «на зріз» */
 var I_CAM=ic('<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',13);
 var I_CHECK=ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18,2.6);
 var I_CHECK_S=ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',13,3);
@@ -1463,7 +1472,7 @@ function cardHTML(it){
     }
     h+='</div>';
   }
-  h+='<div class="meta"><span class="mchip">'+I_BOX+(v[1]===0?esc(v[3])+' шт в уп.':'ящик '+esc(v[3])+' шт')+'</span>'+(sizesShown?'':'<span class="mchip">'+(/\d/.test(v[2])?'розмір ':'')+esc(v[2])+'</span>')+(inStock(v[0])?'<span class="mchip stock">В наявності — відправимо одразу</span>':'')+limChip(v[0], v[1]===0?'уп.':'ящ.')+'</div>';
+  h+='<div class="meta"><span class="mchip">'+I_BOX+(v[1]===0?esc(v[3])+' шт в уп.':'ящик '+esc(v[3])+' шт')+'</span>'+(sizesShown?'':'<span class="mchip">'+(/\d/.test(v[2])?'розмір ':'')+esc(v[2])+'</span>')+(it.z?'<span class="mchip cut" title="Підходить для зрізу">'+snipIcon(it._i)+'на зріз</span>':'')+(inStock(v[0])?'<span class="mchip stock">В наявності — відправимо одразу</span>':'')+limChip(v[0], v[1]===0?'уп.':'ящ.')+'</div>';
   h+='<div class="buy"><div class="price"><b>'+fmt(v[5])+'</b><span>за '+unit+'</span></div><div class="pc">'+fmt(v[4])+' за шт · ≈ '+fmt(v[4]*RATE)+' грн</div>';
   if(curD) h+='<div class="yp">З вашою знижкою −'+curD+'%: <b>'+fmt(v[5]*(1-curD/100))+'</b> за '+unit+'</div>';
   if(q) h+='<div class="foot">'+stepper(v[0],q)+'<b class="sum">'+fmt(q*v[5])+'</b></div>';
@@ -1475,7 +1484,7 @@ function rowHTML(it,i){
   var v=it.v[i], q=S.cart.get(v[0])||0, fav=FAV.has(ikey(it)), gl=gallery(it);
   var h='<div class="lrow'+(q?' in':'')+'" data-sku="'+esc(v[0])+'">';
   h+=gl.length?'<button type="button" class="th" data-act="photo" data-item="'+it._i+'" aria-label="Відкрити фото '+esc(it.t)+'">'+imgHTML(it,'thumb')+'</button>':'<div class="th">'+imgHTML(it,'thumb')+'</div>';
-  h+='<div class="lnm"><button type="button" class="lfav" data-act="fav" data-item="'+it._i+'" data-sku="'+esc(v[0])+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Прибрати з обраного: ':'Додати в обране: ')+esc(it.t)+'">'+I_HEART+'</button><div><b>'+esc(it.t)+'</b><small>'+esc(D.cats[it.c])+' · арт. '+esc(v[0])+'</small>'+(NEWS.has(String(v[0]))?'<small class="nwl">новинка</small>':'')+(limOf(v[0])!=null&&limOf(v[0])<=LIM_CHIP?'<small class="'+(limOf(v[0])?'few':'sold')+'">'+(limOf(v[0])?'залишилось '+limOf(v[0])+(v[1]===0?' уп.':' ящ.'):'розпродано')+'</small>':'')+(inStock(v[0])?'<small class="stk">в наявності</small>':'')+'</div></div>';
+  h+='<div class="lnm"><button type="button" class="lfav" data-act="fav" data-item="'+it._i+'" data-sku="'+esc(v[0])+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Прибрати з обраного: ':'Додати в обране: ')+esc(it.t)+'">'+I_HEART+'</button><div><b>'+esc(it.t)+'</b><small>'+esc(D.cats[it.c])+' · арт. '+esc(v[0])+'</small>'+(NEWS.has(String(v[0]))?'<small class="nwl">новинка</small>':'')+(it.z?'<small class="cutl" title="Підходить для зрізу">'+snipIcon(it._i)+'на зріз</small>':'')+(limOf(v[0])!=null&&limOf(v[0])<=LIM_CHIP?'<small class="'+(limOf(v[0])?'few':'sold')+'">'+(limOf(v[0])?'залишилось '+limOf(v[0])+(v[1]===0?' уп.':' ящ.'):'розпродано')+'</small>':'')+(inStock(v[0])?'<small class="stk">в наявності</small>':'')+'</div></div>';
   h+='<div class="lpk">'+packName(v[1])+' · '+esc(v[2])+'<br><span>'+(v[1]===0?esc(v[3])+' шт в уп.':'ящик '+esc(v[3])+' шт')+'</span></div>';
   h+='<div class="lpc">'+fmt(v[4])+'<br>≈ '+fmt(v[4]*RATE)+' грн</div>';
   h+='<div class="lpp"><b>'+fmt(v[5])+'</b>'+(curD?'<small>−'+curD+'%: '+fmt(v[5]*(1-curD/100))+'</small>':'')+'</div>';
@@ -1912,7 +1921,8 @@ function loadStock(force){
     var v=current(); if(v==='catalog') rerenderList(); else if(v==='cart') refreshCart(); try{ updateStrip(); }catch(x){}
   }).catch(function(e){ STK.loading=false; STK.at=Date.now(); if(e && e.message==='auth') expireLogin(); });
 }
-function inStock(sku){ return !!INSTOCK[String(sku)]; }
+var SHOW_STOCK=false;   /* мітку «в наявності» поки не показуємо нікому: що буде, а що ні, визначає менеджер (16.12.2026). Повернути — true */
+function inStock(sku){ return SHOW_STOCK && !!INSTOCK[String(sku)]; }
 /* курс євро для «≈ грн»: сервер щодня бере його з Говерли; у браузері пам’ятаємо 3 години */
 function rateKeep(r){ r=Number(r); if(!(r>20&&r<200)) return false; try{ localStorage.setItem('fg_rate', JSON.stringify({r:r, at:Date.now()})); }catch(e){} var ch=r!==RATE; RATE=r; return ch; }
 function rateLoad(){
@@ -2495,6 +2505,7 @@ fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); ret
   D.items.forEach(function(it,i){
     it._i=i; it._k=((it.s||'')+' '+it.t+' '+D.cats[it.c]).toLowerCase();
     it._nw=it.v.filter(function(v){ return NEWS.has(String(v[0])); }).length; NEWN+=it._nw; if(it._nw) it._k+=' новинка новинки';
+    if(it.z) it._k+=' зріз на зріз для зрізу';
     D.gcount[it.g]+=it.v.length; D.ccount[it.c]+=it.v.length;
     if(D.gcats[it.g].indexOf(it.c)<0) D.gcats[it.g].push(it.c);
     it.v.forEach(function(v,vi){ SKU[v[0]]={it:it, v:v, vi:vi}; });
