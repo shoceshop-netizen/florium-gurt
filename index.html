@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zLseqaHuRoBQcs9lCh0TTeFFJ/kwljkjvn2nPzhrqfU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-D8GAU7/yq+tNY+D1iwrmseh023zFCgSSdFxrroAK2z0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1706,7 +1706,7 @@ function cartLinesHTML(){
   return h;
 }
 function summaryHTML(){
-  var t=totals(), ov=overLim(), ok=t.sum>0&&t.grand>=t.min&&!ov.length;
+  var t=totals(), ov=overLim(), blk=!!(S.token&&SEA&&SEA.blocked), ok=t.sum>0&&t.grand>=t.min&&!ov.length&&!blk;
   var h='<h2>Підсумок</h2><div class="row"><span>Сума замовлення</span><b>'+fmt(t.sum)+'</b></div>';
   if(t.base) h+='<div class="row sea"><span>Уже замовлено в цьому сезоні</span><span>'+fmt(t.base)+'</span></div>';
   if(t.d) h+='<div class="row"><span>Знижка за сезон −'+t.d+'%</span><b class="pkt">−'+fmt(t.save)+'</b></div>';
@@ -1718,6 +1718,7 @@ function summaryHTML(){
   if(!t.fseason) h+='<label class="ppc"><input type="checkbox" id="prepay" data-f="prepay"'+(S.form.prepay?' checked':'')+(t.sum>0&&t.grand>=t.min?'':' disabled')+'><span><strong>Хочу оплатити всю суму одразу</strong>Ще −2% до знижки за сезон'+(t.fsave>0?': '+fmt(t.ffin)+' замість '+fmt(t.fin):'')+'. Менеджер перепитає вас і додасть цю знижку в рахунку.</span><b class="b2">−2%</b></label>';
   if(ov.length) h+='<p class="need">'+(ov.length===1?'Одного сорту':'Деяких сортів')+' залишилось менше, ніж у кошику. <button type="button" class="linkbtn" data-act="limfix">Зменшити до доступного</button></p>';
   if(S.ferr._summary) h+='<div class="alert err" role="alert">'+esc(S.ferr._summary)+'</div>';
+  if(blk) h+='<div class="alert err" role="alert">Оформити нове замовлення на сайті зараз не можна. Зателефонуйте, будь ласка, менеджеру — він допоможе.</div>';
   h+='<button type="button" class="btn pink big" data-act="submit"'+(ok?'':' disabled')+'>Надіслати замовлення</button>';
   h+='<p class="paynote">'+(t.fseason?'Повна передплата: менеджер виставить рахунок на всю суму зі знижкою.':t.full?'Повна оплата: після підтвердження менеджер виставить рахунок на всю суму зі знижкою −2%.':'Стандартно: передоплата 40%, решта 60% — перед відправкою.')+'</p>';
   h+='<button type="button" class="linkbtn xl" data-act="xlsx-cart"'+(t.lines?'':' disabled')+'>Завантажити кошик в Excel</button><p class="hint2" id="cartmsg" role="status" aria-live="polite"></p>';
@@ -2019,6 +2020,11 @@ function saveOrderToDb(o){
           (e.items||[]).forEach(function(x){ LIM[String(x.sku)]=Number(x.left)||0; }); save(); loadStock(true);
           S.ferr={_summary:'Поки ви оформлювали, частину розкупили: '+(e.items||[]).map(function(x){ return '«'+x.name+'» — '+(x.left>0?'залишилось '+x.left:'розпродано'); }).join('; ')+'. Замовлення не надіслано — зменшіть кількість і надішліть ще раз.'};
           S.errAt=Date.now(); go('cart'); return;
+        }
+        if(m==='blocked'){
+          var back4=new Map(); (o.lines||[]).forEach(function(l){ back4.set(Number(l.sku), Number(l.packs)||0); });
+          ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back4; if(SEA) SEA.blocked=true; save();
+          S.ferr={_summary:'Оформити нове замовлення на сайті зараз не можна. Зателефонуйте, будь ласка, менеджеру — він допоможе. Позиції лишилися в кошику.'}; S.errAt=Date.now(); go('cart'); return;
         }
         if(m==='min_season'){
           var back2=new Map(); (o.lines||[]).forEach(function(l){ back2.set(Number(l.sku), Number(l.packs)||0); });
