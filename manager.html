@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/+JpGS9XfPs9pSkGnL1jY8g0U3BLQY6pvQAVCuBIijU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kHyF3JmIHedjLyfmwKKjB9odJ3pz4Nid9wXC1LRncw8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1396,7 +1396,7 @@ function prepVal(x, tag){
   if(x.total<=0) return '<b class="zz">·</b>';
   if(x.acc!=null && !(x.acc>0)) return '<b class="zz">·</b><'+tag+' class="sub">після прийняття замовлення</'+tag+'>';
   var ok=x.prepayOk!=null?x.prepayOk:x.prepayLeft<=0.5;
-  if(x.manual) return '<b class="g">✓ пустили далі</b><'+tag+' class="sub">сплачено '+int(x.paidPct||0)+'% — менше '+int(x.okPct||30)+'%, дозволив менеджер</'+tag+'>';
+  if(x.manual) return '<b class="g">✓ пустили далі</b><'+tag+' class="sub">сплачено '+int(x.paidPct||0)+'% — '+(prepFull(x)?'не вся сума (повна оплата −2%)':'менше '+int(x.okPct||30)+'%')+', дозволив менеджер</'+tag+'>';
   if(ok) return '<b class="g">✓ внесено</b><'+tag+' class="sub">сплачено '+int(x.paidPct!=null?x.paidPct:0)+'% від замовленого</'+tag+'>';
   return '<b class="r">ще '+eur(x.prepayLeft)+'</b><'+tag+' class="sub">'+(prepFull(x)?'до повної суми':'до ~'+int(x.pct||40)+'% · достатньо від '+int(x.okPct||30)+'% ('+eur(x.prepayMin||0)+')')+'</'+tag+'>';
 }

@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-D8GAU7/yq+tNY+D1iwrmseh023zFCgSSdFxrroAK2z0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hYC8lypqmjbiluaFkIZt6tbZYWyLl2gVkt/tR7ZSeRY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -162,6 +162,11 @@ h1,h2,h3{text-wrap:balance}
 .tag.cnt{right:10px;bottom:10px;background:rgba(15,26,19,.75);color:#fff}
 .tag.incart{left:10px;top:10px;background:var(--pink);color:#fff}
 .tag.other{left:10px;top:10px;width:max-content;max-width:calc(100% - 74px);background:#fff;color:var(--pink);box-shadow:0 2px 8px rgba(15,26,19,.18)}
+/* «Новинка»: нові сорти — мітка на фото; новий розмір наявного сорту — позначка на кнопці розміру */
+.tag.nw{left:10px;bottom:10px;background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(15,26,19,.18)}
+.pill.pnew em{font-style:normal;font-size:11px;font-weight:700;color:var(--green);margin-left:5px}
+.pill.on.pnew em{color:#BFE8C9}
+.lnm small.nwl{display:block;color:var(--green);font-weight:700}
 .cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .catlbl{font-size:12.5px;font-weight:700;color:var(--pink);margin-bottom:-6px}
 .card h3{margin:0;font-size:17px;line-height:1.25;font-weight:700}
@@ -894,6 +899,7 @@ var POT='<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
 var WILT='<svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><ellipse cx="75" cy="140" rx="52" ry="6" fill="#DDE6DE"/><path d="M44 92h62l-8 46H52z" fill="#B8215A"/><path d="M40 84h70v12H40z" fill="#951A49"/><path d="M75 84c0-26 2-44 22-54 12-6 20 2 18 14" fill="none" stroke="#1F7A3D" stroke-width="4.5" stroke-linecap="round"/><g transform="translate(114 52) rotate(150)"><ellipse cx="0" cy="-9" rx="6" ry="9" fill="#F4A9C7"/><ellipse cx="-9" cy="0" rx="9" ry="6" fill="#F4A9C7"/><ellipse cx="9" cy="0" rx="9" ry="6" fill="#F4A9C7"/><circle r="4" fill="#D94B85"/></g><ellipse cx="122" cy="132" rx="8" ry="5" transform="rotate(-20 122 132)" fill="#F4A9C7"/><ellipse cx="62" cy="60" rx="5" ry="10" transform="rotate(-35 62 60)" fill="#7CC35A"/></svg>';
 
 var D=null, SKU={}, IMG={}, PACKS={}, BIG={}, MOSAIC=[], FAV=new Set(), ORD=[], curD=0;
+var NEWS=new Set(), NEWN=0;   /* новинки: артикули з catalog.json ("nw") і скільки їх */
 var DB=null, USER=null, UID=null, ADMIN=false, TBL={unsub:null, docs:[], state:'idle', confirm:false};
 var MIXED=['Багаторічники','Інші цибулинні'];
 function blankForm(){ return {name:'', phone:'', email:'', org:'', dl:'wh', city:'', cityRef:'', wh:'', addr:'', note:'', subst:true, extras:false, prepay:false}; }
@@ -1107,7 +1113,7 @@ document.addEventListener('visibilitychange', function(){
 /* ---------- images ---------- */
 var NOPACK={}, FILLQ={};
 /* Окремий сайт: фото складені в кілька великих файлів без папок (m1.json…, f1.json…). null — звичайні папки img/ і big/. */
-var PACKMAP={"t":{"0":1,"1":1,"2":1,"3":[1,2],"4":2,"5":2,"6":2,"7":2,"8":[2,3],"9":3,"10":3,"11":3,"12":3,"13":3,"14":3,"15":3,"16":3,"17":[3,4],"18":4,"19":4,"20":4,"21":4,"22":4,"23":4,"24":[4,5],"25":5,"26":5,"27":5,"28":5,"29":5,"30":[5,6],"31":6,"32":6,"33":6,"34":6,"35":6,"36":6,"37":6,"38":[6,7],"39":7,"40":7,"41":7,"42":7,"43":7,"44":7,"45":7,"46":7,"47":7,"48":7,"49":7,"50":7,"51":7,"52":7,"53":7,"54":7,"55":7,"56":7,"57":7,"58":7,"59":7,"60":7,"61":7,"62":7,"63":7,"64":7,"65":7,"66":7,"67":7,"68":7,"69":7,"70":7,"71":7,"72":7,"73":7,"74":8,"75":8,"76":8,"77":8,"78":8,"79":8,"80":8,"81":8,"82":8,"83":8,"84":[8,9,10,11,12],"85":12,"86":[12,13],"87":13,"88":[13,14],"89":14,"90":14,"91":14,"92":14,"93":14,"94":14,"95":14,"96":14,"97":14,"98":14,"99":15,"100":15,"101":15,"102":15,"103":15,"104":15,"105":15,"106":15,"107":15,"108":15,"109":15,"110":15,"111":15,"112":15,"113":[15,16],"114":16,"115":16,"116":16,"117":16,"118":16,"119":16,"120":16,"121":16,"122":16,"123":16,"124":16,"125":16,"126":16,"127":16,"128":16,"129":16,"130":16,"131":16,"132":[16,17],"133":17,"134":17,"135":17,"136":17,"137":17,"138":17,"139":17,"140":17,"141":17,"142":17,"143":17,"144":17,"145":17,"146":17,"147":[17,18]},"b":{"p1":1,"p2":1,"p3":1,"p4":2,"p5":2,"p6":2,"p7":2,"p8":3,"p9":3,"p10":3,"p11":3,"p12":4,"p13":4,"p14":4,"p15":5,"p16":5,"p17":5,"p18":6,"p19":6,"p20":6,"p21":7,"p22":7,"p23":7,"p24":8,"p25":8,"p26":8,"p27":9,"p28":9,"p29":9,"p30":10,"p31":10,"p32":10,"p33":11,"p34":11,"p35":11,"p36":12,"p37":12,"p38":12,"p39":12,"p40":13,"p41":13,"p42":13,"p43":13,"p44":13,"p45":14,"p46":14,"p47":14,"p48":15,"p49":15,"p50":15,"p51":16,"p52":16,"p53":16,"p54":17,"p55":17,"p56":18,"p57":18,"p58":19,"p59":19,"p60":20,"p61":20,"p62":21,"p63":21,"p64":22,"p65":22,"p66":23,"p67":23,"p68":23,"p69":23,"p70":24,"p71":24,"p72":24,"p73":24,"p74":24,"p75":25,"p76":25,"p77":25,"p78":25,"p79":26,"p80":26,"p81":27,"p82":27,"p83":27,"p84":27,"p85":28,"p86":28,"p87":28,"p88":29,"p89":29,"p90":29,"p91":30,"p92":30,"p93":30,"p94":31,"extra":31,"q1":32,"q2":33,"q3":34,"q4":35,"q5":36,"q6":37,"q7":38,"q8":39,"q9":40,"q10":41,"q11":42,"q12":43,"q13":44,"q14":45,"q15":46,"q16":47,"q17":48,"q18":49},"cover":1};
+var PACKMAP={"t":{"0":1,"1":1,"2":1,"3":[1,2],"4":2,"5":2,"6":2,"7":2,"8":[2,3],"9":3,"10":3,"11":3,"12":3,"13":3,"14":3,"15":3,"16":3,"17":[3,4],"18":4,"19":4,"20":4,"21":4,"22":4,"23":4,"24":[4,5],"25":5,"26":5,"27":5,"28":5,"29":5,"30":5,"31":6,"32":6,"33":6,"34":6,"35":6,"36":6,"37":6,"38":[6,7],"39":7,"40":7,"41":7,"42":7,"43":7,"44":7,"45":7,"46":7,"47":7,"48":7,"49":7,"50":7,"51":7,"52":7,"53":7,"54":7,"55":7,"56":7,"57":7,"58":7,"59":7,"60":7,"61":7,"62":7,"63":7,"64":7,"65":7,"66":7,"67":7,"68":7,"69":7,"70":7,"71":7,"72":7,"73":7,"74":7,"75":8,"76":8,"77":8,"78":8,"79":8,"80":8,"81":8,"82":8,"83":8,"84":[8,9,10,11,12],"85":12,"86":12,"87":13,"88":13,"89":14,"90":14,"91":14,"92":14,"93":14,"94":14,"95":14,"96":14,"97":14,"98":14,"99":14,"100":[14,15],"101":15,"102":15,"103":15,"104":15,"105":15,"106":15,"107":15,"108":15,"109":15,"110":15,"111":15,"112":15,"113":15,"114":[15,16],"115":16,"116":16,"117":16,"118":16,"119":16,"120":16,"121":16,"122":16,"123":16,"124":16,"125":16,"126":16,"127":16,"128":16,"129":16,"130":16,"131":16,"132":16,"133":16,"134":16,"135":16,"136":17,"137":17,"138":17,"139":17,"140":17,"141":17,"142":17,"143":17,"144":17,"145":17,"146":17,"147":[17,18],"148":18,"149":18,"150":18,"151":18},"b":{"p1":1,"p2":1,"p3":1,"p4":2,"p5":2,"p6":2,"p7":2,"p8":3,"p9":3,"p10":3,"p11":3,"p12":4,"p13":4,"p14":4,"p15":5,"p16":5,"p17":5,"p18":6,"p19":6,"p20":6,"p21":7,"p22":7,"p23":7,"p24":8,"p25":8,"p26":8,"p27":9,"p28":9,"p29":9,"p30":10,"p31":10,"p32":10,"p33":11,"p34":11,"p35":11,"p36":12,"p37":12,"p38":12,"p39":12,"p40":13,"p41":13,"p42":13,"p43":13,"p44":13,"p45":14,"p46":14,"p47":14,"p48":15,"p49":15,"p50":15,"p51":16,"p52":16,"p53":16,"p54":17,"p55":17,"p56":18,"p57":18,"p58":19,"p59":19,"p60":20,"p61":20,"p62":21,"p63":21,"p64":22,"p65":22,"p66":23,"p67":23,"p68":23,"p69":23,"p70":24,"p71":24,"p72":24,"p73":24,"p74":24,"p75":25,"p76":25,"p77":25,"p78":25,"p79":26,"p80":26,"p81":27,"p82":27,"p83":27,"p84":27,"p85":28,"p86":28,"p87":28,"p88":29,"p89":29,"p90":29,"p91":30,"p92":30,"p93":30,"p94":31,"extra":31,"q1":32,"q2":33,"q3":34,"q4":35,"q5":36,"q6":37,"q7":38,"q8":39,"q9":40,"q10":41,"q11":42,"q12":43,"q13":44,"q14":45,"q15":46,"q16":47,"q17":48,"q18":49},"cover":1};
 function packUrls(c){ return PACKMAP ? [].concat(PACKMAP.t[c]).map(function(k){ return 'm'+k+'.json'; }) : ['img/c'+c+'.json']; }
 function bigUrl(pg){ return PACKMAP ? 'f'+PACKMAP.b[pg]+'.json' : 'big/'+pg+'.json'; }
 var JSONP={};
@@ -1405,6 +1411,8 @@ function itemsForView(){
     });
   } else if(S.group===-2){
     list=D.items.filter(function(it){ return FAV.has(ikey(it)); });
+  } else if(S.group===-3){
+    list=D.items.filter(function(it){ return it._nw; });
   } else {
     list=S.group<0 ? D.items.slice() : D.items.filter(function(it){ return it.g===S.group && (S.cat===null || it.c===S.cat); });
   }
@@ -1417,7 +1425,7 @@ function itemsForView(){
   return list;
 }
 function ikey(it){ return String(it.v[0][0]); }
-function visVariants(it){ var out=[]; it.v.forEach(function(v,i){ if(S.pack==='all' || v[1]===Number(S.pack)) out.push(i); }); return out; }
+function visVariants(it){ var out=[], nwOnly=S.group===-3 && !S.q.trim() && it._nw; it.v.forEach(function(v,i){ if((S.pack==='all' || v[1]===Number(S.pack)) && (!nwOnly || NEWS.has(String(v[0])))) out.push(i); }); return out; }   /* у «Новинках» — лише нові позиції */
 function selVariant(it){
   var vis=visVariants(it), s=S.sel[it._i];
   if(s!=null && vis.indexOf(s)>=0) return s;
@@ -1433,12 +1441,15 @@ function cardHTML(it){
   if(multi) h+='<img class="ph2" alt="" aria-hidden="true"'+(BIG[gl[1]]?' src="'+BIG[gl[1]]+'"':'')+'>';
   if(multi) h+='<span class="tag cnt">'+I_CAM+gl.length+' фото</span>';
   if(q) h+='<span class="tag incart">'+I_CHECK_S+'У кошику</span>'; else if(other) h+='<span class="tag other">Інше фасування в кошику</span>';
+  var allNw=it._nw && vis.every(function(i){ return NEWS.has(String(it.v[i][0])); });
+  if(allNw) h+='<span class="tag nw">Новинка</span>';
   h+='<button type="button" class="fav" data-act="fav" data-item="'+it._i+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Прибрати з обраного: ':'Додати в обране: ')+esc(it.t)+'">'+I_HEART+'</button>';
   var showCat=!!S.q.trim() || S.group<0 || MIXED.indexOf(D.groups[it.g])>=0;
   h+='</div><div class="cb">'+(showCat?'<div class="catlbl">'+esc(D.cats[it.c])+'</div>':'')+'<h3>'+esc(it.t)+'</h3>';
   var sizesShown=false;
   if(vis.length>1){
-    var pill=function(i,txt){ return '<button type="button" class="pill'+(i===vi?' on':'')+'" aria-pressed="'+(i===vi)+'" data-act="pick" data-item="'+it._i+'" data-vi="'+i+'">'+esc(txt)+'</button>'; };
+    var pnw=function(i){ return !allNw && NEWS.has(String(it.v[i][0])); };
+    var pill=function(i,txt){ return '<button type="button" class="pill'+(i===vi?' on':'')+(pnw(i)?' pnew':'')+'" aria-pressed="'+(i===vi)+'" data-act="pick" data-item="'+it._i+'" data-vi="'+i+'">'+esc(txt)+(pnw(i)?'<em>новинка</em>':'')+'</button>'; };
     var grp=[[],[]]; vis.forEach(function(i){ grp[it.v[i][1]].push(i); });
     h+='<div class="vgroups" role="group" aria-label="Фасування і розмір">';
     if(grp[0].length<=1 && grp[1].length<=1){
@@ -1464,7 +1475,7 @@ function rowHTML(it,i){
   var v=it.v[i], q=S.cart.get(v[0])||0, fav=FAV.has(ikey(it)), gl=gallery(it);
   var h='<div class="lrow'+(q?' in':'')+'" data-sku="'+esc(v[0])+'">';
   h+=gl.length?'<button type="button" class="th" data-act="photo" data-item="'+it._i+'" aria-label="Відкрити фото '+esc(it.t)+'">'+imgHTML(it,'thumb')+'</button>':'<div class="th">'+imgHTML(it,'thumb')+'</div>';
-  h+='<div class="lnm"><button type="button" class="lfav" data-act="fav" data-item="'+it._i+'" data-sku="'+esc(v[0])+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Прибрати з обраного: ':'Додати в обране: ')+esc(it.t)+'">'+I_HEART+'</button><div><b>'+esc(it.t)+'</b><small>'+esc(D.cats[it.c])+' · арт. '+esc(v[0])+'</small>'+(limOf(v[0])!=null&&limOf(v[0])<=LIM_CHIP?'<small class="'+(limOf(v[0])?'few':'sold')+'">'+(limOf(v[0])?'залишилось '+limOf(v[0])+(v[1]===0?' уп.':' ящ.'):'розпродано')+'</small>':'')+(inStock(v[0])?'<small class="stk">в наявності</small>':'')+'</div></div>';
+  h+='<div class="lnm"><button type="button" class="lfav" data-act="fav" data-item="'+it._i+'" data-sku="'+esc(v[0])+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Прибрати з обраного: ':'Додати в обране: ')+esc(it.t)+'">'+I_HEART+'</button><div><b>'+esc(it.t)+'</b><small>'+esc(D.cats[it.c])+' · арт. '+esc(v[0])+'</small>'+(NEWS.has(String(v[0]))?'<small class="nwl">новинка</small>':'')+(limOf(v[0])!=null&&limOf(v[0])<=LIM_CHIP?'<small class="'+(limOf(v[0])?'few':'sold')+'">'+(limOf(v[0])?'залишилось '+limOf(v[0])+(v[1]===0?' уп.':' ящ.'):'розпродано')+'</small>':'')+(inStock(v[0])?'<small class="stk">в наявності</small>':'')+'</div></div>';
   h+='<div class="lpk">'+packName(v[1])+' · '+esc(v[2])+'<br><span>'+(v[1]===0?esc(v[3])+' шт в уп.':'ящик '+esc(v[3])+' шт')+'</span></div>';
   h+='<div class="lpc">'+fmt(v[4])+'<br>≈ '+fmt(v[4]*RATE)+' грн</div>';
   h+='<div class="lpp"><b>'+fmt(v[5])+'</b>'+(curD?'<small>−'+curD+'%: '+fmt(v[5]*(1-curD/100))+'</small>':'')+'</div>';
@@ -1485,6 +1496,7 @@ function myHTML(){
 function sideHTML(){
   var q=S.q.trim(), allOn=!q && S.group===-1;
   var h=myHTML()+'<div class="sbox"><h2>Каталог</h2><ul class="groups" id="groups"><li><button type="button" class="gbtn'+(allOn?' on':'')+'" aria-pressed="'+allOn+'" data-act="group" data-g="-1">Усі рослини<span>'+int(totalPositions())+'</span></button></li>';
+  if(NEWN){ var nwOn=!q && S.group===-3; h+='<li><button type="button" class="gbtn'+(nwOn?' on':'')+'" aria-pressed="'+nwOn+'" data-act="group" data-g="-3">Новинки<span>'+NEWN+'</span></button></li>'; }
   D.groups.forEach(function(g,gi){
     var on=!q && S.group===gi;
     h+='<li><button type="button" class="gbtn'+(on?' on':'')+'" aria-pressed="'+on+'" data-act="group" data-g="'+gi+'">'+esc(g)+'<span>'+D.gcount[gi]+'</span></button>';
@@ -1498,7 +1510,7 @@ function sideHTML(){
 }
 function toolbarHTML(list){
   var q=S.q.trim();
-  var title=q ? 'Пошук: «'+esc(q)+'»' : (S.group===-2 ? 'Обране' : S.group<0 ? 'Усі рослини' : esc(S.cat!==null ? D.cats[S.cat] : D.groups[S.group]));
+  var title=q ? 'Пошук: «'+esc(q)+'»' : (S.group===-2 ? 'Обране' : S.group===-3 ? 'Новинки' : S.group<0 ? 'Усі рослини' : esc(S.cat!==null ? D.cats[S.cat] : D.groups[S.group]));
   var positions=list.reduce(function(a,it){ return a+visVariants(it).length; },0);
   var h='<div>';
   if(!q && S.group>=0 && S.cat!==null) h+='<button type="button" class="crumb" data-act="cat" data-c="">← '+esc(D.groups[S.group])+'</button>';
@@ -1566,12 +1578,22 @@ function viewCatalog(){
   var list=itemsForView();
   return annHTML()+'<div class="top" id="top">'+header('catalog')+'<div class="strip" id="strip">'+stripHTML()+'</div></div><div class="catpage"><div class="cat-layout"><aside class="side" id="side" aria-label="Категорії">'+sideHTML()+'</aside><main class="main"><div class="toolbar" id="toolbar">'+toolbarHTML(list)+'</div><section id="list" aria-label="Сорти">'+listHTML(list)+'</section></main></div>'+footer()+'</div><div class="obar" id="obar">'+obarHTML()+'</div>';
 }
+/* ряди кнопок, що гортаються вбік (телефон): після перемальовки лишаються там, де були; вибрану кнопку лише підтягуємо у видиму частину */
+function rowKeep(box, prev, on){
+  if(!box) return;
+  if(prev!=null) box.scrollLeft=prev;
+  if(!on || box.scrollWidth<=box.clientWidth) return;
+  var b=box.getBoundingClientRect(), r=on.getBoundingClientRect();
+  if(r.left<b.left+8 || r.right>b.right-8) box.scrollLeft=Math.max(0, r.left-b.left+box.scrollLeft-16);
+}
+var SUBG=null;   /* до якої групи належить ряд підкатегорій, що зараз на екрані */
 function rerenderList(){
   if(!D) return;
   var list=itemsForView(), sd=$('side'), tb=$('toolbar'), l=$('list');
-  if(sd){ var st=sd.scrollTop; sd.innerHTML=sideHTML(); sd.scrollTop=st;
-    var g=$('groups'), on=g&&g.querySelector('.gbtn.on');
-    if(g && on && g.scrollWidth>g.clientWidth) g.scrollLeft=Math.max(0, on.getBoundingClientRect().left-g.getBoundingClientRect().left+g.scrollLeft-16); }
+  if(sd){ var st=sd.scrollTop, g0=$('groups'), gl=g0?g0.scrollLeft:null, s0=sd.querySelector('.subs-out'), sl=(s0&&SUBG===S.group)?s0.scrollLeft:null;
+    sd.innerHTML=sideHTML(); sd.scrollTop=st;
+    var g=$('groups'); rowKeep(g, gl, g&&g.querySelector('.gbtn.on'));
+    var s=sd.querySelector('.subs-out'); rowKeep(s, sl, s&&s.querySelector('.sbtn.on')); SUBG=s?S.group:null; }
   if(tb) tb.innerHTML=toolbarHTML(list);
   if(l) l.innerHTML=listHTML(list);
 }
@@ -2469,8 +2491,10 @@ render();
 cartPull();
 fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
   D=d; D.gcount=D.groups.map(function(){ return 0; }); D.gcats=D.groups.map(function(){ return []; }); D.ccount=D.cats.map(function(){ return 0; });
+  NEWS=new Set((d.nw||[]).map(String)); NEWN=0;
   D.items.forEach(function(it,i){
     it._i=i; it._k=((it.s||'')+' '+it.t+' '+D.cats[it.c]).toLowerCase();
+    it._nw=it.v.filter(function(v){ return NEWS.has(String(v[0])); }).length; NEWN+=it._nw; if(it._nw) it._k+=' новинка новинки';
     D.gcount[it.g]+=it.v.length; D.ccount[it.c]+=it.v.length;
     if(D.gcats[it.g].indexOf(it.c)<0) D.gcats[it.g].push(it.c);
     it.v.forEach(function(v,vi){ SKU[v[0]]={it:it, v:v, vi:vi}; });
