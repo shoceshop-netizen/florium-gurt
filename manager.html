@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XrnvmrY1snf8hKx+AorhqmP8qRQg5MKNNvF+SVE6xZ8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3PyOndz/8XqmdRSykyT01t6TRZgUjdokNo/FtIK6ooQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,18 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700;letter-spacing:-.01em}
 .mode{display:flex;gap:2px;background:rgba(255,255,255,.1);border-radius:12px;padding:3px}
 .mode button{border:0;background:none;color:#CFE3D5;font-weight:700;padding:7px 12px;border-radius:9px;min-height:36px;white-space:nowrap}
 .mode button:hover{color:#fff}.mode button.on{background:#FF8FB8;color:#3B0A1E}
-.tzt td.num .sub{white-space:nowrap}.tzt .ovr{color:var(--pink,#A3214F);font-weight:800}
+.tzt td.num .sub{white-space:nowrap}
+.tzg{max-height:calc(100vh - 230px);overflow:auto}.tzg table{border-collapse:separate;border-spacing:0}
+.tzg thead th{position:sticky;top:0;z-index:2;background:#F3F5F1;vertical-align:bottom}
+.tzg .tzempty{text-align:left;padding:18px 12px;color:var(--muted);white-space:normal}.tzg th .thf{border:0;background:none;font:inherit;font-weight:700;color:inherit;cursor:pointer;padding:0;text-align:inherit;display:inline-flex;gap:4px;align-items:center}
+.tzg th .thf.on{color:var(--pink,#A3214F)}.tzg th .thf i{font-style:normal;font-size:10px;opacity:.6}
+.tzg td,.tzg th{white-space:nowrap}.tzg td.tzw{white-space:normal;min-width:180px;max-width:320px}.tzg td,.tzg th{padding:6px 10px;font-size:13px;line-height:1.35}.tzg td .sub{display:block;font-size:11px}.tzg td.art{font-variant-numeric:tabular-nums;color:var(--ink2)}
+.tzg .stk{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #E3E8E0}.tzg thead .stk{z-index:3;background:#F3F5F1}
+.tzg td.ed{cursor:pointer}.tzg .tzb{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}.tzg .tzb:hover{border-color:var(--green);color:var(--green)}.tzg td.ed:hover{background:#FFF4F8}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.fchip{border:1px solid #F3C3D4;background:#FFF4F8;color:#7A1838;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.fvals{max-height:46vh;overflow:auto;border:1px solid var(--line,#E3E8E0);border-radius:10px;padding:6px 10px;margin:8px 0}.fvals label{display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:500}
+.fvals label small{margin-left:auto;color:var(--ink2,#5B6B60)}.colsl{columns:2;column-gap:18px}.colsl label{display:flex;gap:8px;align-items:center;padding:4px 0;break-inside:avoid}
+@media (max-width:640px){.colsl{columns:1}}.tzt .ovr{color:var(--pink,#A3214F);font-weight:800}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:0 0 auto;padding:9px 14px;border-radius:12px;font-weight:700;color:#CFE3D5;text-decoration:none;white-space:nowrap}
@@ -3473,24 +3484,28 @@ function viewBuy(){
    (тестовий режим: пишеться у вкладку «Склад і закупівля» в Grow, кожна зміна — в історію; «Розподіл» не змінюється).
    ===================================================================== */
 function gwLoad(r){
-  var need=r==='tzn'?['nom','sheets']:r==='tzh'?['hist']:['sorts'], fresh=!!ST.gwFresh; ST.gwFresh=false; ST.GW=ST.GW||{};
+  var need=r==='tzn'?['nom','sheets']:r==='tzh'?['hist']:['grid'], fresh=!!ST.gwFresh; ST.gwFresh=false; ST.GW=ST.GW||{};
   return Promise.all(need.map(function(part){
     var c=ST.GW[part]; if(c&&!fresh&&Date.now()-c.got<300000) return Promise.resolve();
-    return api('m.gw',{part:part, fresh:fresh?1:0}).then(function(j){ j.got=Date.now(); ST.GW[part]=j; if(part==='sorts') ST.GV=gwBuild(j); });
+    return api('m.gw',{part:part, fresh:fresh?1:0}).then(function(j){ j.got=Date.now(); ST.GW[part]=j; if(part==='grid') ST.GV=gwBuild(j); });
   }));
 }
 function gN(x){ return typeof x==='number'?x:0; }
+var TZROLE=[['box',/^Ящик$/],['dg',/^ДГ$/],['fsku',/^Флоріум$/],['cat',/^Категорія$/],['name',/^Назва$/],['fname',/^Назва Флоріум$/],['size',/^Розмір$/],['fsize',/^Розмір Флоріум$/],
+  ['sup',/^Постачальник$/],['price',/^Ціна за 1000$/],['ord',/^Замовили/],['conf',/^Підтвердил/],['flo',/^Florium$/],['opt',/^OPT$/],['dutch',/^DUTCH$/],['mix',/^Мікси$/],['prem',/^Преміум$/],
+  ['brak',/^Брак$/],['short',/^Недостача$/],['rev',/^Ревізія$/],['pack',/^Зафасовано$/],['subs',/^Підміни$/],['note',/^Примітка$/],['sold',/^Формула$|^Гурт замовив/],['fury',/^ФУРИ$/]];
+function gwRoles(head){ var R={}; TZROLE.forEach(function(c){ R[c[0]]=-1; for(var i=0;i<head.length;i++) if(c[1].test(head[i])){ R[c[0]]=i; break; } }); return R; }
 function gwBuild(j){
-  var ix={}; j.cols.forEach(function(c,i){ ix[c]=i+1; });
+  var R=gwRoles(j.head||[]), ix={}; Object.keys(R).forEach(function(c){ ix[c]=R[c]>=0?R[c]+1:0; });
   var by={}, list=[], g=function(r,c){ var i=ix[c]; return i?r[i]:''; };
-  j.rows.forEach(function(r){
+  j.rows.forEach(function(r,ri){
     var k=r[0], v=by[k];
-    if(!v){ v=by[k]={k:k, name:String(g(r,'name')), size:String(g(r,'size')), cat:String(g(r,'cat')||''), fname:String(g(r,'fname')||''), fsize:String(g(r,'fsize')||''), skus:[], fsku:[], sups:[], rs:[], notes:[], subs:[],
+    if(!v){ v=by[k]={k:k, first:ri, nrows:0, name:String(g(r,'name')), size:String(g(r,'size')), cat:String(g(r,'cat')||''), fname:String(g(r,'fname')||''), fsize:String(g(r,'fsize')||''), skus:[], fsku:[], sups:[], rs:[], notes:[], subs:[],
       ord:0, conf:0, flo:0, opt:0, optSet:false, dutch:0, mix:0, prem:0, brak:0, short:0, rev:0, revAny:false, pack:0, packAny:false, fury:0, furyAny:false, sold:0}; list.push(v); }
     [g(r,'box'),g(r,'dg')].forEach(function(x){ x=String(x||''); if(x&&v.skus.indexOf(x)<0) v.skus.push(x); });
     var fs=String(g(r,'fsku')||''); if(fs&&v.fsku.indexOf(fs)<0) v.fsku.push(fs);
     var sup=String(g(r,'sup')||''), pr=gN(g(r,'price'));
-    v.rs.push({sup:sup, price:pr, ord:gN(g(r,'ord')), conf:gN(g(r,'conf')), fury:gN(g(r,'fury')), brak:gN(g(r,'brak')), short:gN(g(r,'short'))});
+    v.nrows++; v.rs.push({sup:sup, price:pr, ord:gN(g(r,'ord')), conf:gN(g(r,'conf')), fury:gN(g(r,'fury')), brak:gN(g(r,'brak')), short:gN(g(r,'short'))});
     if(sup&&!v.sups.some(function(x){ return x.n===sup; })) v.sups.push({n:sup, p:pr});
     v.ord+=gN(g(r,'ord')); v.conf+=gN(g(r,'conf')); v.flo+=gN(g(r,'flo')); if(g(r,'opt')!==''){ v.optSet=true; v.opt+=gN(g(r,'opt')); }
     v.dutch+=gN(g(r,'dutch')); v.mix+=gN(g(r,'mix')); v.prem+=gN(g(r,'prem')); v.brak+=gN(g(r,'brak')); v.short+=gN(g(r,'short'));
@@ -3501,7 +3516,8 @@ function gwBuild(j){
     var sb=String(g(r,'subs')||''); if(sb&&v.subs.indexOf(sb)<0) v.subs.push(sb);
   });
   list.forEach(function(v){ v.ov=(j.ov||{})[v.k]||null; v.e=gvE(v); });
-  return {list:list, by:by, at:j.at, missing:j.missing||[]};
+  var miss=TZROLE.filter(function(c){ return ['name','size','conf','flo','opt'].indexOf(c[0])>=0&&R[c[0]]<0; }).map(function(c){ return String(c[1]).replace(/[\/^$]/g,''); });
+  return {list:list, by:by, at:j.at, missing:miss, R:R, head:j.head||[], rows:j.rows};
 }
 function gvE(v){
   var o=v.ov||{}, has=function(k){ return o[k]!==undefined&&o[k]!==null&&o[k]!==''; };
@@ -3514,7 +3530,7 @@ function uniqS(a){ var m={}, o=[]; a.forEach(function(x){ if(x&&!m[x]){ m[x]=1; 
 function fx(x,d){ return typeof x==='number'?x.toLocaleString('uk-UA',{maximumFractionDigits:d==null?2:d}):esc(String(x==null?'':x)); }
 function tzSel(id,label,vals,cur){ return '<select class="inp" id="'+id+'" style="max-width:210px"><option value="">'+label+'</option>'+vals.map(function(x){ return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select>'; }
 function tzChips(defs,cur,attr,count){ return '<div class="chips">'+defs.map(function(x){ return '<button type="button" class="chip'+(x[2]||'')+(cur===x[0]?' on':'')+'" '+attr+'="'+x[0]+'">'+x[1]+'<i>'+int(count(x[0]))+'</i></button>'; }).join('')+'</div>'; }
-function tzHead(t){ var at=ST.GW&&ST.GW[t==='Номенклатура і ціни'?'nom':t==='Історія змін'?'hist':'sorts'];
+function tzHead(t){ var at=ST.GW&&ST.GW[t==='Номенклатура і ціни'?'nom':t==='Історія змін'?'hist':'grid'];
   return '<div class="ohead" style="justify-content:space-between"><h1 class="h1">'+t+'</h1><div style="display:flex;gap:10px;align-items:center"><span class="sub">'+(at?'Grow станом на '+esc(dt(at.at)):'')+'</span><button type="button" class="btn sm ghost" data-act="tzfresh">Оновити з Grow</button></div></div>'; }
 function tzCsv(name, rows){
   var csv='\ufeff'+rows.map(function(r){ return r.map(function(x){ x=String(x==null?'':x); return /[;"\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x; }).join(';'); }).join('\r\n');
@@ -3540,40 +3556,127 @@ function tzVname(v){
     (v.skus.length||v.fsku.length?'<span class="sub">'+(v.skus.length?'арт. '+esc(v.skus.join(', ')):'')+(v.fsku.length?(v.skus.length?' · ':'')+'florium.ua '+esc(v.fsku.join(', ')):'')+'</span>':'');
 }
 function tzNum(cur, grow, set){ return '<b'+(set?' class="ovr"':'')+'>'+int(cur)+'</b>'+(set&&cur!==grow?'<span class="sub">у Grow '+int(grow)+'</span>':''); }
-var TZF=[['all','Усі'],['conf','Не все підтверджено'],['short','Не вистачає гурту',' c-no'],['buy','Дозамовлено'],['edit','Змінено в кабінеті'],['site','Тільки сайт']];
+var TZF=[['all','Усі'],['conf','Не все підтверджено'],['short','Не вистачає гурту',' c-no'],['buy','Дозамовлено'],['edit','Змінено в кабінеті']];
 function tzf(v,f){ if(f==='conf') return v.ord>0&&v.conf<v.ord; if(f==='short') return gvShort(v)>0; if(f==='buy') return v.e.b>0; if(f==='edit') return !!v.ov; if(f==='site') return v.cat==='Тільки сайт'; return true; }
+/* стовпці: усі колонки «Розподілу» в порядку Grow + три кабінетні */
+var TZX=[['_buy','Дозамовити (кабінет)'],['_note','Примітка (кабінет)'],['_who','Змінив (кабінет)']];
+var TZEDR={flo:'f', opt:'o', dutch:'d', mix:'m', prem:'p'};
+var TZMAIN=['Ящик','ДГ','Категорія','Назва','Розмір','Постачальник','Ціна за 1000','Замовили (хотіли)','Підтвердили','Florium','OPT','DUTCH','Мікси','Преміум','Формула','ФУРИ','Примітка','_buy','_note'];
+function tzColsAll(){ var G=ST.GV; return G.head.map(function(h,i){ return {id:h||('#'+i), label:h||('Стовпець '+(i+1)), i:i}; }).concat(TZX.map(function(x){ return {id:x[0], label:x[1], x:x[0]}; })); }
+function tzColsVis(){   /* за замовчуванням — усі стовпці «Розподілу», як у Grow; пам’ятаємо СХОВАНІ, тож нові стовпці Grow з’являться самі */
+  if(!ST.tzhide){ try{ var sv=JSON.parse(localStorage.getItem('tz_hide_v2')||'null'); if(Array.isArray(sv)) ST.tzhide=sv; }catch(e){} }
+  var hide=ST.tzhide||['_who'], all=tzColsAll(), vis=all.filter(function(c){ return hide.indexOf(c.id)<0; });
+  return vis.length?vis:all;
+}
+function tzColsSave(a){ var hide=tzColsAll().map(function(c){ return c.id; }).filter(function(id){ return a.indexOf(id)<0; }); ST.tzhide=hide; try{ localStorage.setItem('tz_hide_v2', JSON.stringify(hide)); }catch(e){} }
+function tzCell(r,c){ /* значення клітинки рядка r (r[0] — ключ сорту) */
+  var v=ST.GV.by[r[0]];
+  if(c.x==='_buy') return v&&v.e.b?v.e.b:''; if(c.x==='_note') return v?v.e.n:''; if(c.x==='_who') return v&&v.e.w?v.e.w+(v.e.t?' · '+v.e.t:''):'';
+  return r[c.i+1];
+}
+function tzRole(c){ var R=ST.GV.R; for(var k in R) if(R[k]===c.i&&c.i!=null) return k; return ''; }
+function tzIsNum(c){ if(c.x) return c.x==='_buy'; if(/^(Ящик|ДГ|Флоріум)$/.test(c.label)) return false; if(c._num!=null) return c._num; var n=0, t=0; ST.GV.rows.forEach(function(r){ var x=r[c.i+1]; if(x===''||x==null) return; t++; if(typeof x==='number') n++; }); c._num=t>0&&n/t>=0.8; return c._num; }
+function tzPass(r){
+  var F=ST.tzF||{}, all=tzColsAll();
+  for(var id in F){ var c=all.filter(function(x){ return x.id===id; })[0]; if(!c) continue; var f=F[id], x=tzCell(r,c);
+    if(f.t==='set'){ if(!f.v[String(x==null?'':x)]) return false; }
+    else if(f.t==='num'){ var n=typeof x==='number'?x:null;
+      if(f.op==='ne'&&(x===''||x==null)) return false; if(f.op==='e'&&!(x===''||x==null)) return false;
+      if(f.op==='gt0'&&!(n>0)) return false; if(f.op==='eq0'&&!(n===0||x===''||x==null)) return false; } }
+  return true;
+}
+function tzRowsBase(){ var q=(ST.tzq||'').trim().toLowerCase();
+  return ST.GV.rows.filter(function(r){ if(q&&r.slice(1).join(' ').toLowerCase().indexOf(q)<0) return false; return tzPass(r); }); }
 function viewTzs(){
-  var G=ST.GV, f=ST.tzf||'all', base=tzBase(), list=base.filter(function(v){ return tzf(v,f); });
+  var G=ST.GV, f=ST.tzf||'all', base=tzRowsBase(), byk=G.by;
+  var list=base.filter(function(r){ return tzf(byk[r[0]],f); }), cols=tzColsVis(), F=ST.tzF||{};
+  if(ST.tzSort){ var sc=tzColsAll().filter(function(c){ return c.id===ST.tzSort.id; })[0];
+    if(sc){ var d=ST.tzSort.dir; list=list.slice().sort(function(a,b){ var x=tzCell(a,sc), y=tzCell(b,sc);
+      if(typeof x==='number'&&typeof y==='number') return (x-y)*d; if(x===''&&y!=='') return 1; if(y===''&&x!=='') return -1; return String(x).localeCompare(String(y),'uk')*d; }); } }
   var h=tzHead('Сорти');
   if(G.missing.length) h+='<div class="note" style="border-color:#F5C2C7;background:#FFF5F5">У «Розподілі» не знайшов колонок: '+esc(G.missing.join(', '))+'.</div>';
-  h+='<div class="toolbar">'+tzTools()+tzChips(TZF,f,'data-tzf',function(x){ return base.filter(function(v){ return tzf(v,x); }).length; })+'</div>';
-  if(!list.length) return h+'<div class="empty">Тут порожньо — змініть пошук чи фільтр.</div>';
-  var more=list.length>300; list=list.slice(0,300);
-  h+='<div class="box scroll"><table class="gtab tzt"><thead><tr><th>Сорт</th><th class="num">Замовили</th><th class="num">Підтвердили</th><th class="num">Florium</th><th class="num">OPT</th><th class="num">DUTCH</th><th class="num">Мікси</th><th class="num">Преміум</th><th class="num">Гурт<br>замовив</th><th class="num">Дозамовити</th><th></th></tr></thead><tbody>'+
-    list.map(function(v){ var e=v.e, sh=gvShort(v);
-      return '<tr><td>'+tzVname(v)+(v.notes.length?'<span class="sub">'+esc(v.notes.join('; '))+'</span>':'')+(e.n?'<span class="sub">'+esc(e.n)+'</span>':'')+(e.w?'<span class="sub">змінив '+esc(e.w+(e.t?' · '+e.t:''))+'</span>':'')+'</td>'+
-        '<td class="num">'+int(v.ord)+'</td><td class="num'+(v.ord>0&&v.conf<v.ord?' o':'')+'">'+int(v.conf)+'</td>'+
-        '<td class="num">'+tzNum(e.f,v.flo,e.sf)+'</td>'+
-        '<td class="num">'+tzNum(e.o,v.opt,e.so)+(e.so&&!v.optSet?'<span class="sub">у Grow не розписано</span>':(!e.oset?'<span class="sub">не розписано</span>':''))+'</td>'+
-        '<td class="num">'+tzNum(e.d,v.dutch,e.sd)+'</td><td class="num">'+tzNum(e.m,v.mix,e.sm)+'</td><td class="num">'+tzNum(e.p,v.prem,e.sp)+'</td>'+
-        '<td class="num">'+int(v.sold)+(sh?'<span class="sub r">не вистачає '+int(sh)+'</span>':'')+'</td>'+
-        '<td class="num">'+(e.b?'<b class="o">'+int(e.b)+'</b>':'<span class="zz">·</span>')+'</td>'+
-        '<td><button type="button" class="btn sm ghost" data-tzedit="'+esc(v.k)+'">Змінити</button></td></tr>'; }).join('')+'</tbody></table></div>';
-  if(more) h+='<p class="sub" style="margin-top:8px">Показано перші 300 — уточніть пошук чи фільтр.</p>';
+  h+='<div class="toolbar"><input class="search" id="tzq" type="search" placeholder="Пошук у всіх стовпцях" value="'+esc(ST.tzq||'')+'">'+
+    '<button type="button" class="btn sm ghost" data-act="tzcols">Стовпці · '+cols.length+'</button>'+
+    tzChips(TZF,f,'data-tzf',function(x){ return base.filter(function(r){ return tzf(byk[r[0]],x); }).length; })+'</div>';
+  var fk=Object.keys(F);
+  if(fk.length||ST.tzSort) h+='<div class="fchips">'+fk.map(function(id){ var c=tzColsAll().filter(function(x){ return x.id===id; })[0], ff=F[id];
+      var t=ff.t==='set'?Object.keys(ff.v).length+' знач.':({ne:'не порожні',e:'порожні',gt0:'більше 0',eq0:'0 або порожні'})[ff.op];
+      return '<button type="button" class="fchip" data-tzfo="'+esc(id)+'">'+esc(c?c.label:id)+': '+esc(t)+' ▾</button>'; }).join('')+
+    (ST.tzSort?'<span class="fchip">сортування: '+esc((tzColsAll().filter(function(c){ return c.id===ST.tzSort.id; })[0]||{}).label||'')+(ST.tzSort.dir>0?' ↑':' ↓')+'</span>':'')+
+    '<button type="button" class="lb" data-act="tzfclear">Скинути фільтри</button></div>';
+  h+='<p class="sub" style="margin:0 0 8px">'+plural(list.length,'рядок','рядки','рядків')+' з '+int(G.rows.length)+' · натисніть на назву стовпця, щоб фільтрувати чи сортувати; число Florium / OPT / DUTCH / Мікси / Преміум — щоб змінити</p>';
+  var lim=ST.tzlim||300, total=list.length, more=total>lim; list=list.slice(0,lim);
+  var nameId=(cols.filter(function(c){ return tzRole(c)==='name'; })[0]||{}).id;
+  h+='<div class="box tzg tt-no"><table class="gtab tzt"><thead><tr>'+cols.map(function(c){ var on=!!F[c.id]||(ST.tzSort&&ST.tzSort.id===c.id);
+      return '<th class="'+(tzIsNum(c)?'num':'')+(c.id===nameId?' stk':'')+'"><button type="button" class="thf'+(on?' on':'')+'" data-tzfo="'+esc(c.id)+'">'+esc(c.label)+'<i>▾</i></button></th>'; }).join('')+'<th></th></tr></thead><tbody>'+
+    list.map(function(r){ var v=byk[r[0]], e=v.e, first=v.first===G.rows.indexOf(r);
+      return '<tr>'+cols.map(function(c){ var x=tzCell(r,c), role=tzRole(c), ek=TZEDR[role], cls=(tzIsNum(c)?'num':'')+(c.id===nameId?' stk':'')+((role==='name'||role==='fname'||role==='note'||c.x==='_note')?' tzw':'')+(/^(box|dg|fsku)$/.test(role)?' art':'');
+        if(ek){ var set=e['s'+ek]&&first, cur=set?e[ek]:x;
+          return '<td class="'+cls+' ed" data-tzedit="'+esc(r[0])+'" data-tzfld="'+ek+'" title="Змінити">'+(set?'<b class="ovr">'+fx(cur,0)+'</b>'+(v.nrows>1?'<span class="sub">разом '+v.nrows+' рядки</span>':'<span class="sub">у Grow '+fx(x===''?0:x,0)+'</span>'):(x===''?'<span class="zz">·</span>':fx(x,2)))+'</td>'; }
+        if(role==='sold'){ var shv=gvShort(v); return '<td class="'+cls+'">'+(x===''?'<span class="zz">·</span>':fx(x,0))+(shv&&first?'<span class="sub r">не вистачає '+int(shv)+'</span>':'')+'</td>'; }
+        if(c.x==='_buy') return '<td class="'+cls+' ed" data-tzedit="'+esc(r[0])+'" data-tzfld="b">'+(x?'<b class="o">'+int(x)+'</b>':'<span class="zz">·</span>')+'</td>';
+        if(role==='name') return '<td class="'+cls+'"><b>'+esc(x)+'</b>'+(v.nrows>1?'<span class="sub">дубль — '+v.nrows+' рядки</span>':'')+'</td>';
+        if(/^(box|dg|fsku)$/.test(role)) return '<td class="'+cls+'">'+esc(String(x==null?'':x).replace(/^'/,''))+'</td>';
+        return '<td class="'+cls+'">'+(x===''||x==null?'':(typeof x==='number'?fx(x,2):esc(String(x).replace(/^'/,''))))+'</td>'; }).join('')+
+        '<td><button type="button" class="tzb" data-tzedit="'+esc(r[0])+'" title="Змінити розподіл і дозамовлення">Змінити</button></td></tr>'; }).join('')+
+    (total?'':'<tr><td colspan="'+(cols.length+1)+'" class="tzempty">Тут порожньо — змініть пошук чи фільтри.</td></tr>')+'</tbody></table></div>';
+  if(more) h+='<p style="margin-top:8px"><button type="button" class="btn sm ghost" data-act="tzmore">Показати ще '+int(Math.min(500,total-lim))+'</button> <span class="sub">показано '+int(lim)+'</span></p>';
   return h;
 }
-function tzEdit(k){
+function tzColsModal(){
+  var all=tzColsAll(), vis=tzColsVis().map(function(c){ return c.id; });
+  modal('<h3>Які стовпці показувати</h3><p class="sub" style="margin:0 0 8px">Порядок і стовпці — як у «Розподілі» таблиці Grow. Зніміть галочки зі стовпців, які не потрібні; вибір запам’ятовується на цьому пристрої.</p>'+
+    '<div class="mrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="lb" data-tzcp="all">Усі</button><button type="button" class="lb" data-tzcp="main">Основні</button><button type="button" class="lb" data-tzcp="none">Жодного</button></div>'+
+    '<div class="colsl" id="tzcl">'+all.map(function(c){ return '<label><input type="checkbox" class="ckb" value="'+esc(c.id)+'"'+(vis.indexOf(c.id)>=0?' checked':'')+'> '+esc(c.label)+'</label>'; }).join('')+'</div>'+
+    '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-m="tzcolsok">Показати</button></div>');
+}
+function tzColsPreset(p){ var box=$('tzcl'); if(!box) return; box.querySelectorAll('input').forEach(function(i){ i.checked=p==='all'?true:p==='none'?false:TZMAIN.indexOf(i.value)>=0||(i.value.indexOf('Замовили')===0); }); }
+function tzColsOk(){ var box=$('tzcl'); if(!box) return; var a=[].slice.call(box.querySelectorAll('input:checked')).map(function(i){ return i.value; });
+  if(!a.length){ toast('Виберіть хоча б один стовпець.', true); return; } tzColsSave(a); closeModal(); render(); }
+function tzFOpen(id){
+  var c=tzColsAll().filter(function(x){ return x.id===id; })[0]; if(!c) return;
+  var cur=(ST.tzF||{})[id], num=tzIsNum(c), cnt={}, keys=[];
+  /* значення беремо з рядків з урахуванням ІНШИХ фільтрів — як у Google Таблицях */
+  var keep=ST.tzF||{}, saved=keep[id]; if(saved){ ST.tzF=Object.assign({},keep); delete ST.tzF[id]; }
+  var rows=tzRowsBase(); ST.tzF=keep;
+  rows.forEach(function(r){ var x=tzCell(r,c), k=String(x==null?'':x); if(!(k in cnt)){ cnt[k]=0; keys.push(k); } cnt[k]++; });
+  keys.sort(function(a,b){ if(a==='') return 1; if(b==='') return -1; var na=Number(a), nb=Number(b); if(num&&!isNaN(na)&&!isNaN(nb)) return na-nb; return a.localeCompare(b,'uk'); });
+  ST.tzFE={id:id, c:c, keys:keys, cnt:cnt, sel:cur&&cur.t==='set'?Object.assign({},cur.v):null, q:''};
+  var op=cur&&cur.t==='num'?cur.op:'';
+  modal('<h3>'+esc(c.label)+'</h3>'+
+    '<div class="mrow" style="justify-content:flex-start;margin:0 0 6px"><button type="button" class="btn sm ghost" data-tzsort="1">Сортувати А→Я / 0→9</button><button type="button" class="btn sm ghost" data-tzsort="-1">Я→А / 9→0</button></div>'+
+    (num?'<div class="seg" style="margin:6px 0">'+[['','Усі'],['ne','Не порожні'],['e','Порожні'],['gt0','Більше 0'],['eq0','0 або порожні']].map(function(o){ return '<button type="button" class="'+(op===o[0]?'on':'')+'" data-tzop="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>':'')+
+    '<input class="search" id="tzfq" type="search" placeholder="Пошук значення" style="max-width:none;width:100%;margin-top:6px">'+
+    '<div class="mrow" style="justify-content:flex-start;margin:6px 0 0"><button type="button" class="lb" data-tzfall="1">Вибрати всі</button><button type="button" class="lb" data-tzfall="0">Зняти всі</button><span class="sub">'+plural(keys.length,'значення','значення','значень')+'</span></div>'+
+    '<div class="fvals" id="tzfv">'+tzFVals()+'</div>'+
+    '<div class="mrow"><button type="button" class="btn ghost" data-tzfreset="1">Скинути фільтр</button><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-m="tzfok">Застосувати</button></div>');
+}
+function tzFVals(){
+  var E=ST.tzFE; if(!E) return ''; var q=E.q.trim().toLowerCase(), ks=E.keys.filter(function(k){ return !q||k.toLowerCase().indexOf(q)>=0; });
+  var more=ks.length>400; ks=ks.slice(0,400);
+  return ks.map(function(k){ var on=!E.sel||!!E.sel[k]; var lab=k===''?'(порожні)':(E.c&&tzIsNum(E.c)&&!isNaN(Number(k))?fx(Number(k),2):k.replace(/^'/,''));
+    return '<label><input type="checkbox" class="ckb" data-tzfv="'+esc(k)+'"'+(on?' checked':'')+'> '+esc(lab)+'<small>'+int(E.cnt[k])+'</small></label>'; }).join('')+(more?'<p class="sub">Показано перші 400 — уточніть пошук.</p>':'');
+}
+function tzFOk(){
+  var E=ST.tzFE; if(!E) return; ST.tzF=ST.tzF||{};
+  if(E.op!=null&&E.op!==undefined&&E.op!==false&&E.opSet){ if(E.op) ST.tzF[E.id]={t:'num', op:E.op}; else delete ST.tzF[E.id]; }
+  else if(E.sel){ var n=Object.keys(E.sel).filter(function(k){ return E.sel[k]; }); if(n.length===E.keys.length||!n.length&&false) delete ST.tzF[E.id]; else { var m={}; n.forEach(function(k){ m[k]=1; }); ST.tzF[E.id]={t:'set', v:m}; } }
+  ST.tzlim=300; closeModal(); render();
+}
+function tzEdit(k, fld){
   var v=ST.GV&&ST.GV.by[k]; if(!v){ toast('Сорт не знайдено — оновіть сторінку.', true); return; }
   var o=v.ov||{}, val=function(x){ return x==null?'':String(x); }, e=v.e, sh=gvShort(v);
   ST.tzw={k:k, name:v.name, size:v.size, was:{f:val(o.f), o:val(o.o), d:val(o.d), m:val(o.m), p:val(o.p), b:val(o.b), n:val(o.n)}};
-  var fld=function(id,lab,cur,ph){ return '<label>'+lab+'<input class="inp" id="'+id+'" inputmode="numeric" maxlength="7" value="'+esc(cur)+'" placeholder="'+esc(ph)+'"></label>'; };
+  var inp=function(id,lab,cur,ph){ return '<label>'+lab+'<input class="inp" id="'+id+'" inputmode="numeric" maxlength="7" value="'+esc(cur)+'" placeholder="'+esc(ph)+'"></label>'; };
   modal('<h3>'+esc(v.name)+(v.size?' · '+esc(v.size):'')+'</h3><p class="sub" style="margin:0 0 6px">'+esc([v.cat, v.sups.map(function(x){ return x.n; }).join(', ')].filter(String).join(' · '))+' · замовили '+int(v.ord)+' · підтвердили '+int(v.conf)+' · гурт замовив '+int(v.sold)+' шт</p>'+
-    '<div class="hform">'+fld('tz_f','Florium, шт',val(o.f),'у Grow: '+int(v.flo))+fld('tz_o','OPT (гурт), шт',val(o.o),v.optSet?'у Grow: '+int(v.opt):'у Grow не розписано')+
-      fld('tz_d','DUTCH, шт',val(o.d),'у Grow: '+int(v.dutch))+fld('tz_m','Мікси, шт',val(o.m),'у Grow: '+int(v.mix))+fld('tz_p','Преміум, шт',val(o.p),'у Grow: '+int(v.prem))+
-      fld('tz_b','Дозамовити в Голландії, шт',e.b?String(e.b):'',sh?'не вистачає '+int(sh):'')+
+    '<div class="hform">'+inp('tz_f','Florium, шт',val(o.f),'у Grow: '+int(v.flo))+inp('tz_o','OPT (гурт), шт',val(o.o),v.optSet?'у Grow: '+int(v.opt):'у Grow не розписано')+
+      inp('tz_d','DUTCH, шт',val(o.d),'у Grow: '+int(v.dutch))+inp('tz_m','Мікси, шт',val(o.m),'у Grow: '+int(v.mix))+inp('tz_p','Преміум, шт',val(o.p),'у Grow: '+int(v.prem))+
+      inp('tz_b','Дозамовити в Голландії, шт',e.b?String(e.b):'',sh?'не вистачає '+int(sh):'')+
       '<label>Примітка<input class="inp" id="tz_n" maxlength="200" value="'+esc(o.n||'')+'"></label></div>'+
+    (v.nrows>1?'<p class="sub"><b>Дубль:</b> у «Розподілі» '+v.nrows+' рядки цього сорту й розміру ('+esc(v.sups.map(function(x){ return x.n; }).join(', '))+') — числа тут разом для всіх.</p>':'')+
     '<p class="sub">Тестовий режим: записується у вкладку «Склад і закупівля» таблиці Grow, кожна зміна — в «Історію змін». «Розподіл» не змінюється. Порожнє поле — як у Grow.</p>'+
     '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-m="tzok">Зберегти</button></div>');
+  if(fld){ var fe=$('tz_'+fld); if(fe){ fe.focus(); fe.select(); } }
 }
 function tzOk(){
   var w=ST.tzw; if(!w) return;
@@ -3928,6 +4031,8 @@ document.addEventListener('input', function(ev){ var id=ev.target.id;
 document.addEventListener('click', function(ev){
   var t=ev.target.closest('button,a[href^="#"]');
   if(!t){
+    var tde=ev.target.closest('td[data-tzedit]');
+    if(tde&&ST.route==='tzs'){ tzEdit(tde.getAttribute('data-tzedit'), tde.getAttribute('data-tzfld')||''); return; }
     var xc=ev.target.closest('[data-xc],[data-xo],[data-xv],[data-xh]');
     if(xc && !ev.target.closest('a,input,select,summary')){
       var kc=xc.getAttribute('data-xc'), ko=xc.getAttribute('data-xo'), kv=xc.getAttribute('data-xv'), kh=xc.getAttribute('data-xh');
@@ -3965,8 +4070,14 @@ document.addEventListener('click', function(ev){
   if((a=t.getAttribute('data-tzf'))){ ST.tzf=a; render(); return; }
   if((a=t.getAttribute('data-tzif'))){ ST.tzif=a; render(); return; }
   if((a=t.getAttribute('data-tznv'))){ ST.tznv=a; render(); return; }
-  if(t.hasAttribute('data-tzedit')){ tzEdit(t.getAttribute('data-tzedit')); return; }
-  if(t.hasAttribute('data-tzsupgo')){ ST.tzsup=t.getAttribute('data-tzsupgo'); ST.tzf='all'; go('tzs'); return; }
+  if(t.hasAttribute('data-tzedit')){ tzEdit(t.getAttribute('data-tzedit'), t.getAttribute('data-tzfld')||''); return; }
+  if(t.hasAttribute('data-tzsupgo')){ var sv0={}; sv0[t.getAttribute('data-tzsupgo')]=1; ST.tzF={}; ST.tzF['Постачальник']={t:'set', v:sv0}; ST.tzf='all'; ST.tzq=''; go('tzs'); return; }
+  if(t.hasAttribute('data-tzfo')){ tzFOpen(t.getAttribute('data-tzfo')); return; }
+  if((a=t.getAttribute('data-tzsort'))){ var E1=ST.tzFE; if(E1){ ST.tzSort={id:E1.id, dir:+a}; closeModal(); render(); } return; }
+  if(t.hasAttribute('data-tzop')){ var E2=ST.tzFE; if(E2){ E2.op=t.getAttribute('data-tzop'); E2.opSet=true; t.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b===t); }); } return; }
+  if((a=t.getAttribute('data-tzfall'))){ var E3=ST.tzFE; if(E3){ E3.sel={}; if(a==='1') E3.keys.forEach(function(k){ E3.sel[k]=1; }); var fv=$('tzfv'); if(fv) fv.innerHTML=tzFVals(); } return; }
+  if(t.hasAttribute('data-tzfreset')){ var E4=ST.tzFE; if(E4&&ST.tzF){ delete ST.tzF[E4.id]; if(ST.tzSort&&ST.tzSort.id===E4.id) ST.tzSort=null; } closeModal(); render(); return; }
+  if((a=t.getAttribute('data-tzcp'))){ tzColsPreset(a); return; }
   if(t.hasAttribute('data-stk')){ stkModal(t.getAttribute('data-stk')); return; }
   if((a=t.getAttribute('data-glink'))){ glinkModal(a); return; }
   if(t.hasAttribute('data-glset')){ glSet(t.getAttribute('data-glset'), t.getAttribute('data-glsize')||''); return; }
@@ -4069,6 +4180,8 @@ document.addEventListener('click', function(ev){
     else if(a==='pok') pickDone();
     else if(a==='stkok') stkOk();
     else if(a==='tzok') tzOk();
+    else if(a==='tzcolsok') tzColsOk();
+    else if(a==='tzfok') tzFOk();
     else if(a==='pmulti') pickMulti();
     else if(a==='bok') brakDone();
     else if(a==='sentok') sentOk();
@@ -4150,6 +4263,9 @@ document.addEventListener('click', function(ev){
     }
     else if(a==='buycsv') buyCSV();
     else if(a==='tzcsv') tzBuyCsv();
+    else if(a==='tzcols') tzColsModal();
+    else if(a==='tzfclear'){ ST.tzF={}; ST.tzSort=null; ST.tzq=''; ST.tzlim=300; render(); }
+    else if(a==='tzmore'){ ST.tzlim=(ST.tzlim||300)+500; render(); }
     else if(a==='tzfresh'){ ST.gwFresh=true; if(ST.GW) ST.GW.hist=null; route(); }
     else if(a==='csv'){
       var rows=[['Артикул','Назва','Фасування','Розмір','Замовили клієнти','Приїхало','Брак','Треба ще']];
@@ -4171,7 +4287,8 @@ document.addEventListener('input', function(ev){
   if(t.id==='sq'){ ST.sq=t.value; render(); return; }
   if(t.id==='bq'){ ST.bq=t.value; render(); return; }
   if(t.id==='bcat'){ ST.bcat=t.value; render(); return; }
-  if(/^(tzq|tzcat|tzsup|tznq|tznpk|tzncat|tznsup|tzhq)$/.test(t.id)){ ST[t.id]=t.value; render(); return; }
+  if(/^(tzq|tzcat|tzsup|tznq|tznpk|tzncat|tznsup|tzhq)$/.test(t.id)){ ST[t.id]=t.value; if(t.id==='tzq') ST.tzlim=300; render(); return; }
+  if(t.id==='tzfq'&&ST.tzFE){ ST.tzFE.q=t.value; var fv1=$('tzfv'); if(fv1) fv1.innerHTML=tzFVals(); return; }
   if(t.id==='aq'){ ST.aq=t.value; render(); return; }
   if(t.id==='pq'){ pickSearch(t.value); return; }
   if(t.id==='pqty'&&$('psel')) pickSelPaint();
@@ -4188,6 +4305,7 @@ document.addEventListener('change', function(ev){
   if((a=t.getAttribute('data-fullseason'))){ var fon=t.checked; t.checked=!fon; fullSeasonAsk(a, fon); return; }
   if((a=t.getAttribute('data-vs'))){ var ve=ST.vedit[a]||(ST.vedit[a]=vEditInit(a)); ve.status=t.value; return; }
   if(t.id==='bneed'){ ST.bneed=t.checked; render(); return; }
+  if(t.hasAttribute&&t.hasAttribute('data-tzfv')&&ST.tzFE){ var E5=ST.tzFE; if(!E5.sel){ E5.sel={}; E5.keys.forEach(function(k){ E5.sel[k]=1; }); } var k5=t.getAttribute('data-tzfv'); if(t.checked) E5.sel[k5]=1; else delete E5.sel[k5]; return; }
   if(t.id==='hord'){ ST.hx.ord=t.value; render(); return; }
   if(t.id==='hfrom'){ ST.hx.from=t.value; render(); return; }
   if(t.id==='hto'){ ST.hx.to=t.value; render(); return; }
