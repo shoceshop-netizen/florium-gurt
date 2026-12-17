@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3PyOndz/8XqmdRSykyT01t6TRZgUjdokNo/FtIK6ooQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YstAbDA0kylLhLvuky1F7aNu8vc6oy/be+Ku8YTm8hU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,7 +37,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:700;letter-spacing:-.01em}
 .tzg th .thf.on{color:var(--pink,#A3214F)}.tzg th .thf i{font-style:normal;font-size:10px;opacity:.6}
 .tzg td,.tzg th{white-space:nowrap}.tzg td.tzw{white-space:normal;min-width:180px;max-width:320px}.tzg td,.tzg th{padding:6px 10px;font-size:13px;line-height:1.35}.tzg td .sub{display:block;font-size:11px}.tzg td.art{font-variant-numeric:tabular-nums;color:var(--ink2)}
 .tzg .stk{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 #E3E8E0}.tzg thead .stk{z-index:3;background:#F3F5F1}
-.tzg td.ed{cursor:pointer}.tzg .tzb{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}.tzg .tzb:hover{border-color:var(--green);color:var(--green)}.tzg td.ed:hover{background:#FFF4F8}
+.tzg td.ed{cursor:pointer}.tzg th .thx{border:0;background:none;font:inherit;font-size:15px;line-height:1;color:var(--muted);padding:0 2px;margin-left:6px;cursor:pointer;opacity:0}.tzg th:hover .thx,.tzg th .thx:focus-visible{opacity:.75}.tzg th .thx:hover{opacity:1;color:var(--no)}@media (hover:none){.tzg th .thx{opacity:.55}}.tzg .tzb{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink2)}.tzg .tzb:hover{border-color:var(--green);color:var(--green)}.tzg td.ed:hover{background:#FFF4F8}
 .fchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.fchip{border:1px solid #F3C3D4;background:#FFF4F8;color:#7A1838;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .fvals{max-height:46vh;overflow:auto;border:1px solid var(--line,#E3E8E0);border-radius:10px;padding:6px 10px;margin:8px 0}.fvals label{display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:500}
 .fvals label small{margin-left:auto;color:var(--ink2,#5B6B60)}.colsl{columns:2;column-gap:18px}.colsl label{display:flex;gap:8px;align-items:center;padding:4px 0;break-inside:avoid}
@@ -3565,7 +3565,7 @@ var TZMAIN=['Ящик','ДГ','Категорія','Назва','Розмір','
 function tzColsAll(){ var G=ST.GV; return G.head.map(function(h,i){ return {id:h||('#'+i), label:h||('Стовпець '+(i+1)), i:i}; }).concat(TZX.map(function(x){ return {id:x[0], label:x[1], x:x[0]}; })); }
 function tzColsVis(){   /* за замовчуванням — усі стовпці «Розподілу», як у Grow; пам’ятаємо СХОВАНІ, тож нові стовпці Grow з’являться самі */
   if(!ST.tzhide){ try{ var sv=JSON.parse(localStorage.getItem('tz_hide_v2')||'null'); if(Array.isArray(sv)) ST.tzhide=sv; }catch(e){} }
-  var hide=ST.tzhide||['_who'], all=tzColsAll(), vis=all.filter(function(c){ return hide.indexOf(c.id)<0; });
+  var hide=ST.tzhide||[], all=tzColsAll(), vis=all.filter(function(c){ return hide.indexOf(c.id)<0; });
   return vis.length?vis:all;
 }
 function tzColsSave(a){ var hide=tzColsAll().map(function(c){ return c.id; }).filter(function(id){ return a.indexOf(id)<0; }); ST.tzhide=hide; try{ localStorage.setItem('tz_hide_v2', JSON.stringify(hide)); }catch(e){} }
@@ -3597,6 +3597,7 @@ function viewTzs(){
   if(G.missing.length) h+='<div class="note" style="border-color:#F5C2C7;background:#FFF5F5">У «Розподілі» не знайшов колонок: '+esc(G.missing.join(', '))+'.</div>';
   h+='<div class="toolbar"><input class="search" id="tzq" type="search" placeholder="Пошук у всіх стовпцях" value="'+esc(ST.tzq||'')+'">'+
     '<button type="button" class="btn sm ghost" data-act="tzcols">Стовпці · '+cols.length+'</button>'+
+    (tzColsAll().length>cols.length?'<button type="button" class="btn sm ghost" data-act="tzshowall" title="Повернути всі сховані стовпці">Показати сховані · '+(tzColsAll().length-cols.length)+'</button>':'')+
     tzChips(TZF,f,'data-tzf',function(x){ return base.filter(function(r){ return tzf(byk[r[0]],x); }).length; })+'</div>';
   var fk=Object.keys(F);
   if(fk.length||ST.tzSort) h+='<div class="fchips">'+fk.map(function(id){ var c=tzColsAll().filter(function(x){ return x.id===id; })[0], ff=F[id];
@@ -3604,11 +3605,11 @@ function viewTzs(){
       return '<button type="button" class="fchip" data-tzfo="'+esc(id)+'">'+esc(c?c.label:id)+': '+esc(t)+' ▾</button>'; }).join('')+
     (ST.tzSort?'<span class="fchip">сортування: '+esc((tzColsAll().filter(function(c){ return c.id===ST.tzSort.id; })[0]||{}).label||'')+(ST.tzSort.dir>0?' ↑':' ↓')+'</span>':'')+
     '<button type="button" class="lb" data-act="tzfclear">Скинути фільтри</button></div>';
-  h+='<p class="sub" style="margin:0 0 8px">'+plural(list.length,'рядок','рядки','рядків')+' з '+int(G.rows.length)+' · натисніть на назву стовпця, щоб фільтрувати чи сортувати; число Florium / OPT / DUTCH / Мікси / Преміум — щоб змінити</p>';
+  h+='<p class="sub" style="margin:0 0 8px">'+plural(list.length,'рядок','рядки','рядків')+' з '+int(G.rows.length)+' · натисніть на назву стовпця, щоб фільтрувати чи сортувати; × біля назви — сховати стовпець; число Florium / OPT / DUTCH / Мікси / Преміум — щоб змінити</p>';
   var lim=ST.tzlim||300, total=list.length, more=total>lim; list=list.slice(0,lim);
   var nameId=(cols.filter(function(c){ return tzRole(c)==='name'; })[0]||{}).id;
   h+='<div class="box tzg tt-no"><table class="gtab tzt"><thead><tr>'+cols.map(function(c){ var on=!!F[c.id]||(ST.tzSort&&ST.tzSort.id===c.id);
-      return '<th class="'+(tzIsNum(c)?'num':'')+(c.id===nameId?' stk':'')+'"><button type="button" class="thf'+(on?' on':'')+'" data-tzfo="'+esc(c.id)+'">'+esc(c.label)+'<i>▾</i></button></th>'; }).join('')+'<th></th></tr></thead><tbody>'+
+      return '<th class="'+(tzIsNum(c)?'num':'')+(c.id===nameId?' stk':'')+'"><button type="button" class="thf'+(on?' on':'')+'" data-tzfo="'+esc(c.id)+'">'+esc(c.label)+'<i>▾</i></button><button type="button" class="thx" data-tzhide="'+esc(c.id)+'" title="Сховати стовпець" aria-label="Сховати стовпець '+esc(c.label)+'">×</button></th>'; }).join('')+'<th></th></tr></thead><tbody>'+
     list.map(function(r){ var v=byk[r[0]], e=v.e, first=v.first===G.rows.indexOf(r);
       return '<tr>'+cols.map(function(c){ var x=tzCell(r,c), role=tzRole(c), ek=TZEDR[role], cls=(tzIsNum(c)?'num':'')+(c.id===nameId?' stk':'')+((role==='name'||role==='fname'||role==='note'||c.x==='_note')?' tzw':'')+(/^(box|dg|fsku)$/.test(role)?' art':'');
         if(ek){ var set=e['s'+ek]&&first, cur=set?e[ek]:x;
@@ -3633,6 +3634,11 @@ function tzColsModal(){
 function tzColsPreset(p){ var box=$('tzcl'); if(!box) return; box.querySelectorAll('input').forEach(function(i){ i.checked=p==='all'?true:p==='none'?false:TZMAIN.indexOf(i.value)>=0||(i.value.indexOf('Замовили')===0); }); }
 function tzColsOk(){ var box=$('tzcl'); if(!box) return; var a=[].slice.call(box.querySelectorAll('input:checked')).map(function(i){ return i.value; });
   if(!a.length){ toast('Виберіть хоча б один стовпець.', true); return; } tzColsSave(a); closeModal(); render(); }
+function tzHideCol(id){ var vis=tzColsVis().map(function(c){ return c.id; }).filter(function(x){ return x!==id; });
+  if(!vis.length){ toast('Має лишитися хоча б один стовпець.', true); return; }
+  var c=tzColsAll().filter(function(x){ return x.id===id; })[0]; tzColsSave(vis); if(ST.tzSort&&ST.tzSort.id===id) ST.tzSort=null;
+  closeModal(); render(); toast('Сховано «'+(c?c.label:id)+'». Повернути — «Показати сховані» або «Стовпці».'); }
+function tzShowAll(){ ST.tzhide=[]; try{ localStorage.setItem('tz_hide_v2','[]'); }catch(e){} render(); }
 function tzFOpen(id){
   var c=tzColsAll().filter(function(x){ return x.id===id; })[0]; if(!c) return;
   var cur=(ST.tzF||{})[id], num=tzIsNum(c), cnt={}, keys=[];
@@ -3644,7 +3650,7 @@ function tzFOpen(id){
   ST.tzFE={id:id, c:c, keys:keys, cnt:cnt, sel:cur&&cur.t==='set'?Object.assign({},cur.v):null, q:''};
   var op=cur&&cur.t==='num'?cur.op:'';
   modal('<h3>'+esc(c.label)+'</h3>'+
-    '<div class="mrow" style="justify-content:flex-start;margin:0 0 6px"><button type="button" class="btn sm ghost" data-tzsort="1">Сортувати А→Я / 0→9</button><button type="button" class="btn sm ghost" data-tzsort="-1">Я→А / 9→0</button></div>'+
+    '<div class="mrow" style="justify-content:flex-start;margin:0 0 6px"><button type="button" class="btn sm ghost" data-tzsort="1">Сортувати А→Я / 0→9</button><button type="button" class="btn sm ghost" data-tzsort="-1">Я→А / 9→0</button><button type="button" class="btn sm ghost" data-tzhide="'+esc(id)+'">Сховати стовпець</button></div>'+
     (num?'<div class="seg" style="margin:6px 0">'+[['','Усі'],['ne','Не порожні'],['e','Порожні'],['gt0','Більше 0'],['eq0','0 або порожні']].map(function(o){ return '<button type="button" class="'+(op===o[0]?'on':'')+'" data-tzop="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>':'')+
     '<input class="search" id="tzfq" type="search" placeholder="Пошук значення" style="max-width:none;width:100%;margin-top:6px">'+
     '<div class="mrow" style="justify-content:flex-start;margin:6px 0 0"><button type="button" class="lb" data-tzfall="1">Вибрати всі</button><button type="button" class="lb" data-tzfall="0">Зняти всі</button><span class="sub">'+plural(keys.length,'значення','значення','значень')+'</span></div>'+
@@ -4072,6 +4078,7 @@ document.addEventListener('click', function(ev){
   if((a=t.getAttribute('data-tznv'))){ ST.tznv=a; render(); return; }
   if(t.hasAttribute('data-tzedit')){ tzEdit(t.getAttribute('data-tzedit'), t.getAttribute('data-tzfld')||''); return; }
   if(t.hasAttribute('data-tzsupgo')){ var sv0={}; sv0[t.getAttribute('data-tzsupgo')]=1; ST.tzF={}; ST.tzF['Постачальник']={t:'set', v:sv0}; ST.tzf='all'; ST.tzq=''; go('tzs'); return; }
+  if(t.hasAttribute('data-tzhide')){ tzHideCol(t.getAttribute('data-tzhide')); return; }
   if(t.hasAttribute('data-tzfo')){ tzFOpen(t.getAttribute('data-tzfo')); return; }
   if((a=t.getAttribute('data-tzsort'))){ var E1=ST.tzFE; if(E1){ ST.tzSort={id:E1.id, dir:+a}; closeModal(); render(); } return; }
   if(t.hasAttribute('data-tzop')){ var E2=ST.tzFE; if(E2){ E2.op=t.getAttribute('data-tzop'); E2.opSet=true; t.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b===t); }); } return; }
@@ -4264,6 +4271,7 @@ document.addEventListener('click', function(ev){
     else if(a==='buycsv') buyCSV();
     else if(a==='tzcsv') tzBuyCsv();
     else if(a==='tzcols') tzColsModal();
+    else if(a==='tzshowall') tzShowAll();
     else if(a==='tzfclear'){ ST.tzF={}; ST.tzSort=null; ST.tzq=''; ST.tzlim=300; render(); }
     else if(a==='tzmore'){ ST.tzlim=(ST.tzlim||300)+500; render(); }
     else if(a==='tzfresh'){ ST.gwFresh=true; if(ST.GW) ST.GW.hist=null; route(); }
