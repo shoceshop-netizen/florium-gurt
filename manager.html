@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YQa1YlT1Q58WdwTq8lIOfH0oBt38yDED2T1vqA/aYHA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dltcABs3J1WX0MZk8iPeunbR1fzfxqwJdflAdKOmBTw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4209,11 +4209,21 @@ function prSave(part,row,ci,val,was){
 }
 function prIdle(){ setTimeout(function(){ if(!ST.prIn&&!ST.prSaving&&ST.prDirty&&ST.route==='tzn'){ ST.prDirty=false; render(); } }, 250); }
 /* позначка «змінити в адмінці» і перекидання з Florium на OPT (у «Сортах») */
+/* ✓ «змінено в адмінці»: одним кліком, без питань (18.12.2026) — у таблиці змінюється одразу, запис іде у фоні; якщо не вдалось — повертаємо, як було */
+function tzLocal(k, vals){ var g=ST.GW&&ST.GW.grid; if(!g||!ST.GV) return; var R=ST.GV.R, rows=g.rows.filter(function(r){ return r[0]===k; }); if(!rows.length) return;
+  Object.keys(vals).forEach(function(fl){ var val=vals[fl]; if(val==null) return; var role={f:'flo',o:'opt',d:'dutch',m:'mix',p:'prem'}[fl], ci=R[role]; if(ci==null||ci<0) return;
+    if(fl==='o') rows.slice(1).forEach(function(r){ if(r[ci+1]===''||r[ci+1]==null) r[ci+1]=0; });
+    var rest=rows.slice(1).reduce(function(t,r){ return t+gN(r[ci+1]); },0); rows[0][ci+1]=Math.max(0, val-rest);
+    if(g.ov&&g.ov[k]) g.ov[k][fl]=''; });
+  ST.GV=gwBuild(g); }
 function tzAdm(k){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e, F=tzFlo(v); if(!F||!F.need){ toast('Тут нічого міняти в адмінці — оновіть сторінку.', true); return; }
-  confirmBox('В адмінці вже '+int(F.t)+' шт Florium?', esc(v.name+(v.size?' '+v.size:''))+': Florium '+int(F.f)+' → <b>'+int(F.t)+'</b> ('+tzSg(F.t-F.f)+').<br><span class="sub">'+esc(tzFloWhy(v,F))+'</span>'+
-    (F.optUp!=null?'<br>OPT '+(F.oSet?int(F.ob):'—')+' → '+int(F.optUp)+(F.oe>F.ob?' (стільки гурт уже продав)':'')+'.':'')+'<br>Після «Так» це запишеться в «Розподіл», а позначка зникне.', 'Так, змінено', function(){
-    api('m.stkadm',{lite:1, name:v.name, size:v.size, to:F.t, was:{f:F.f, o:e.oset?e.o:'', d:e.d, m:e.m, p:e.p}}).then(function(j){ if(j.groups&&ST.G) setGrow(j, ST.G.cat); else if(j.lite) ST.Gold=true; closeModal(); toast('Записано: Florium '+int(F.t)+'.'); if(ST.GW) ST.GW.hist=null; ST.gwFresh=true; route(); }).catch(function(x){ fail(x); }); });
+  var d={lite:1, name:v.name, size:v.size, to:F.t, was:{f:F.f, o:e.oset?e.o:'', d:e.d, m:e.m, p:e.p}}, lv={f:F.t}; if(F.optUp!=null) lv.o=F.optUp;
+  tzLocal(k, lv); render(); toast('Florium '+int(F.t)+' — записую в «Розподіл»…');
+  ST.tzSaving=(ST.tzSaving||0)+1;
+  ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkadm', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null;
+      toast('Записано: Florium '+int(F.t)+(F.optUp!=null?', OPT '+int(F.optUp):'')+' — змінено в адмінці.'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
+    .catch(function(e){ ST.tzSaving--; fail(e); ST.gwFresh=true; route(); });
 }
 function tzMove(k,n){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e;
