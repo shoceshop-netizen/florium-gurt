@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PoPvEsyqm0MAJE4/uVZeMDav53lrMum95L5VnM98GCI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jFOqNCvw0x1S2To31iJCJWATMT8zVzAKygSnl30eM0Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3640,7 +3640,7 @@ function viewTzs(){
         if(dn&&TZSUMR[role]) return '<td class="'+cls+' dupx" title="Дубль: ця кількість уже входить у «разом» у першому рядку цього сорту">'+(x===''||x==null?'':fx(x,0))+'</td>';
         if(dup&&first&&TZSUMR[role]&&!ek){ var tv=tzDupSum(v,c); return '<td class="'+cls+' dups" title="Разом по '+v.nrows+' постачальниках: '+esc(tzDupParts(v,c))+'"><b>'+(tv===''?'':fx(tv,0))+'</b></td>'; }
         if(ek){ var set=e['s'+ek]&&first, cur=set?e[ek]:(dup&&first?tzDupSum(v,c):x), FN=ek==='f'&&first?tzFlo(v):null; if(FN&&!FN.need) FN=null;
-          return '<td class="'+cls+' ed'+(set?' ovrc':'')+(FN?' fneed':'')+'" data-tzedit="'+esc(r[0])+'" data-tzfld="'+ek+'" title="'+(FN?esc('Зараз в адмінці '+int(FN.f)+', треба '+int(FN.t)+': '+tzFloWhy(v,FN)+'. Коли Настя змінить в адмінці — натисніть ✓ тут. Щоб змінити саме число — клацніть по клітинці.'):'Клацніть і впишіть число')+'">'+(set?'<b class="ovr">'+fx(cur,0)+'</b>'+(FN?'':v.nrows>1?'<span class="sub" title="разом на '+v.nrows+' рядки">×'+v.nrows+'</span>':'<span class="sub" title="у Grow '+fx(x===''?0:x,0)+'">Grow '+fx(x===''?0:x,0)+'</span>'):((dup&&first?cur:x)===''?(FN?'0':'<span class="zz">·</span>'):fx(dup&&first?cur:x,2)))+(FN?'<span class="ftg">→ '+int(FN.t)+'</span><button type="button" class="tzb tzok tzokf" data-tzadm="'+esc(r[0])+'" title="Настя вже змінила в адмінці на '+int(FN.t)+' — записати в «Розподіл»" aria-label="Вже змінено в адмінці">✓</button>':'')+(dup&&first&&!set&&!FN&&cur!==''&&cur!=null?'<span class="sub" title="'+esc(tzDupParts(v,c))+'">разом</span>':'')+'</td>'; }
+          return '<td class="'+cls+' ed'+(set?' ovrc':'')+(FN?' fneed':'')+'" data-tzedit="'+esc(r[0])+'" data-tzfld="'+ek+'" title="'+(FN?esc('Зараз в адмінці '+int(FN.f)+', треба '+int(FN.t)+': '+tzFloWhy(v,FN)+'. Коли Настя змінить в адмінці: клацніть по клітинці — там уже буде '+int(FN.t)+', Enter — записати (або ✓ поруч).'):'Клацніть і впишіть число')+'">'+(set?'<b class="ovr">'+fx(cur,0)+'</b>'+(FN?'':v.nrows>1?'<span class="sub" title="разом на '+v.nrows+' рядки">×'+v.nrows+'</span>':'<span class="sub" title="у Grow '+fx(x===''?0:x,0)+'">Grow '+fx(x===''?0:x,0)+'</span>'):((dup&&first?cur:x)===''?(FN?'0':'<span class="zz">·</span>'):fx(dup&&first?cur:x,2)))+(FN?'<span class="ftg">→ '+int(FN.t)+'</span><button type="button" class="tzb tzok tzokf" data-tzadm="'+esc(r[0])+'" title="Настя вже змінила в адмінці на '+int(FN.t)+' — записати в «Розподіл»" aria-label="Вже змінено в адмінці">✓</button>':'')+(dup&&first&&!set&&!FN&&cur!==''&&cur!=null?'<span class="sub" title="'+esc(tzDupParts(v,c))+'">разом</span>':'')+'</td>'; }
         if(role==='sold'){ var shv=gvShort(v); return '<td class="'+cls+'">'+(x===''?'<span class="zz">·</span>':fx(x,0))+(shv&&first?'<span class="sub r">не вистачає '+int(shv)+'</span>':'')+'</td>'; }
         if(c.x==='_adm'){ var FA=first?tzFlo(v):null, DO=first?tzDist(v):null, ovh=DO&&DO.over?'<span class="dovb" title="'+esc(tzDistMsg(v,DO))+'">не вміщається '+int(DO.rest)+' &gt; '+int(DO.cap)+'</span>':'';
           if(!FA||!FA.need) return '<td class="'+cls+(ovh?' adm':'')+'"'+(ovh?' title="'+esc(tzDistMsg(v,DO))+'"':'')+'>'+ovh+'</td>';
@@ -3820,16 +3820,18 @@ function tzInline(td){
   var k=td.getAttribute('data-tzedit'), fl=td.getAttribute('data-tzfld'), v=ST.GV&&ST.GV.by[k]; if(!v||!TZFLN[fl]) return;
   if(ST.tzIn) tzInEnd(false);
   var o=v.ov||{}, cur=o[fl]==null?'':String(o[fl]), e=v.e, shown=(td.textContent||'').trim(), init=fl==='n'?cur:cur!==''?cur:(shown===''||shown==='·'||fl==='b'&&!(e.b>0))?'':String(e[fl]==null?'':e[fl]);
-  ST.tzIn={td:td, k:k, fl:fl, init:init, cur:cur, html:td.innerHTML};
+  /* Florium, який треба змінити в адмінці: у клітинці одразу число, на яке змінити (Enter — записати; клік повз — нічого не змінює) */
+  var FP=fl==='f'?tzFlo(v):null, pre=FP&&FP.need?String(FP.t):null;
+  ST.tzIn={td:td, k:k, fl:fl, init:init, cur:cur, html:td.innerHTML, pre:pre};
   td.classList.add('editing');
-  td.innerHTML='<input class="tzin'+(fl==='n'?' tl':'')+'" '+(fl==='n'?'maxlength="200"':'inputmode="numeric" maxlength="7"')+' autocomplete="off" value="'+esc(init)+'" aria-label="'+esc(v.name+' '+(v.size||'')+': '+({f:'Florium',o:'OPT',d:'DUTCH',m:'Мікси',p:'Преміум',b:'Дозамовити',n:'Примітка'})[fl])+'">';
+  td.innerHTML='<input class="tzin'+(fl==='n'?' tl':'')+'" '+(fl==='n'?'maxlength="200"':'inputmode="numeric" maxlength="7"')+' autocomplete="off" value="'+esc(pre!=null?pre:init)+'" aria-label="'+esc(v.name+' '+(v.size||'')+': '+({f:'Florium',o:'OPT',d:'DUTCH',m:'Мікси',p:'Преміум',b:'Дозамовити',n:'Примітка'})[fl])+'">';
   var inp=td.firstChild; inp.focus(); inp.select();
   inp.addEventListener('keydown', function(ev){
     if(ev.key==='Escape'){ ev.preventDefault(); ev.stopPropagation(); tzInEnd(false); return; }
     var mv=ev.key==='Enter'||ev.key==='ArrowDown'?'down':ev.key==='ArrowUp'?'up':ev.key==='Tab'?(ev.shiftKey?'left':'right'):'';
     if(mv){ ev.preventDefault(); ev.stopPropagation(); var nx=tzInNext(td, mv); tzInEnd(true); if(nx) tzInline(nx); }
   });
-  inp.addEventListener('blur', function(){ setTimeout(function(){ if(ST.tzIn&&ST.tzIn.td===td) tzInEnd(true); }, 0); });
+  inp.addEventListener('blur', function(){ setTimeout(function(){ var S=ST.tzIn; if(S&&S.td===td) tzInEnd(!(S.pre!=null&&inp.value.replace(/[\s\u00a0]/g,'')===S.pre)); }, 0); });
 }
 function tzInNext(td, mv){
   var tr=td.parentNode, fl=td.getAttribute('data-tzfld');
@@ -3848,10 +3850,12 @@ function tzInEnd(save){
   td.innerHTML=S.fl==='n'?esc(val):'<b class="ovr">'+(val===''?'…':fx(+val,0))+'</b>'; td.classList.add('saving'); if(S.fl!=='n') td.classList.add('ovrc');
   /* одразу запам’ятовуємо локально (щоб наступна зміна того ж сорту не вважалась «чужою»), а запити йдуть по черзі */
   var g=ST.GW&&ST.GW.grid; if(g){ var ov=g.ov||(g.ov={}), r=ov[S.k]||(ov[S.k]={}); r[S.fl]=S.fl==='n'?val:val===''?'':+val; r.w=ST.name||''; ST.GV=gwBuild(g); }
-  var d={name:v.name, size:v.size, was:{}}; d.was[S.fl]='fodmp'.indexOf(S.fl)>=0?S.init:S.cur; d[TZFLN[S.fl]]=val;
+  var d={name:v.name, size:v.size, was:{}}, call='m.stkset'; d.was[S.fl]='fodmp'.indexOf(S.fl)>=0?S.init:S.cur; d[TZFLN[S.fl]]=val;
+  /* вписали саме те число, на яке кабінет радив змінити Florium, — це «змінено в адмінці» (як ✓: історія, OPT = продане гуртом, якщо треба) */
+  if(S.fl==='f'&&S.pre!=null&&val===S.pre){ var FA=tzFlo(v); if(FA&&FA.need&&String(FA.t)===val){ var E=v.e; d={name:v.name, size:v.size, to:FA.t, was:{f:FA.f, o:E.oset?E.o:'', d:E.d, m:E.m, p:E.p}}; call='m.stkadm'; } }
   ST.tzSaving=(ST.tzSaving||0)+1;
-  ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', Object.assign({lite:1}, d)); }).then(function(j){
-    ST.tzSaving--; if(j&&j.groups&&ST.G) setGrow(j, ST.G.cat); if(ST.GW) ST.GW.hist=null; if('fodmp'.indexOf(S.fl)>=0) ST.tzNeedFresh=true; ST.tzDirty=true; if(ST.tzOverMsg){ toast(ST.tzOverMsg[0], ST.tzOverMsg[1]); ST.tzOverMsg=''; } tzInIdle();
+  ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api(call, Object.assign({lite:1}, d)); }).then(function(j){
+    ST.tzSaving--; if(j&&j.groups&&ST.G) setGrow(j, ST.G.cat); if(ST.GW) ST.GW.hist=null; if('fodmp'.indexOf(S.fl)>=0) ST.tzNeedFresh=true; ST.tzDirty=true; if(call==='m.stkadm'){ ST.tzOverMsg=''; toast('Записано: Florium '+fx(+val,0)+' — змінено в адмінці.'); } if(ST.tzOverMsg){ toast(ST.tzOverMsg[0], ST.tzOverMsg[1]); ST.tzOverMsg=''; } tzInIdle();
   }).catch(function(e){ ST.tzSaving--; fail(e); ST.gwFresh=true; ST.tzIn=null; route(); });
 }
 function tzInIdle(){ setTimeout(function(){ if(!ST.tzIn&&!ST.tzSaving&&ST.tzDirty&&ST.route==='tzs'){ ST.tzDirty=false; if(ST.tzNeedFresh){ ST.tzNeedFresh=false; ST.gwFresh=true; route(); } else render(); } }, 250); }
