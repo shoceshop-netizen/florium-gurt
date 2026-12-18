@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xPKJQ5pgkThkq6l/fu/EvR+TFBNjGA6cq4/GrJ0Joa0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zcwoureykDkpLgVea5id0u2mcxPo7kQWcEgJPXxfl1o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3578,8 +3578,16 @@ function tzVname(v){
     (v.skus.length||v.fsku.length?'<span class="sub">'+(v.skus.length?'арт. '+esc(v.skus.join(', ')):'')+(v.fsku.length?(v.skus.length?' · ':'')+'florium.ua '+esc(v.fsku.join(', ')):'')+'</span>':'');
 }
 function tzNum(cur, grow, set){ return '<b'+(set?' class="ovr"':'')+'>'+int(cur)+'</b>'+(set&&cur!==grow?'<span class="sub">у Grow '+int(grow)+'</span>':''); }
-var TZF=[['all','Усі'],['over','Розподіл більший',' c-no'],['truck','Приїхало інакше',' c-wait'],['adm','Змінити в адмінці',' c-wait'],['conf','Не все підтверджено'],['short','Не вистачає гурту',' c-no'],['buy','Дозамовлено'],['edit','Змінено в кабінеті']];
-function tzf(v,f){ if(f==='over') return tzDist(v).over; if(f==='truck') return !!tzDist(v).truck; if(f==='adm'){ var F=tzFlo(v); return !!(F&&F.need); } if(f==='conf') return v.ord>0&&v.conf<v.ord; if(f==='short') return gvShort(v)>0; if(f==='buy') return v.e.b>0; if(f==='edit') return !!v.ov; if(f==='site') return v.cat==='Тільки сайт'; return true; }
+var TZF=[['all','Усі'],['need','Треба щось змінити',' c-wait'],['over','Розподіл більший',' c-no'],['truck','Приїхало інакше',' c-wait'],['adm','Змінити в адмінці',' c-wait'],['conf','Не все підтверджено'],['short','Не вистачає гурту',' c-no'],['buy','Дозамовлено'],['edit','Змінено в кабінеті']];
+/* що в сорті треба змінити — по стовпцях (для фільтра «Лише те, що треба змінити» і кнопки «Треба щось змінити»):
+   Florium — змінити в адмінці; OPT — гурт продав більше (або OPT уже піднято за продажами); DUTCH, Мікси, Преміум — не вміщається;
+   ФУРИ — приїхало інакше; Формула — не вистачає гурту */
+function tzNeeds(v){ if(v._nd&&v._nd.at===ST.GV) return v._nd; var F=tzFlo(v), D=tzDist(v);
+  var n={at:ST.GV, flo:!!(F&&F.need), opt:!!(F&&F.sold>F.ob)||!!(v.ov&&v.ov.u!==''&&v.ov.u!=null), dist:!!D.over, fury:!!D.truck, sold:gvShort(v)>0};
+  n.any=n.flo||n.opt||n.dist||n.fury||n.sold; v._nd=n; return n; }
+function tzNeedCol(r, c){ var v=ST.GV.by[r[0]]; if(!v) return false; var n=tzNeeds(v), role=tzRole(c);
+  if(role==='flo'||c.x==='_adm') return n.flo; if(role==='opt') return n.opt; if(role==='dutch'||role==='mix'||role==='prem') return n.dist; if(role==='fury') return n.fury; if(role==='sold') return n.sold; return n.any; }
+function tzf(v,f){ if(f==='need') return tzNeeds(v).any; if(f==='over') return tzDist(v).over; if(f==='truck') return !!tzDist(v).truck; if(f==='adm'){ var F=tzFlo(v); return !!(F&&F.need); } if(f==='conf') return v.ord>0&&v.conf<v.ord; if(f==='short') return gvShort(v)>0; if(f==='buy') return v.e.b>0; if(f==='edit') return !!v.ov; if(f==='site') return v.cat==='Тільки сайт'; return true; }
 /* стовпці: усі колонки «Розподілу» в порядку Grow + три кабінетні */
 var TZX=[['_adm','Змінити в адмінці'],['_buy','Дозамовити (кабінет)'],['_note','Примітка (кабінет)'],['_who','Змінив (кабінет)']];
 var TZEDR={flo:'f', opt:'o', dutch:'d', mix:'m', prem:'p'};
@@ -3601,6 +3609,7 @@ function tzIsNum(c){ if(c.x) return c.x==='_buy'; if(/^(Ящик|ДГ|Флорі
 function tzPass(r){
   var F=ST.tzF||{}, all=tzColsAll();
   for(var id in F){ var c=all.filter(function(x){ return x.id===id; })[0]; if(!c) continue; var f=F[id], x=tzCell(r,c);
+    if(f.t==='need'){ if(!tzNeedCol(r, c)) return false; continue; }
     if(f.t==='set'){ if(!f.v[String(x==null?'':x)]) return false; }
     else if(f.t==='num'){ var n=typeof x==='number'?x:null;
       if(f.op==='ne'&&(x===''||x==null)) return false; if(f.op==='e'&&!(x===''||x==null)) return false;
@@ -3624,7 +3633,7 @@ function viewTzs(){
   h+=tzViewsRow(cols);
   var fk=Object.keys(F);
   if(fk.length||ST.tzSort) h+='<div class="fchips">'+fk.map(function(id){ var c=tzColsAll().filter(function(x){ return x.id===id; })[0], ff=F[id];
-      var t=ff.t==='set'?Object.keys(ff.v).length+' знач.':({ne:'не порожні',e:'порожні',gt0:'більше 0',eq0:'0 або порожні'})[ff.op];
+      var t=ff.t==='need'?'треба змінити':ff.t==='set'?Object.keys(ff.v).length+' знач.':({ne:'не порожні',e:'порожні',gt0:'більше 0',eq0:'0 або порожні'})[ff.op];
       return '<button type="button" class="fchip" data-tzfo="'+esc(id)+'">'+esc(c?c.label:id)+': '+esc(t)+' ▾</button>'; }).join('')+
     (ST.tzSort?'<span class="fchip">сортування: '+esc((tzColsAll().filter(function(c){ return c.id===ST.tzSort.id; })[0]||{}).label||'')+(ST.tzSort.dir>0?' ↑':' ↓')+'</span>':'')+
     '<button type="button" class="lb" data-act="tzfclear">Скинути фільтри</button></div>';
@@ -3807,8 +3816,10 @@ function tzFOpen(id){
   rows.forEach(function(r){ var x=tzCell(r,c), k=String(x==null?'':x); if(!(k in cnt)){ cnt[k]=0; keys.push(k); } cnt[k]++; });
   keys.sort(function(a,b){ if(a==='') return 1; if(b==='') return -1; var na=Number(a), nb=Number(b); if(num&&!isNaN(na)&&!isNaN(nb)) return na-nb; return a.localeCompare(b,'uk'); });
   ST.tzFE={id:id, c:c, keys:keys, cnt:cnt, sel:cur&&cur.t==='set'?Object.assign({},cur.v):null, q:''};
-  var op=cur&&cur.t==='num'?cur.op:'';
+  var op=cur&&cur.t==='num'?cur.op:'', nn=rows.filter(function(r){ return tzNeedCol(r, c); }).length, isNeed=cur&&cur.t==='need';
+  var role=tzRole(c), nlab=role==='flo'||c.x==='_adm'?'Florium треба змінити в адмінці':role==='opt'?'OPT: гурт продав більше / уже піднято':role==='dutch'||role==='mix'||role==='prem'?'Розподіл не вміщається':role==='fury'?'Фура привезла інакше':role==='sold'?'Не вистачає гурту':'Будь-що треба змінити';
   modal('<h3>'+esc(c.label)+'</h3>'+
+    '<div class="mrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="btn sm'+(isNeed?'':' ghost')+'" data-tzneed="1"'+(nn?'':' disabled')+'>Лише те, що треба змінити · '+int(nn)+'</button><span class="sub">'+esc(nlab)+'</span></div>'+
     '<div class="mrow" style="justify-content:flex-start;margin:0 0 6px"><button type="button" class="btn sm ghost" data-tzsort="1">Сортувати А→Я / 0→9</button><button type="button" class="btn sm ghost" data-tzsort="-1">Я→А / 9→0</button><button type="button" class="btn sm ghost" data-tzhide="'+esc(id)+'">Сховати стовпець</button></div>'+
     (num?'<div class="seg" style="margin:6px 0">'+[['','Усі'],['ne','Не порожні'],['e','Порожні'],['gt0','Більше 0'],['eq0','0 або порожні']].map(function(o){ return '<button type="button" class="'+(op===o[0]?'on':'')+'" data-tzop="'+o[0]+'">'+o[1]+'</button>'; }).join('')+'</div>':'')+
     '<input class="search" id="tzfq" type="search" placeholder="Пошук значення" style="max-width:none;width:100%;margin-top:6px">'+
@@ -4451,6 +4462,7 @@ document.addEventListener('click', function(ev){
   if(t.hasAttribute('data-tzsupgo')){ var sv0={}; sv0[t.getAttribute('data-tzsupgo')]=1; ST.tzF={}; ST.tzF['Постачальник']={t:'set', v:sv0}; ST.tzf='all'; ST.tzq=''; go('tzs'); return; }
   if(t.hasAttribute('data-tzhide')){ tzHideCol(t.getAttribute('data-tzhide')); return; }
   if(t.hasAttribute('data-tzfo')){ tzFOpen(t.getAttribute('data-tzfo')); return; }
+  if(t.hasAttribute('data-tzneed')){ var EN=ST.tzFE; if(EN){ ST.tzF=ST.tzF||{}; ST.tzF[EN.id]={t:'need'}; } closeModal(); render(); return; }
   if((a=t.getAttribute('data-tzsort'))){ var E1=ST.tzFE; if(E1){ ST.tzSort={id:E1.id, dir:+a}; closeModal(); render(); } return; }
   if(t.hasAttribute('data-tzop')){ var E2=ST.tzFE; if(E2){ E2.op=t.getAttribute('data-tzop'); E2.opSet=true; t.parentNode.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b===t); }); } return; }
   if((a=t.getAttribute('data-tzfall'))){ var E3=ST.tzFE; if(E3){ E3.sel={}; if(a==='1') E3.keys.forEach(function(k){ E3.sel[k]=1; }); var fv=$('tzfv'); if(fv) fv.innerHTML=tzFVals(); } return; }
