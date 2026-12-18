@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zTzGrHM2vT4UI/29WUgyURmPClgB3psBa/yI1yfKrFw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-YFT1jGhA7K30PYj7G2bBxq23AOYLnX9o0koknSSquMk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4019,10 +4019,13 @@ function invSend(){ var S=ST.INV, sup=S.sup.trim(); if(sup.length<2){ toast('В�
     if(r.mix&&(+r.mix>+q)){ toast('У мікси не може піти більше, ніж кількість: '+r.name, true); return; } }
   var rows=P.map(function(r){ return {name:String(r.name).trim(), size:String(r.size||'').trim(), qty:String(r.q).replace(/[\s\u00a0]/g,''), price:String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.'), cat:String(r.cat||S.cat||'').trim(), sizeF:String(r.sizeF||'').trim(), art:String(r.art||''), mix:String(r.mix||''), note:String(r.note||'').trim()}; });
   var pcs=rows.reduce(function(t,x){ return t+(+x.qty); },0), keep=S;
-  confirmBox('Дописати нові сорти в «Розподіл»?', esc(sup)+': '+plural(rows.length,'новий сорт','нові сорти','нових сортів')+', '+int(pcs)+' шт. Вони стануть новими рядками в кінці «Розподілу» («Замовили» і «Підтвердили» = кількість з рахунку, артикул Флоріум порожній). Наявні рядки не змінюються.', 'Так, дописати', function(){
+  confirmBox('Дописати нові сорти в «Розподіл»?', esc(sup)+': '+plural(rows.length,'новий сорт','нові сорти','нових сортів')+', '+int(pcs)+' шт. Вони стануть новими рядками в кінці «Розподілу»: кількість — у «Підтвердили»; «Замовили (хотіли)» лишається порожнім — його беруть з нашого файлу замовлення. Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль). Наявні рядки не змінюються.', 'Так, дописати', function(){
     api('m.inv',{supplier:sup, doc:S.doc, rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
       var sk=(j.skipped||[]).length;
-      keep.resHtml=j.n?'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — рядки '+int(j.from)+'–'+int(j.to)+' «Розподілу». Журнал — вкладка Grow «Прихід від постачальників».'+(sk?' Пропущено як наявні: '+sk+'.':'')+'</p><p class="sub">Артикула Флоріум у них ще немає — заведіть ці сорти в номенклатуру й упишіть артикул у стовпець «Флоріум»:</p><ul class="sub" style="max-height:220px;overflow:auto;margin:0 0 8px">'+rows.filter(function(x){ return !(j.skipped||[]).some(function(s){ return s.name===x.name&&s.size===x.size; }); }).map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — '+x.qty+' шт')+'</li>'; }).join('')+'</ul>'
+      var na=j.noArt||[], da=j.dupArt||[];
+      keep.resHtml=j.n?'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — рядки '+int(j.from)+'–'+int(j.to)+' «Розподілу». Журнал — вкладка Grow «Прихід від постачальників».'+(sk?' Пропущено як наявні: '+sk+'.':'')+'</p>'+
+        (da.length?'<p class="sub">Артикул не поставлено — він уже стоїть в іншому рядку (дубль, артикул лише в одному рядку):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+da.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — арт. '+x.art+(x.row?' (рядок '+x.row+')':' (двічі в цьому приході)'))+'</li>'; }).join('')+'</ul>':'')+
+        (na.length?'<p class="sub">Без артикула Флоріум — заведіть у номенклатуру або впишіть артикул у стовпець «Флоріум»:</p><ul class="sub" style="max-height:220px;overflow:auto;margin:0 0 8px">'+na.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — '+x.qty+' шт')+'</li>'; }).join('')+'</ul>':'')
         :'<p>'+esc(j.message||'Нічого не дописано.')+'</p>';
       modal(invHtml()); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide');
       if(j.n) toast('Дописано в «Розподіл»: '+plural(j.n,'сорт','сорти','сортів')+', '+int(j.pcs)+' шт.');
