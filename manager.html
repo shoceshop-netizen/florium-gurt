@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bJTxNifK4KaIqTnxsfbU6ueaHhDXMuY17Q+6XfVV//8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xPKJQ5pgkThkq6l/fu/EvR+TFBNjGA6cq4/GrJ0Joa0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3546,7 +3546,8 @@ function gvE(v){
   return {f:f, o:op, oset:has('o')||v.optSet, d:d, m:has('m')?o.m:v.mix, p:has('p')?o.p:v.prem, b:has('b')?o.b:0, n:o.n||'', w:o.w||'', t:o.t||'', a:has('a')?o.a:'', z:has('z')?o.z:'', y:o.y||'',
     sf:has('f'), so:has('o'), sd:has('d'), sm:has('m'), sp:has('p')};
 }
-function gvShort(v){ return Math.max(0, v.sold-v.e.o-v.e.f); }
+/* гурту не вистачає: продано більше, ніж OPT + Florium. Порожній OPT — гурту решта рядка; у дублі — окремо для кожного рядка (як на сервері) */
+function gvShort(v){ var e=v.e, ob=e.so?gN(e.o):!v.optSet?Math.max(0,v.conf-gN(e.d)-gN(e.f)):v.opt+v.optImp; return Math.max(0, v.sold-ob-gN(e.f)); }
 function uniqS(a){ var m={}, o=[]; a.forEach(function(x){ if(x&&!m[x]){ m[x]=1; o.push(x); } }); return o.sort(function(x,y){ return x.localeCompare(y,'uk'); }); }
 function fx(x,d){ return typeof x==='number'?x.toLocaleString('uk-UA',{maximumFractionDigits:d==null?2:d}):esc(String(x==null?'':x)); }
 function tzSel(id,label,vals,cur){ return '<select class="inp" id="'+id+'" style="max-width:210px"><option value="">'+label+'</option>'+vals.map(function(x){ return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select>'; }
