@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fqyk0kuQcREgIFcaLBas6OSoHij60eE47M2elJyUiQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zTzGrHM2vT4UI/29WUgyURmPClgB3psBa/yI1yfKrFw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -354,7 +354,7 @@ tr:last-child td{border-bottom:0}
 .actbar .hint{margin-right:auto;color:var(--muted);font-size:14px}
 #modal{position:fixed;inset:0;z-index:40;background:rgba(15,26,19,.5);display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto}
 #modal[hidden]{display:none}
-.mbox{background:#fff;border-radius:20px;width:min(740px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}.mbox.mwide{width:min(1100px,100%)}.rot td.invst{white-space:normal;min-width:200px;max-width:300px;line-height:1.3}tr.inv-have td{opacity:.55}tr.inv-warn td{background:#FFF7E6}tr.inv-bad td{background:#FDECEC}.rot td,.rot th{white-space:nowrap;padding-top:4px;padding-bottom:4px;vertical-align:middle}.rot .inp{padding:3px 8px;height:30px;min-height:0}.tzg td.tzsel{background:#D7E6FD!important;box-shadow:inset 0 0 0 1px #7FA9EE}.tzg.tzdrag{user-select:none}.tzsum{position:fixed;right:22px;bottom:16px;z-index:40;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:7px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14)}.tzsum b{color:var(--ink)}.rot tr.rover td{background:#FFF1F1}.roh{border-top:1px solid var(--line);padding:6px 0}.roh b{color:var(--ink)}
+.mbox{background:#fff;border-radius:20px;width:min(740px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}.mbox.mwide{width:min(1100px,100%)}.mbox.mxwide{width:min(1460px,100%)}.rot td.invst{white-space:normal;min-width:200px;max-width:300px;line-height:1.3}tr.inv-have td{opacity:.55}tr.inv-warn td{background:#FFF7E6}tr.inv-bad td{background:#FDECEC}.rot td,.rot th{white-space:nowrap;padding-top:4px;padding-bottom:4px;vertical-align:middle}.rot .inp{padding:3px 8px;height:30px;min-height:0}.tzg td.tzsel{background:#D7E6FD!important;box-shadow:inset 0 0 0 1px #7FA9EE}.tzg.tzdrag{user-select:none}.tzsum{position:fixed;right:22px;bottom:16px;z-index:40;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:7px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14)}.tzsum b{color:var(--ink)}.rot tr.rover td{background:#FFF1F1}.roh{border-top:1px solid var(--line);padding:6px 0}.roh b{color:var(--ink)}
 .mbox h3{font-size:17px;margin-bottom:8px}
 .mbox p{margin:6px 0 12px;color:var(--ink2);font-size:14px}
 .tgchk{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:15px;font-weight:600;color:var(--ink);border-top:1px solid var(--line2);cursor:pointer}
@@ -3951,32 +3951,39 @@ function invStatus(r){ var S=ST.INV, ix=S.ix, sup=S.sup.trim(), k=invKey(r.name,
   if(!String(r.name).trim()) return {st:'bad', t:'немає назви'};
   return {st:'new', t:'новий сорт'}; }
 function prxOpen(){ if(!ST.GV){ toast('Зачекайте, поки завантажиться «Розподіл».', true); return; }
-  if(!ST.INV||ST.INV.sent) ST.INV={sup:'', doc:'', cat:'', text:'', rows:[], bad:[], step:'paste'};
-  ST.INV.ix=invIndex(); modal(invHtml()); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide'); }
+  if(!ST.INV||ST.INV.sent) ST.INV={sup:'', doc:'', cat:'', text:'', pdf:'', fileName:'', rows:[], bad:[], warn:[], step:'paste'};
+  if(ST.INV.step==='wait'){ modal(invHtml()); var mw=$('modal').querySelector('.mbox'); if(mw) mw.classList.add('mwide','mxwide'); return; }
+  ST.INV.ix=invIndex(); modal(invHtml()); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide','mxwide'); }
 function invRender(){ var mb=$('modal').querySelector('.mbox'); if(!mb) return; mb.innerHTML=invHtml(); }
 function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(function(a,b){ return a.localeCompare(b,'uk'); }), cats=Object.keys(ix.cats).sort(function(a,b){ return ix.cats[b]-ix.cats[a]; });
   var dl='<datalist id="invsups">'+sups.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist><datalist id="invcats">'+cats.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>';
   var top='<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Постачальник <input class="inp" id="invsup" list="invsups" maxlength="100" autocomplete="off" value="'+esc(S.sup)+'" placeholder="виберіть або впишіть нового" style="width:260px"></label>'+
     '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label></div>';
   if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow"><button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
-  if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Відкрийте рахунок чи підтвердження постачальника (PDF, лист, Excel), виділіть рядки з товарами (можна все: Ctrl+A), скопіюйте і вставте сюди. Кабінет розбере назву, розмір, кількість і ціну, покаже, що вже є в «Розподілі», а нові сорти після вашої перевірки допише в кінець «Розподілу».</p>'+dl+top+
-    '<textarea class="inp" id="invtext" placeholder="Вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>'+
-    '<div class="mrow"><span class="sub" style="margin-right:auto">Нічого не записується, поки не натиснете «Записати» на наступному кроці.</span><button type="button" class="btn ghost" data-m="close">Закрити</button><button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
+  if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
+  if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. «Розібрати з Claude» — Claude зведе позиції до стандарту Grow (назви, розміри, категорії, мікси), а кабінет підбере артикули Флоріум. «Без Claude» — швидкий розбір у браузері. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
+    '<div class="mrow" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 8px"><label class="btn ghost" style="cursor:pointer">Вибрати файл<input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv" style="display:none"></label><span class="sub" id="invfname">'+esc(S.fileName?(S.fileName+(S.pdf?' · PDF '+Math.round(S.pdf.length*0.75/1024)+' КБ':'')):'файл не вибрано')+'</span>'+(S.fileName?'<button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button>':'')+'</div>'+
+    (S.pdf?'':'<textarea class="inp" id="invtext" placeholder="…або вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>')+
+    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+(S.pdf?'':'<button type="button" class="btn ghost" data-invparse="1">Розібрати без Claude</button>')+'<button type="button" class="btn" data-invai="1">Розібрати з Claude</button></div>';
   return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+
     '<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Категорія для нових <input class="inp" id="invcat" list="invcats" maxlength="60" autocomplete="off" value="'+esc(S.cat)+'" placeholder="напр. Інше" style="width:200px"></label><button type="button" class="btn sm ghost" data-invcatall="1">Поставити всім без категорії</button><button type="button" class="btn sm ghost" data-invadd="1">+ Рядок вручну</button><span class="sub" id="invsum" style="margin-left:auto"></span></div>'+
+    (S.warn&&S.warn.length?'<div style="background:#FDF3E7;border:1px solid #F1D3A8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13px"><b>Claude звертає увагу:</b><ul style="margin:4px 0 0 18px;padding:0">'+S.warn.slice(0,12).map(function(w){ return '<li>'+esc(w)+'</li>'; }).join('')+'</ul></div>':'')+
     '<div id="invbody">'+invBody()+'</div>'+
     (S.bad.length?'<details style="margin-top:8px"><summary>Не розібрано: '+plural(S.bad.length,'рядок','рядки','рядків')+' (перевірте — може, там товар; тоді «+ Рядок вручну»)</summary><pre class="sub" style="white-space:pre-wrap;max-height:160px;overflow:auto">'+esc(S.bad.slice(0,200).join('\n'))+'</pre></details>':'')+
     '<div class="mrow"><button type="button" class="btn ghost" data-invback="1">Назад до тексту</button><button type="button" class="btn ghost" data-m="close">Закрити</button><button type="button" class="btn" data-invsend="1">Записати нові сорти в «Розподіл»</button></div>'; }
 function invBody(){ var S=ST.INV; if(!S.rows.length) return '<p class="sub">Не знайшов жодного рядка з товаром. Поверніться до тексту і перевірте, що скопійовано рядки з назвами й кількостями, або додайте рядок вручну.</p>';
   var cls={have:'inv-have', similar:'inv-warn', other:'inv-warn', size:'inv-warn', bad:'inv-bad', new:''};
-  return '<div class="scroll" style="max-height:52vh"><table class="gtab tt-no rot"><thead><tr><th></th><th>Сорт</th><th>Розмір</th><th class="num">Кількість, шт</th><th class="num">Ціна (як у рахунку)</th><th>Категорія</th><th>Що з ним</th><th></th></tr></thead><tbody>'+
+  return '<div class="scroll" style="max-height:52vh"><table class="gtab tt-no rot"><thead><tr><th></th><th>Сорт</th><th>Розмір</th><th class="num">Кількість, шт</th><th class="num">Ціна (як у рахунку)</th><th>Категорія</th><th>Арт. Флоріум</th><th class="num">Мікси</th><th>Примітка</th><th>Що з ним</th><th></th></tr></thead><tbody>'+
     S.rows.map(function(r,i){ var st=invStatus(r); r.st=st.st; var off=st.st==='have';
       return '<tr class="'+(cls[st.st]||'')+'"><td><input type="checkbox" data-invck="'+i+'"'+(r.on&&!off?' checked':'')+(off?' disabled':'')+' aria-label="Дописати '+esc(r.name)+'"></td>'+
-        '<td><input class="inp invc" data-invi="'+i+'" data-invf="name" maxlength="150" value="'+esc(r.name)+'" style="width:250px"'+(off?' disabled':'')+' title="'+esc(r.raw||'')+'"></td>'+
-        '<td><input class="inp invc" data-invi="'+i+'" data-invf="size" maxlength="40" value="'+esc(r.size)+'" style="width:90px"'+(off?' disabled':'')+'></td>'+
-        '<td class="num"><input class="inp invc" data-invi="'+i+'" data-invf="q" inputmode="numeric" maxlength="7" value="'+esc(r.q)+'" style="width:90px;text-align:right"'+(off?' disabled':'')+(r.how==='guess'?' title="Кількість вгадано — перевірте"':'')+'></td>'+
-        '<td class="num"><input class="inp invc" data-invi="'+i+'" data-invf="p" inputmode="decimal" maxlength="12" value="'+esc(r.p===''||r.p==null?'':String(r.p).replace('.',','))+'" style="width:90px;text-align:right"'+(off?' disabled':'')+' title="'+(r.per===1000?'у рахунку — ціна за 1000':r.per===1?'у рахунку — ціна за 1 шт':'')+'"></td>'+
-        '<td><input class="inp invc" data-invi="'+i+'" data-invf="cat" list="invcats" maxlength="60" value="'+esc(r.cat||'')+'" style="width:120px"'+(off?' disabled':'')+'></td>'+
+        '<td><input class="inp invc" data-invi="'+i+'" data-invf="name" maxlength="150" value="'+esc(r.name)+'" style="width:220px"'+(off?' disabled':'')+' title="'+esc(r.raw||'')+'"></td>'+
+        '<td><input class="inp invc" data-invi="'+i+'" data-invf="size" maxlength="40" value="'+esc(r.size)+'" style="width:98px"'+(off?' disabled':'')+'></td>'+
+        '<td class="num"><input class="inp invc" data-invi="'+i+'" data-invf="q" inputmode="numeric" maxlength="7" value="'+esc(r.q)+'" style="width:74px;text-align:right"'+(off?' disabled':'')+(r.how==='guess'?' title="Кількість вгадано — перевірте"':'')+'></td>'+
+        '<td class="num"><input class="inp invc" data-invi="'+i+'" data-invf="p" inputmode="decimal" maxlength="12" value="'+esc(r.p===''||r.p==null?'':String(r.p).replace('.',','))+'" style="width:78px;text-align:right"'+(off?' disabled':'')+' title="'+(r.per===1000?'у рахунку — ціна за 1000':r.per===1?'у рахунку — ціна за 1 шт':'')+'"></td>'+
+        '<td><input class="inp invc" data-invi="'+i+'" data-invf="cat" list="invcats" maxlength="60" value="'+esc(r.cat||'')+'" style="width:130px"'+(off?' disabled':'')+'></td>'+
+        '<td><input class="inp invc" data-invi="'+i+'" data-invf="art" inputmode="numeric" maxlength="6" value="'+esc(r.art||'')+'" style="width:76px"'+(off?' disabled':'')+' title="'+esc(r.artName||'Артикул Флоріум з «Українські назви»; порожньо — сорт треба завести в номенклатуру')+'"></td>'+
+        '<td class="num"><input class="inp invc" data-invi="'+i+'" data-invf="mix" inputmode="numeric" maxlength="7" value="'+esc(r.mix||'')+'" style="width:60px;text-align:right"'+(off?' disabled':'')+' title="Скільки штук піде в мікси"></td>'+
+        '<td><input class="inp invc" data-invi="'+i+'" data-invf="note" maxlength="300" value="'+esc(r.note||'')+'" style="width:170px"'+(off?' disabled':'')+' title="'+esc(r.note||'')+'"></td>'+
         '<td class="sub invst" data-invst="'+i+'">'+esc(st.t)+(r.how==='guess'&&!off?' · перевірте кількість':'')+'</td><td>'+(off?'':'<button type="button" class="btn sm ghost" data-invdel="'+i+'" aria-label="Прибрати рядок">×</button>')+'</td></tr>'; }).join('')+'</tbody></table></div>'; }
 function invPicked(){ return ST.INV.rows.filter(function(r){ return r.on&&invStatus(r).st!=='have'; }); }
 function invSum(){ var S=ST.INV, e=$('invsum'); if(!e) return; var c={have:0,new:0,warn:0}; S.rows.forEach(function(r){ var st=invStatus(r).st; if(st==='have') c.have++; else if(st==='other'||st==='size'||st==='similar') c.warn++; else c.new++; });
@@ -3984,12 +3991,33 @@ function invSum(){ var S=ST.INV, e=$('invsum'); if(!e) return; var c={have:0,new
 function invParseNow(){ var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; var res=invParse(S.text);
   S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true}; }); S.bad=res.bad; S.step='review';
   var ord={new:0, size:1, other:1, similar:2, bad:3, have:4}; S.rows=S.rows.map(function(r,i){ return {r:r, i:i, o:ord[invStatus(r).st]}; }).sort(function(a,b){ return a.o-b.o||a.i-b.i; }).map(function(x){ return x.r; }); invDefaults(); invRender(); invSum(); }
+function prxAi(){ var S=ST.INV, t=$('invtext'); if(t) S.text=t.value;
+  if(!S.pdf&&!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; }
+  S.step='wait'; invRender();
+  api('m.ai.inv',{supplier:S.sup, doc:S.doc, text:S.pdf?'':S.text, pdf:S.pdf||'', fileName:S.fileName||''}).then(function(j){
+    if(ST.INV!==S) return; if(!S.sup&&j.supplier) S.sup=j.supplier;
+    S.rows=(j.rows||[]).map(function(r){ return {name:r.name, size:r.size, sizeF:r.sizeF, q:r.qty, p:r.price===''||r.price==null?'':r.price, per:0, how:'ai', raw:'рядок '+r.line, cat:r.cat||'', art:r.art||'', artName:r.artName||'', mix:r.mix||'', note:r.note||'', on:true}; });
+    S.bad=[]; S.warn=j.warnings||[]; S.step='review'; invDefaults(); if(!$('modal').hidden) { invRender(); invSum(); }
+    if(!S.rows.length) toast('Claude не знайшов товарних рядків — перевірте файл.', true); })
+  .catch(function(e){ if(ST.INV!==S) return; S.step='paste'; if(!$('modal').hidden) invRender(); fail(e); }); }
+function prxFile(f){ var S=ST.INV; if(!f||!S) return; var nm=String(f.name||'файл'), low=nm.toLowerCase();
+  if(f.size>8*1024*1024){ toast('Файл завеликий (до 8 МБ).', true); return; }
+  var done=function(){ S.fileName=nm; invRender(); };
+  if(/\.pdf$/.test(low)||f.type==='application/pdf'){ if(f.size>420*1024){ toast('PDF завеликий для Claude (до ~400 КБ). Скопіюйте текст із PDF і вставте його.', true); return; }
+    var rd=new FileReader(); rd.onload=function(){ S.pdf=String(rd.result).replace(/^data:[^,]*,/,''); S.text=''; done(); }; rd.onerror=function(){ toast('Не вдалося прочитати файл.', true); }; rd.readAsDataURL(f); return; }
+  if(/\.(xlsx|xlsm)$/.test(low)){ loadXL().then(function(){ return f.arrayBuffer(); }).then(function(buf){ var wb=new window.ExcelJS.Workbook(); return wb.xlsx.load(buf).then(function(){ var out=[];
+      wb.worksheets.forEach(function(ws){ if(wb.worksheets.length>1) out.push('## Аркуш: '+ws.name); ws.eachRow({includeEmpty:false}, function(row){ var cells=[]; row.eachCell({includeEmpty:true}, function(c, col){ cells[col-1]=cellText(c).replace(/[\t\r\n]+/g,' ').trim(); }); var line=cells.join('\t').replace(/\t+$/,''); if(line.replace(/\t/g,'').trim()) out.push(line); }); });
+      S.pdf=''; S.text=out.join('\n'); done(); }); }).catch(function(e){ toast('Не вдалося прочитати Excel: '+(e&&e.message||e), true); }); return; }
+  if(/\.(xls)$/.test(low)){ toast('Старий формат .xls — збережіть як .xlsx або вставте текст.', true); return; }
+  f.text().then(function(t){ S.pdf=''; S.text=String(t).slice(0,250000); done(); }, function(){ toast('Не вдалося прочитати файл.', true); }); }
 function invDefaults(){ ST.INV.rows.forEach(function(r){ if(!r.touched) r.on=invStatus(r).st!=='similar'; }); }
 function invSend(){ var S=ST.INV, sup=S.sup.trim(); if(sup.length<2){ toast('Вкажіть постачальника.', true); var e=$('invsup'); if(e) e.focus(); return; }
   var P=invPicked(); if(!P.length){ toast('Немає нових сортів для запису.', true); return; }
   for(var i=0;i<P.length;i++){ var r=P[i], q=String(r.q).replace(/[\s\u00a0]/g,''), pr=String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.');
-    if(!String(r.name).trim()){ toast('Є рядок без назви сорту.', true); return; } if(!/^\d{1,7}$/.test(q)||+q<1){ toast('Кількість — ціле число штук: '+r.name, true); return; } if(pr&&!/^\d{1,7}(\.\d{1,4})?$/.test(pr)){ toast('Ціна — число: '+r.name, true); return; } }
-  var rows=P.map(function(r){ return {name:String(r.name).trim(), size:String(r.size||'').trim(), qty:String(r.q).replace(/[\s\u00a0]/g,''), price:String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.'), cat:String(r.cat||S.cat||'').trim()}; });
+    if(!String(r.name).trim()){ toast('Є рядок без назви сорту.', true); return; } if(!/^\d{1,7}$/.test(q)||+q<1){ toast('Кількість — ціле число штук: '+r.name, true); return; } if(pr&&!/^\d{1,7}(\.\d{1,4})?$/.test(pr)){ toast('Ціна — число: '+r.name, true); return; }
+    if(r.art&&!/^\d{6}$/.test(String(r.art))){ toast('Артикул Флоріум — 6 цифр: '+r.name, true); return; }
+    if(r.mix&&(+r.mix>+q)){ toast('У мікси не може піти більше, ніж кількість: '+r.name, true); return; } }
+  var rows=P.map(function(r){ return {name:String(r.name).trim(), size:String(r.size||'').trim(), qty:String(r.q).replace(/[\s\u00a0]/g,''), price:String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.'), cat:String(r.cat||S.cat||'').trim(), sizeF:String(r.sizeF||'').trim(), art:String(r.art||''), mix:String(r.mix||''), note:String(r.note||'').trim()}; });
   var pcs=rows.reduce(function(t,x){ return t+(+x.qty); },0), keep=S;
   confirmBox('Дописати нові сорти в «Розподіл»?', esc(sup)+': '+plural(rows.length,'новий сорт','нові сорти','нових сортів')+', '+int(pcs)+' шт. Вони стануть новими рядками в кінці «Розподілу» («Замовили» і «Підтвердили» = кількість з рахунку, артикул Флоріум порожній). Наявні рядки не змінюються.', 'Так, дописати', function(){
     api('m.inv',{supplier:sup, doc:S.doc, rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
@@ -4658,12 +4686,12 @@ document.addEventListener('change', function(ev){ if(ev.target.id==='if'){ impFi
   if(ev.target.id==='ip') impLookup(); var g=ev.target.getAttribute&&ev.target.getAttribute('data-tgset'); if(g) tgSet(g, ev.target.checked, ev.target); });
 document.addEventListener('input', function(ev){ var e=ev.target; if((!ST.RO&&!ST.INV)||!e) return;
   if(ST.INV&&(e.id==='invsup'||e.id==='invdoc'||e.id==='invcat'||e.id==='invtext')){ var fk={invsup:'sup',invdoc:'doc',invcat:'cat',invtext:'text'}[e.id]; ST.INV[fk]=e.value; if(e.id==='invsup'&&ST.INV.step==='review'){ ST.INV.rows.forEach(function(r,i){ var c=document.querySelector('[data-invst="'+i+'"]'); if(c){ var st=invStatus(r); c.textContent=st.t; } }); invSum(); } return; }
-  if(ST.INV&&e.classList&&e.classList.contains('invc')){ var ii=+e.getAttribute('data-invi'), ff=e.getAttribute('data-invf'), rr=ST.INV.rows[ii]; if(rr){ if(ff==='q'){ var qv=e.value.replace(/[^\d]/g,''); if(qv!==e.value) e.value=qv; rr.q=qv; rr.how=''; } else if(ff==='p'){ var pv=e.value.replace(/[^\d,.]/g,''); if(pv!==e.value) e.value=pv; rr.p=pv; } else rr[ff]=e.value; var sc=document.querySelector('[data-invst="'+ii+'"]'); if(sc&&(ff==='name'||ff==='size')) sc.textContent=invStatus(rr).t; invSum(); } return; }
+  if(ST.INV&&e.classList&&e.classList.contains('invc')){ var ii=+e.getAttribute('data-invi'), ff=e.getAttribute('data-invf'), rr=ST.INV.rows[ii]; if(rr){ if(ff==='q'){ var qv=e.value.replace(/[^\d]/g,''); if(qv!==e.value) e.value=qv; rr.q=qv; rr.how=''; } else if(ff==='p'){ var pv=e.value.replace(/[^\d,.]/g,''); if(pv!==e.value) e.value=pv; rr.p=pv; } else if(ff==='art'||ff==='mix'){ var dv=e.value.replace(/[^\d]/g,''); if(dv!==e.value) e.value=dv; rr[ff]=dv; } else rr[ff]=e.value; var sc=document.querySelector('[data-invst="'+ii+'"]'); if(sc&&(ff==='name'||ff==='size')) sc.textContent=invStatus(rr).t; invSum(); } return; }
   if(!ST.RO) return;
   if(e.id==='roq'){ ST.RO.q=e.value; var b=$('robody'); if(b) b.innerHTML=roBody(); return; }
   if(e.id==='ronote'){ ST.RO.note=e.value; return; }
   if(e.classList&&e.classList.contains('roqty')){ ST.RO.qty[e.getAttribute('data-rok')]=e.value.replace(/[^\d]/g,''); if(e.value!==ST.RO.qty[e.getAttribute('data-rok')]) e.value=ST.RO.qty[e.getAttribute('data-rok')]; roTot(); } });
-document.addEventListener('change', function(ev){ var e=ev.target; if(e&&ST.INV&&e.hasAttribute&&e.hasAttribute('data-invck')){ var rk=ST.INV.rows[+e.getAttribute('data-invck')]; if(rk){ rk.on=e.checked; rk.touched=true; } invSum(); return; } if(e&&e.id==='invsup'&&ST.INV&&ST.INV.step==='review'){ invDefaults(); var b2=$('invbody'); if(b2) b2.innerHTML=invBody(); invSum(); return; } if(e&&e.id==='rosup'&&ST.RO){ ST.RO.sup=e.value; ST.RO.qty={}; ST.RO.q=''; roFill(); roRender(); } });
+document.addEventListener('change', function(ev){ var e=ev.target; if(e&&e.id==='invfile'&&ST.INV){ var tx=$('invtext'); if(tx) ST.INV.text=tx.value; prxFile(e.files&&e.files[0]); return; } if(e&&ST.INV&&e.hasAttribute&&e.hasAttribute('data-invck')){ var rk=ST.INV.rows[+e.getAttribute('data-invck')]; if(rk){ rk.on=e.checked; rk.touched=true; } invSum(); return; } if(e&&e.id==='invsup'&&ST.INV&&ST.INV.step==='review'){ invDefaults(); var b2=$('invbody'); if(b2) b2.innerHTML=invBody(); invSum(); return; } if(e&&e.id==='rosup'&&ST.RO){ ST.RO.sup=e.value; ST.RO.qty={}; ST.RO.q=''; roFill(); roRender(); } });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden&&TGS.url&&$('tgbox')) tgPoll(); if(!document.hidden&&ST.token&&/^tz[spinh]$/.test(ST.route)){ var g=ST.GW&&ST.GW.grid; if(!g||Date.now()-g.got>30000){ clearTimeout(TZAUTO); TZAUTO=setTimeout(tzAutoRun, 300); } } });
 document.addEventListener('input', function(ev){ var id=ev.target.id;
   if(id==='fq'){ ST.fq=ev.target.value; render(); }
@@ -4728,7 +4756,9 @@ document.addEventListener('click', function(ev){
   if(t.hasAttribute('data-roopen')){ roOpen(''); return; }
   if(t.hasAttribute('data-invopen')){ prxOpen(); return; }
   if(t.hasAttribute('data-invparse')){ invParseNow(); return; }
-  if(t.hasAttribute('data-invback')){ ST.INV.step='paste'; invRender(); return; }
+  if(t.hasAttribute('data-invai')){ prxAi(); return; }
+  if(t.hasAttribute('data-invfclear')){ ST.INV.pdf=''; ST.INV.fileName=''; invRender(); return; }
+  if(t.hasAttribute('data-invback')){ ST.INV.step='paste'; ST.INV.warn=[]; invRender(); return; }
   if(t.hasAttribute('data-invsend')){ invSend(); return; }
   if(t.hasAttribute('data-invadd')){ ST.INV.rows.push({name:'', size:'', q:'', p:'', cat:ST.INV.cat||'', on:true, how:''}); var b3=$('invbody'); if(b3){ b3.innerHTML=invBody(); var ins=b3.querySelectorAll('input[data-invf="name"]'); if(ins.length) ins[ins.length-1].focus(); } invSum(); return; }
   if(t.hasAttribute('data-invdel')){ ST.INV.rows.splice(+t.getAttribute('data-invdel'),1); var b4=$('invbody'); if(b4) b4.innerHTML=invBody(); invSum(); return; }
