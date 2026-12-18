@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-p9aTYo78nKdIZk5fuYhzgwBEF3IKlffJEi1b5gR1+yc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fqyk0kuQcREgIFcaLBas6OSoHij60eE47M2elJyUiQU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -3950,7 +3950,7 @@ function invStatus(r){ var S=ST.INV, ix=S.ix, sup=S.sup.trim(), k=invKey(r.name,
   var nm=(ix.nm[invNorm(r.name)]||[]).filter(function(x){ return x.sup===sup; })[0]; if(sup&&nm) return {st:'size', t:'новий розмір; у «Розподілі» є '+(nm.sz||'без розміру')};
   if(!String(r.name).trim()) return {st:'bad', t:'немає назви'};
   return {st:'new', t:'новий сорт'}; }
-function invOpen(){ if(!ST.GV){ toast('Зачекайте, поки завантажиться «Розподіл».', true); return; }
+function prxOpen(){ if(!ST.GV){ toast('Зачекайте, поки завантажиться «Розподіл».', true); return; }
   if(!ST.INV||ST.INV.sent) ST.INV={sup:'', doc:'', cat:'', text:'', rows:[], bad:[], step:'paste'};
   ST.INV.ix=invIndex(); modal(invHtml()); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide'); }
 function invRender(){ var mb=$('modal').querySelector('.mbox'); if(!mb) return; mb.innerHTML=invHtml(); }
@@ -4726,7 +4726,7 @@ document.addEventListener('click', function(ev){
   if(t.hasAttribute('data-tzhide')){ tzHideCol(t.getAttribute('data-tzhide')); return; }
   if(t.hasAttribute('data-tzfo')){ tzFOpen(t.getAttribute('data-tzfo')); return; }
   if(t.hasAttribute('data-roopen')){ roOpen(''); return; }
-  if(t.hasAttribute('data-invopen')){ invOpen(); return; }
+  if(t.hasAttribute('data-invopen')){ prxOpen(); return; }
   if(t.hasAttribute('data-invparse')){ invParseNow(); return; }
   if(t.hasAttribute('data-invback')){ ST.INV.step='paste'; invRender(); return; }
   if(t.hasAttribute('data-invsend')){ invSend(); return; }
