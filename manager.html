@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8iobMNkP/h3fMofDURFCkXKEet6n19vvr7B8vVFKLZ0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+mlJcVDTFw4HJRR4VB3HY5m7CqTWxGvWNoHwvnwxcks='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -864,6 +864,10 @@ main:has(.nzlay.fitted){padding-bottom:14px}
 .sbt td,.sbt th{font-size:12.5px}
 .posb{color:#5B21B6;margin-top:2px}
 @media (max-width:700px){.sbform{grid-template-columns:1fr}}
+/* зміна складу міксу посеред черги (21.12.2026) */
+.nzqcut{border-style:dashed}
+.nzqsp{margin:2px 0 8px;font-size:13px}
+.nzqn .btn{flex:none}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -5099,13 +5103,20 @@ function nzMxQueues(m){   /* збережені черги: з «Мікси — 
 function nzVarByArt(a){ var L=nzAll(); for(var i=0;i<L.length;i++) if((L[i].fsku||[]).some(function(s){ return String(s).replace(/\D/g,'')===String(a); })) return L[i]; return null; }
 function nzPrice(v){ var pr=v?v.rs.filter(function(r){ return r.price>0&&r.conf>0; }):[], q=pr.reduce(function(t,r){ return t+r.conf; },0); return q?pr.reduce(function(t,r){ return t+r.conf*r.price; },0)/q:(v&&v.rs[0]?v.rs[0].price:0); }
 function nzMxDraft(m){ ST.nzMx=ST.nzMx||{}; return ST.nzMx[m.art]||null; }
+/* Зміна складу посеред черги (рішення власника 21.12.2026, 17:31): скільки упаковок у Grow лишається за старими чергами */
+function nzMxG(m, dr){ return dr&&dr.split?dr.split.from-1+nzNum(dr.done):m.packs; }
+/* на скільки зміняться цибулини кожного сорту: нова черга — плюс; при зміні посеред черги — старій черзі мінус ненафасоване */
+function nzMxDelta(dr){ var D={}, dp=dr?nzNum(dr.packs):0; if(!dr) return D;
+  if(dp) dr.items.forEach(function(x){ var a=nzNum(x.per)*dp; if(a) D[x.art]=(D[x.art]||0)+a; });
+  if(dr.split){ var dn=nzNum(dr.done); dr.split.items.forEach(function(x){ D[x.art]=(D[x.art]||0)+Math.round(x.per*dn)-x.bulbs; }); }
+  return D; }
 function viewNzM(){
   if(ST.nzmxv==='tab') return nzHead('Мікси', '<button type="button" class="btn sm ghost" data-nzmxv="new">← Мікси чергами</button>', true)+viewTzMx();
   var q=(ST.nzmq||'').trim().toLowerCase(), all=nzMxList(), L=all.filter(function(m){ return !q||(m.name+' '+m.art+' '+m.comps.map(function(c){ return c.name+' '+c.art; }).join(' ')).toLowerCase().indexOf(q)>=0; });
   if(!ST.nzmSel||!all.some(function(m){ return m.art===ST.nzmSel; })) ST.nzmSel=L.length?L[0].art:'';
   var h=nzHead('Мікси', nzSearch('nzmq','Мікс, сорт, артикул')+'<button type="button" class="btn sm" data-act="mxnew">+ Новий мікс</button><button type="button" class="btn sm ghost" data-nzmxv="tab" title="Вкладка «Всі мікси» як у Grow — усі колонки, вписування в клітинки">Таблиця «Всі мікси»</button>', true);
   h+='<p class="sub nzlead">Мікс — окремий товар зі своїм артикулом. Склад іде чергами: коли сорт закінчився, наступні упаковки збираються з іншого.</p>';
-  h+=prDl()+'<div class="nzlay nzml"><section class="nzmxl" aria-label="Список міксів">'+(L.length?L.map(function(m){ var on=m.art===ST.nzmSel, dr=nzMxDraft(m), tot=m.packs+(dr?nzNum(dr.packs):0);
+  h+=prDl()+'<div class="nzlay nzml"><section class="nzmxl" aria-label="Список міксів">'+(L.length?L.map(function(m){ var on=m.art===ST.nzmSel, dr=nzMxDraft(m), tot=nzMxG(m,dr)+(dr?nzNum(dr.packs):0);
       var chip=!m.comps.length?['немає складу','grey']:m.plan?(tot===m.plan?[int(tot)+' з '+int(m.plan),'ok']:tot<m.plan?['бракує '+int(m.plan-tot),'warn']:['понад план','warn']):[int(tot)+' уп.','grey'];
       return '<button type="button" class="nzmxi'+(on?' on':'')+'" aria-pressed="'+on+'" data-nzm="'+esc(m.art)+'"><span><b>'+esc(m.name)+'</b><span class="nzart">'+esc(m.art)+'</span></span><span class="nzmxs"><span class="sub">'+(m.pack?int(m.pack)+' цибул. в упаковці':'')+(m.plan?' · план '+int(m.plan):'')+'</span><span class="nzp '+chip[1]+'">'+esc(chip[0])+'</span></span></button>'; }).join(''):'<p class="nzempty">Нічого не знайдено.</p>')+'</section>';
   var m=all.filter(function(x){ return x.art===ST.nzmSel; })[0];
@@ -5113,31 +5124,34 @@ function viewNzM(){
   return h+'</div>';
 }
 function nzMxBody(m){
-  var Q=nzMxQueues(m), dr=nzMxDraft(m), dp=dr?nzNum(dr.packs):0, top=Math.max(m.plan, m.packs+dp, 1);
+  var Q=nzMxQueues(m), dr=nzMxDraft(m), dp=dr?nzNum(dr.packs):0, TG=nzMxG(m,dr), top=Math.max(m.plan, TG+dp, 1);
   var h='<section class="nzmxb tt-no" aria-label="Склад міксу"><div class="nzmxh"><h2 class="nzh2">'+esc(m.name)+'</h2><span class="nzpills"><span>Флоріум <b>'+esc(m.art)+'</b></span></span></div>';
   var fld=function(lab,ci,val,kind){ var ed=ci>=0&&m.b.h[2]&&m.b.h[2][ci]==='1';
     return '<label>'+lab+(kind==='ck'?'<input type="checkbox" class="ckb" data-nzmh="'+ci+'"'+(String(val).toUpperCase()==='TRUE'||val===true?' checked':'')+(ed?'':' disabled')+'>':'<input class="inp nzmhi" data-nzmh="'+ci+'" inputmode="numeric" maxlength="7" value="'+esc(val?String(val):'')+'"'+(ed?'':' disabled title="Формула в Grow — кабінет її не змінює"')+'>')+'</label>'; };
   h+='<div class="nzmxf">'+fld('Цибулин в упаковці', m.iU, m.pack)+fld('План на сезон, упак.', m.iS, m.plan)+(m.iD>=0?fld('Є сорти в описі', m.iD, m.desc,'ck'):'')+'</div>';
   if(m.comps.length){
-    var cov=m.plan?(m.packs+dp===m.plan?'Покрито '+int(m.packs+dp)+' з '+int(m.plan)+' упаковок ✓':m.packs+dp<m.plan?'Покрито '+int(m.packs+dp)+' з '+int(m.plan)+' — бракує '+int(m.plan-m.packs-dp):'Більше плану на '+int(m.packs+dp-m.plan)+' упаковок'):int(m.packs+dp)+' упаковок';
-    h+='<div class="nzcov"><div class="nzcovb" role="img" aria-label="'+esc(cov)+'"><span class="g" style="width:'+(m.packs/top*100).toFixed(1)+'%"></span><span class="a" style="width:'+(dp/top*100).toFixed(1)+'%"></span></div><div class="nzcovl"><b>'+esc(cov)+'</b><span><i class="g"></i>у Grow</span><span><i class="a"></i>нова черга</span></div></div>';
+    var cov=m.plan?(TG+dp===m.plan?'Покрито '+int(TG+dp)+' з '+int(m.plan)+' упаковок ✓':TG+dp<m.plan?'Покрито '+int(TG+dp)+' з '+int(m.plan)+' — бракує '+int(m.plan-m.packs-dp):'Більше плану на '+int(TG+dp-m.plan)+' упаковок'):int(TG+dp)+' упаковок';
+    h+='<div class="nzcov"><div class="nzcovb" role="img" aria-label="'+esc(cov)+'"><span class="g" style="width:'+(TG/top*100).toFixed(1)+'%"></span><span class="a" style="width:'+(dp/top*100).toFixed(1)+'%"></span></div><div class="nzcovl"><b>'+esc(cov)+'</b><span><i class="g"></i>у Grow</span><span><i class="a"></i>нова черга</span></div></div>';
   }
   h+=Q.map(function(q){ var sum=q.items.reduce(function(t,x){ return t+x.per; },0), pa=prMixAvg(q.items, nzVarByArt);
-    return '<div class="nzq"><div class="nzqh"><h3>Черга '+q.n+' · упаковки '+int(q.from)+'–'+int(q.to)+'</h3><span class="nzp ok">у Grow</span><span class="sub">'+int(q.to-q.from+1)+' упаковок'+(q.when?' · '+esc(q.when)+(q.who?' · '+esc(q.who):''):'')+'</span></div>'+
+    var lastQ=q===Q[Q.length-1], sp=dr&&dr.split&&lastQ, qto=sp?q.from+nzNum(dr.done)-1:q.to;
+    return '<div class="nzq'+(sp?' nzqcut':'')+'"><div class="nzqh"><h3>Черга '+q.n+' · '+(qto<q.from?'не фасували — склад змінено':'упаковки '+int(q.from)+'–'+int(qto))+(sp&&qto!==q.to?' <span class="sub">(було до '+int(q.to)+')</span>':'')+'</h3><span class="nzp ok">у Grow</span><span class="sub">'+(sp?'нафасовано '+int(Math.max(0,qto-q.from+1))+' з '+int(q.to-q.from+1):int(Math.max(0,q.to-q.from+1))+' упаковок')+(q.when?' · '+esc(q.when)+(q.who?' · '+esc(q.who):''):'')+'</span></div>'+
       '<table class="nzt nzqt"><thead><tr><th>Сорт</th><th>Розмір</th><th class="num">В упаковці, шт</th><th class="num">Цибулин</th><th class="num">Ціна закупівлі</th></tr></thead><tbody>'+q.items.map(function(x){ var v=nzVarByArt(x.art);
         return '<tr><td><b>'+esc(v?(v.fname||v.name):x.name)+'</b> <span class="nzart">'+esc(x.art)+'</span></td><td>'+esc(v?v.size:'')+'</td><td class="num">'+fx(x.per,2)+'</td><td class="num">'+int(x.bulbs)+'</td><td class="num">'+(v&&prAvg(v.rs).n?prAvgTxt(prAvg(v.rs)):'—')+'</td></tr>'; }).join('')+'</tbody></table>'+
       '<div class="nzqf"><span class="'+(m.pack&&Math.round(sum*100)/100!==m.pack?'nzbadt':'nzokt')+'">'+fx(sum,2)+' з '+int(m.pack)+' цибулин в упаковці'+(m.pack&&Math.round(sum*100)/100===m.pack?' ✓':'')+'</span>'+(pa?'<span class="sub">середня ціна '+pa+'</span>':'')+'</div></div>'; }).join('');
   h+=nzMxMismatch(m);
-  if(dr){ var dsum=dr.items.reduce(function(t,x){ return t+nzNum(x.per); },0), last=Q.length?Q[Q.length-1].to:0;
-    h+='<div class="nzq draft"><div class="nzqh"><h3>Черга '+((Q.length?Q[Q.length-1].n:0)+1)+' · упаковки '+int(last+1)+'–'+(dp?int(last+dp):'…')+'</h3><span class="nzp warn">чернетка</span>'+
-      '<label class="nzqp">Упаковок у черзі<input class="inp" id="nzm_packs" data-nzmp="1" inputmode="numeric" maxlength="6" value="'+esc(dr.packs||'')+'"></label></div>'+
+  if(dr){ var dsum=dr.items.reduce(function(t,x){ return t+nzNum(x.per); },0), last=dr.split?TG:(Q.length?Q[Q.length-1].to:0), SP=dr.split;
+    h+='<div class="nzq draft"><div class="nzqh"><h3>Черга '+(SP?SP.n+1:(Q.length?Q[Q.length-1].n:0)+1)+' · упаковки '+int(last+1)+'–'+(dp?int(last+dp):'…')+'</h3><span class="nzp warn">'+(SP?'новий склад':'чернетка')+'</span>'+
+      (SP?'<label class="nzqp">Нафасовано з черги '+SP.n+', уп.<input class="inp" id="nzm_done" data-nzmdone="1" inputmode="numeric" maxlength="6" value="'+esc(dr.done||'')+'" placeholder="з '+int(SP.cnt)+'"></label>':'')+
+      '<label class="nzqp">'+(SP?'Упаковок з новим складом':'Упаковок у черзі')+'<input class="inp" id="nzm_packs" data-nzmp="1" inputmode="numeric" maxlength="6" value="'+esc(dr.packs||'')+'"></label></div>'+
+      (SP?'<p class="sub nzqsp">'+(dr.done===''?'Впишіть, скільки упаковок черги '+SP.n+' вже нафасовано старим складом.':'Черга '+SP.n+' закінчиться на упаковці '+int(SP.from+nzNum(dr.done)-1)+' (нафасовано '+int(nzNum(dr.done))+' з '+int(SP.cnt)+').')+' Нижче — новий склад: змініть кількість, приберіть сорт, що закінчився, чи додайте інший.</p>':'')+
       '<table class="nzt nzqt"><thead><tr><th>Сорт</th><th>Розмір</th><th class="num">В упаковці, шт</th><th class="num">Цибулин</th><th class="num">Ціна закупівлі</th><th></th></tr></thead><tbody>'+
       dr.items.map(function(x,i){ var v=nzVarByArt(x.art); return '<tr><td><b>'+esc(v?(v.fname||v.name):prVarName(x.art))+'</b> <span class="nzart">'+esc(x.art)+'</span>'+(x.note?'<div class="sub">'+esc(x.note)+'</div>':'')+'</td><td>'+esc(v?v.size:'')+'</td>'+
         '<td class="num"><input class="inp nzper" id="nzm_per_'+i+'" data-nzmper="'+i+'" inputmode="numeric" maxlength="4" value="'+esc(String(x.per))+'"></td><td class="num">'+int(nzNum(x.per)*dp)+'</td><td class="num">'+(v&&prAvg(v.rs).n?prAvgTxt(prAvg(v.rs)):'—')+'</td>'+
         '<td><button type="button" class="tzb" data-nzmdel="'+i+'" aria-label="Прибрати сорт з черги">×</button></td></tr>'; }).join('')+'</tbody></table>'+
       '<div class="nzqf"><span class="'+(m.pack&&dsum!==m.pack?'nzbadt':'nzokt')+'">'+int(dsum)+' з '+int(m.pack)+' цибулин в упаковці'+(m.pack&&dsum!==m.pack?' — має бути '+int(m.pack):' ✓')+'</span></div>'+
       '<div class="nzqa"><input class="inp" id="nzm_add" list="prvdl" placeholder="Додати сорт: артикул або назва" aria-label="Сорт для черги"><input class="inp nzper" id="nzm_addper" inputmode="numeric" maxlength="4" placeholder="шт в уп." aria-label="Скільки цибулин сорту в упаковці"><button type="button" class="btn sm ghost" data-nzmadd="1">Додати</button></div></div>';
-  } else if(m.comps.length) h+='<div class="nzqn"><button type="button" class="btn sm ghost" data-nzmnew="1">+ Наступна черга</button><span class="sub">Сорт закінчився чи прийшов інший — наступні упаковки збираються з нового складу. Попередні черги не змінюються.</span></div>';
+  } else if(m.comps.length) h+='<div class="nzqn"><button type="button" class="btn sm" data-nzmsplit="1" title="Частину черги вже нафасували, а сорт змінюють чи додають">Змінити склад посеред черги</button><span class="sub">Нафасовано частину, а сорт закінчився чи додали інший: зафіксуйте, скільки упаковок уже нафасовано, — решта піде новим складом.</span></div><div class="nzqn"><button type="button" class="btn sm ghost" data-nzmnew="1">+ Наступна черга</button><span class="sub">Сорт закінчився чи прийшов інший — наступні упаковки збираються з нового складу. Попередні черги не змінюються.</span></div>';
   return h+'</section>';
 }
 /* «Мікси» в «Розподілі» мають дорівнювати сумі цибулин цього сорту в усіх міксах (аудит 21.12.2026: Martagon уписали прямо в таблицю) */
@@ -5150,12 +5164,12 @@ function nzMxMismatch(m){
 }
 function nzMxEff(m){
   var dr=nzMxDraft(m), dp=dr?nzNum(dr.packs):0, rows=[];
-  if(dr&&dp) dr.items.forEach(function(x){ var add=nzNum(x.per)*dp; if(!add) return; var v=nzVarByArt(x.art); if(!v){ rows.push({name:prVarName(x.art), size:'', flo:'—', mix:'+'+int(add), badge:['немає в «Розподілі»','bad']}); return; }
-    var e2=Object.assign({}, v.e, {m:gN(v.e.m)+add}), F0=tzFlo(v), F1=tzFlo(v,e2);
-    rows.push({name:v.fname||v.name, size:v.size, flo:F1?int(F0?F0.t:gN(v.e.f))+' → '+int(F1.t):'—', mix:int(gN(v.e.m))+' → '+int(gN(v.e.m)+add), badge:F1&&F1.raw<0?['бракує '+int(-F1.raw)+' — менше упаковок чи інший сорт','bad']:['змінити в адмінці','warn']}); });
+  var DD=nzMxDelta(dr); if(dr&&(dp||dr.split)) Object.keys(DD).forEach(function(art){ var add=DD[art]; if(!add) return; var v=nzVarByArt(art); if(!v){ rows.push({name:prVarName(art), size:'', flo:'—', mix:(add>0?'+':'−')+int(Math.abs(add)), badge:['немає в «Розподілі»','bad']}); return; }
+    var e2=Object.assign({}, v.e, {m:Math.max(0,gN(v.e.m)+add)}), F0=tzFlo(v), F1=tzFlo(v,e2);
+    rows.push({name:v.fname||v.name, size:v.size, flo:F1?int(F0?F0.t:gN(v.e.f))+' → '+int(F1.t):'—', mix:int(gN(v.e.m))+' → '+int(Math.max(0,gN(v.e.m)+add)), badge:add<0?['менше в мікси — Florium більше','ok']:F1&&F1.raw<0?['бракує '+int(-F1.raw)+' — менше упаковок чи інший сорт','bad']:['змінити в адмінці','warn']}); });
   var h='<aside class="nzside nzmxe" aria-label="Що зміниться"><h2 class="nzh2s">Що зміниться після збереження</h2>';
   if(rows.length){ h+=rows.map(function(r){ return '<div class="nzeff"><div><b>'+esc(r.name)+'</b> <span class="sub">'+esc(r.size)+'</span></div><div class="nzeffn"><span><small>Florium</small> '+r.flo+'</span><span><small>Мікси</small> '+r.mix+'</span></div><span class="nzp '+r.badge[1]+'">'+esc(r.badge[0])+'</span></div>'; }).join('')+
-      '<div class="nzeff"><div><b>'+esc(m.name)+' · на сайті</b></div><div class="nzeffn"><span>'+int(m.packs)+' → '+int(m.packs+dp)+' упаковок</span></div><span class="nzp warn">змінити в адмінці</span></div>'; }
+      '<div class="nzeff"><div><b>'+esc(m.name)+' · на сайті</b></div><div class="nzeffn"><span>'+int(m.packs)+' → '+int(nzMxG(m,dr)+dp)+' упаковок</span></div><span class="nzp warn">змінити в адмінці</span></div>'; }
   else h+='<p class="sub">Поки нічого: '+(dr?'вкажіть, на скільки упаковок черга, і які сорти в ній.':'натисніть «+ Наступна черга».')+'</p>';
   h+='<p class="sub">Florium у «Розподілі» зміниться, коли Настя змінить кількість в адмінці й поставить ✓ «змінено в адмінці». DUTCH, Преміум, брак і недостачу мікси не чіпають.</p>';
   h+='<div class="nzbtns"><button type="button" class="btn" data-nzmsave="1"'+(rows.length?'':' disabled')+'>Зберегти в Grow</button><button type="button" class="btn ghost" data-nzmreset="1"'+(dr?'':' disabled')+'>Скинути</button><button type="button" class="lb" data-nzmhist="'+esc(m.name)+'">Історія цього міксу</button></div>';
@@ -5164,12 +5178,16 @@ function nzMxEff(m){
 function nzMxCur(){ var m=nzMxList().filter(function(x){ return x.art===ST.nzmSel; })[0]; return m||null; }
 function nzMxNew(){ var m=nzMxCur(); if(!m) return; var Q=nzMxQueues(m), last=Q.length?Q[Q.length-1]:null;
   ST.nzMx=ST.nzMx||{}; ST.nzMx[m.art]={packs:'', items:last?last.items.map(function(x){ return {art:x.art, per:String(Math.round(x.per)||1)}; }):[]}; render(); var p=$('nzm_packs'); if(p) p.focus(); }
+function nzMxSplitNew(){ var m=nzMxCur(); if(!m) return; var Q=nzMxQueues(m), q=Q.length?Q[Q.length-1]:null; if(!q){ toast('У міксу ще немає складу — додайте першу чергу.', true); return; }
+  ST.nzMx=ST.nzMx||{}; ST.nzMx[m.art]={split:{n:q.n, from:q.from, to:q.to, cnt:q.to-q.from+1, items:q.items.map(function(x){ return {art:x.art, per:x.per, bulbs:x.bulbs}; })}, done:'', packs:'', auto:true,
+    items:q.items.map(function(x){ return {art:x.art, per:String(Math.round(x.per)||1)}; })};
+  render(); var d=$('nzm_done'); if(d) d.focus(); }
 function nzMxAdd(){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(!dr) return; var a=prArtOf($('nzm_add')&&$('nzm_add').value), per=($('nzm_addper')&&$('nzm_addper').value||'').replace(/\s/g,'');
   if(!a){ toast('Виберіть сорт зі списку (починається з артикула).', true); var e1=$('nzm_add'); if(e1) e1.focus(); return; }
   if(!/^\d{1,4}$/.test(per)||per==='0'){ toast('Скільки цибулин сорту в упаковці — ціле число, більше 0.', true); var e2=$('nzm_addper'); if(e2) e2.focus(); return; }
   if(dr.items.some(function(x){ return x.art===a; })){ toast('Цей сорт уже є в черзі — змініть його кількість.', true); return; }
   dr.items.push({art:a, per:per}); render(); var e3=$('nzm_add'); if(e3) e3.focus(); }
-function nzMxSave(){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(!dr) return; var Q=nzMxQueues(m), from=(Q.length?Q[Q.length-1].to:0)+1, packs=nzNum(dr.packs);
+function nzMxSave(){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(!dr) return; if(dr.split){ nzMxSplitSave(m, dr); return; } var Q=nzMxQueues(m), from=(Q.length?Q[Q.length-1].to:0)+1, packs=nzNum(dr.packs);
   var items=dr.items.filter(function(x){ return nzNum(x.per)>0; }).map(function(x){ return {art:x.art, per:String(nzNum(x.per))}; }), sum=items.reduce(function(t,x){ return t+(+x.per); },0);
   if(!packs){ toast('Вкажіть, на скільки упаковок черга.', true); return; }
   if(!items.length){ toast('Додайте в чергу хоча б один сорт.', true); return; }
@@ -5177,6 +5195,19 @@ function nzMxSave(){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(!dr) return; var Q=
   confirmBox('Зберегти чергу в Grow?', esc(m.name)+': упаковки '+int(from)+'–'+int(from+packs-1)+' ('+int(packs)+' уп.) — '+esc(items.map(function(x){ var v=nzVarByArt(x.art); return (v?(v.fname||v.name):x.art)+' — '+x.per+' в упаковці'; }).join(', '))+'.<br><span class="sub">«Кількість цибулин на мікс» у «Всіх міксах» збільшиться, Мікси цих сортів у «Розподілі» — теж; Florium піде в «Змінити в адмінці».</span>', 'Зберегти', function(){
     toast('Записую чергу…');
     api('m.mixq',{mix:m.art, packs:String(packs), from:from, items:items}).then(function(j){ ST.GW.mixes=j; j.got=Date.now(); delete ST.nzMx[m.art]; prStale(); ST.gwFresh=true; toast('Черга збережена: упаковки '+int(from)+'–'+int(from+packs-1)+'. Florium цих сортів — у «Змінити в адмінці».'); route(); }).catch(function(e){ fail(e); }); }); }
+function nzMxSplitSave(m, dr){ var SP=dr.split, done=String(dr.done||'').replace(/\s/g,''), packs=nzNum(dr.packs);
+  var items=dr.items.filter(function(x){ return nzNum(x.per)>0; }).map(function(x){ return {art:x.art, per:String(nzNum(x.per))}; }), sum=items.reduce(function(t,x){ return t+(+x.per); },0);
+  if(!/^\d{1,6}$/.test(done)||+done>SP.cnt){ toast('Скільки упаковок черги '+SP.n+' вже нафасовано — від 0 до '+SP.cnt+'.', true); var d=$('nzm_done'); if(d) d.focus(); return; }
+  if(!packs){ toast('Вкажіть, на скільки упаковок новий склад.', true); return; }
+  if(!items.length){ toast('Додайте в новий склад хоча б один сорт.', true); return; }
+  if(m.pack&&sum!==m.pack){ toast('В упаковці має бути '+m.pack+' цибулин, а в новому складі '+sum+'.', true); return; }
+  var D=nzMxDelta(dr), nm=function(a){ var v=nzVarByArt(a); return v?(v.fname||v.name):prVarName(a); }, from2=SP.from+(+done);
+  var ch=Object.keys(D).filter(function(a){ return D[a]; }).map(function(a){ return esc(nm(a))+' '+(D[a]>0?'+':'−')+int(Math.abs(D[a])); });
+  confirmBox('Змінити склад міксу?', esc(m.name)+':<br>• черга '+SP.n+' — <b>нафасовано '+int(+done)+' з '+int(SP.cnt)+'</b>'+(+done?' (упаковки '+int(SP.from)+'–'+int(from2-1)+')':'')+';<br>• далі новий склад: упаковки '+int(from2)+'–'+int(from2+packs-1)+' ('+int(packs)+' уп.) — '+esc(items.map(function(x){ return nm(x.art)+' — '+x.per+' в упаковці'; }).join(', '))+'.'+
+    (ch.length?'<br>Цибулин у міксі: '+ch.join(', ')+' — так само зміняться «Мікси» в «Розподілі», Florium — у «Змінити в адмінці».':'')+'<br><span class="sub">Пишеться в Grow («Всі мікси», «Мікси — черги», «Розподіл»). Попередні черги не змінюються, остання лише коротшає до нафасованого. Запис — в «Історії».</span>', 'Змінити склад', function(){
+      toast('Записую…');
+      api('m.mixsplit',{mix:m.art, was:{n:SP.n, from:SP.from, to:SP.to}, done:done, packs:String(packs), items:items}).then(function(j){ ST.GW.mixes=j; j.got=Date.now(); delete ST.nzMx[m.art]; prStale(); ST.gwFresh=true;
+        toast('Склад змінено: черга '+SP.n+' — '+int(+done)+' уп., далі упаковки '+int(from2)+'–'+int(from2+packs-1)+'.'); route(); }).catch(function(e){ fail(e); }); }); }
 function nzMxHead(ci, val, el){ var m=nzMxCur(); if(!m) return; var R=m.b.h, col=m.H[+ci], was=R[1][+ci];
   api('m.prset',{sheet:'mixes', row:R[0], art:m.art, col:col, val:val, was:was===''||was==null?'':String(was)}).then(function(j){ ST.GW.mixes=j; j.got=Date.now(); prStale(); toast('Записано: '+col+'.'); render(); }).catch(function(e){ fail(e); ST.GW.mixes.got=0; route(); }); }
 function nzMxFix(s){ var p=s.split('|'), v=ST.GV&&ST.GV.by[p[0]], want=+p[1]; if(!v) return; var cur=gN(v.e.m);
@@ -5239,6 +5270,7 @@ function nzClick(t){
   if((a=t.getAttribute('data-nzm'))){ ST.nzmSel=a; render(); return true; }
   if((a=t.getAttribute('data-nzmxv'))){ ST.nzmxv=a==='tab'?'tab':''; render(); return true; }
   if(t.hasAttribute('data-nzmnew')){ nzMxNew(); return true; }
+  if(t.hasAttribute('data-nzmsplit')){ nzMxSplitNew(); return true; }
   if(t.hasAttribute('data-nzmadd')){ nzMxAdd(); return true; }
   if((a=t.getAttribute('data-nzmdel'))!=null&&t.hasAttribute('data-nzmdel')){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(dr){ dr.items.splice(+a,1); render(); } return true; }
   if(t.hasAttribute('data-nzmsave')){ nzMxSave(); return true; }
@@ -5273,7 +5305,8 @@ function nzInput(t){
   if(/^nza[qnp]$/.test(t.id)){ if(ST.nzA){ if(t.id==='nzaq') ST.nzA.q=t.value; else if(t.id==='nzan') ST.nzA.nn=t.value; else ST.nzA.np=t.value; } return true; }
   if(/^(nzq|nzbq|nzmq|nzhq|nzcat|nzsup|nzwho)$/.test(t.id)){ ST[t.id]=t.value; if(t.id==='nzq'||t.id==='nzcat'||t.id==='nzsup') ST.nzlim=0; render(); return true; }
   if((a=t.getAttribute('data-nzk'))){ var k=ST.nzSel; if(!k) return true; ST.nzDraft=ST.nzDraft||{}; var d=ST.nzDraft[k]||(ST.nzDraft[k]={}); d[a]=t.value; ST.nzDirty=true; nzSumPaint(); return true; }
-  if(t.hasAttribute('data-nzmp')){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(dr){ dr.packs=t.value.replace(/[^\d]/g,''); render(); } return true; }
+  if(t.hasAttribute('data-nzmp')){ var m=nzMxCur(), dr=m&&nzMxDraft(m); if(dr){ dr.packs=t.value.replace(/[^\d]/g,''); dr.auto=false; render(); } return true; }
+  if(t.hasAttribute('data-nzmdone')){ var m3=nzMxCur(), d3=m3&&nzMxDraft(m3); if(d3&&d3.split){ d3.done=t.value.replace(/[^\d]/g,''); if(d3.auto) d3.packs=d3.done===''?'':String(Math.max(0, d3.split.cnt-nzNum(d3.done))||''); render(); } return true; }
   if((a=t.getAttribute('data-nzmper'))!=null&&t.hasAttribute('data-nzmper')){ var m2=nzMxCur(), dr2=m2&&nzMxDraft(m2); if(dr2&&dr2.items[+a]){ dr2.items[+a].per=t.value.replace(/[^\d]/g,''); render(); } return true; }
   return false;
 }
