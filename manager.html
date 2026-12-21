@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-amlkaTKw1knZW4QWPT0FrMETTwqRQZbVvmwGx79lcvU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-02t3FWBAkNbOWsoN8GlPw3xmr0vs4rM2xnivTTNhPqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -792,6 +792,12 @@ a.vrow:hover{border-color:var(--green)}
 .nzanew{display:grid;grid-template-columns:1fr 110px;gap:8px}.nzanew p{grid-column:1 / -1;margin:0}
 .nzanew label,.nzarows{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .nzarows select{min-height:38px;border:1px solid var(--line2);border-radius:10px;padding:0 8px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}
+/* Новий мікс: що відомо з минулих сезонів */
+.mxprev{margin:4px 0 10px}.mxprev:empty{display:none}
+.mxpb{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:#F7F9F5;font-size:13.5px;line-height:1.45}
+.mxpb .sub{display:block;margin-top:4px}
+.mxpbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mxpw{color:#A3214F}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -4504,7 +4510,7 @@ function mxNewModal(){
   modal('<h3>Новий мікс</h3><p class="sub" style="margin:0 0 8px">Додається в кінець «Всіх міксів» з тими самими формулами, що й наявні мікси. Цибулини складників забираються з Florium цих сортів.</p>'+prDl()+
     '<div class="hform"><label>Артикул міксу (florium.ua)<input class="inp" id="mx_art" inputmode="numeric" maxlength="9"></label><label>Назва<input class="inp" id="mx_name" maxlength="120" placeholder="напр. Лілія Martagon Мікс"></label>'+
     '<label>Цибулин в упаковці<input class="inp" id="mx_pack" inputmode="numeric" maxlength="4"></label><label>Кількість на сезон<input class="inp" id="mx_season" inputmode="numeric" maxlength="7"></label></div>'+
-    '<label class="ckl"><input type="checkbox" class="ckb" id="mx_desc"> Є сорти в описі</label> <label class="ckl"><input type="checkbox" class="ckb" id="mx_price" checked> Додати рядок у «Флоріум ціни»</label>'+
+    '<div id="mxprev" class="mxprev" aria-live="polite"></div>'+'<label class="ckl"><input type="checkbox" class="ckb" id="mx_desc"> Є сорти в описі</label> <label class="ckl"><input type="checkbox" class="ckb" id="mx_price" checked> Додати рядок у «Флоріум ціни»</label>'+
     '<p style="margin:10px 0 4px"><b>Сорти в міксі</b></p><div id="mxrows">'+row()+row()+row()+'</div><button type="button" class="lb" data-act="mxrow">+ ще сорт</button>'+
     '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-m="mxnewok">Створити мікс</button></div>');
   ST.mxRow=row;
@@ -5053,6 +5059,56 @@ function nzChange(t){ if(t.id==='nzarow'){ if(ST.nzA) ST.nzA.idx=+t.value||0; re
   if(t.type==='checkbox') nzMxHead(a, t.checked?'true':'false'); else { var v=t.value.replace(/\s/g,''); if(v!==''&&!/^\d{1,7}$/.test(v)){ toast('Ціле число.', true); return true; } nzMxHead(a, v); }
   return true; }
 
+/* ---------- Новий мікс (21.12.2026): артикул → що відомо про цей мікс з минулих сезонів і «Українських назв».
+   Порожні поля заповнюються самі; «Заповнити з …» — перезаписати з вибраного сезону. Нічого не пишеться, доки не натиснуто «Створити мікс». ---------- */
+var MXP={t:0, q:'', j:null};
+function mxPrevAsk(v){
+  var a=String(v||'').replace(/\D/g,''), box=$('mxprev'); clearTimeout(MXP.t); if(!box) return;
+  if(a.length<6){ box.innerHTML=''; MXP.q=''; MXP.j=null; return; }
+  if(a===MXP.q) return;
+  MXP.t=setTimeout(function(){ MXP.q=a; MXP.j=null; box.innerHTML='<p class="sub">Шукаю, що відомо про '+esc(a)+'…</p>';
+    api('m.mxprev',{art:a}).then(function(j){ if(MXP.q!==a||!$('mxprev')) return; MXP.j=j; mxPrevShow(j); })
+      .catch(function(e){ if(MXP.q===a&&$('mxprev')) $('mxprev').innerHTML='<p class="sub">Не вдалося перевірити: '+esc((e&&e.message)||String(e))+'</p>'; }); }, 450);
+}
+function mxPrevComp(c){ return esc((c.a?c.a+' ':'')+(c.n||''))+(c.q?' — '+int(c.q)+' шт':''); }
+function mxPrevShow(j){
+  var box=$('mxprev'); if(!box) return;
+  var h='', F=j.found||[];
+  if(j.inGrow) h+='<p class="mxpw">Артикул '+esc(j.art)+' уже є у «Всіх міксах» Grow — другий такий мікс не створиться.</p>';
+  if(F.length){
+    var f=F[0], filled=mxPrevFill(0, true);
+    h+='<div class="mxpb"><b>Знайшла в «'+esc(f.src)+'»:</b> '+esc(f.name)+(f.pack?' · по '+int(f.pack)+' шт в упаковці':'')+(f.packs?' · '+int(f.packs)+' упаковок':'')+(f.season?' (на сезон '+int(f.season)+')':'')+
+      (f.comps.length?'<div class="sub">Склад: '+f.comps.map(mxPrevComp).join('; ')+'</div>':'')+
+      (f.comps.some(function(c){ return !c.grow; })?'<div class="sub mxpw">Немає в «Розподілі» — не підставила: '+f.comps.filter(function(c){ return !c.grow; }).map(function(c){ return esc((c.a?c.a+' ':'')+c.n); }).join(', ')+'</div>':'')+
+      '<div class="sub">'+(filled?'Заповнила порожні поля — перевірте кількості на цей сезон.':'Поля вже заповнені — нічого не міняла.')+'</div>'+
+      '<div class="mxpbt">'+F.map(function(x,k){ return '<button type="button" class="btn sm ghost" data-mxpf="'+k+'">Заповнити з «'+esc(x.src)+'»</button>'; }).join('')+'</div></div>';
+  } else if(j.un&&j.un.n){
+    var nm=$('mx_name'), pk=$('mx_pack'), d=0;
+    if(nm&&!nm.value.trim()){ nm.value=j.un.n; d=1; } if(pk&&!pk.value.trim()&&j.un.p){ pk.value=String(j.un.p); d=1; }
+    h+='<div class="mxpb"><b>В «Українських назвах»:</b> '+esc(j.un.n)+(j.un.p?' · по '+int(j.un.p)+' в упаковці':'')+'<div class="sub">У минулих сезонах складу цього міксу не знайшла'+(d?'; назву й кількість в упаковці підставила.':'.')+'</div></div>';
+  } else h+='<p class="sub">Про артикул '+esc(j.art)+' у минулих сезонах і в «Українських назвах» нічого не знайшла.</p>';
+  if(j.miss&&j.miss.length) h+='<p class="sub">Не вдалося прочитати: '+j.miss.map(function(x){ return '«'+esc(x)+'»'; }).join(', ')+'.</p>';
+  box.innerHTML=h;
+}
+/* k — який знайдений сезон; soft — лише порожні поля (і склад, лише якщо жоден сорт ще не вписано). Повертає, чи щось вписала. */
+function mxPrevFill(k, soft){
+  var j=MXP.j, f=j&&j.found&&j.found[k]; if(!f) return false;
+  var d=0, set=function(id, v){ var e=$(id); if(!e||v==null||v==='') return; if(soft&&e.value.trim()) return; if(e.value!==String(v)){ e.value=String(v); d=1; } };
+  set('mx_name', f.name); set('mx_pack', f.pack||''); set('mx_season', f.season||f.packs||'');
+  var dc=$('mx_desc'); if(dc&&(!soft||!dc.checked)&&dc.checked!==!!f.desc){ dc.checked=!!f.desc; d=1; }
+  var rowsBox=$('mxrows'), rows=rowsBox?[].slice.call(rowsBox.querySelectorAll('.mxnr')):[], C=f.comps.filter(function(c){ return c.a&&c.grow; });
+  var anyComp=rows.some(function(r){ return r.querySelectorAll('input')[0].value.trim(); });
+  if(rowsBox&&C.length&&(!soft||!anyComp)){
+    rows.forEach(function(r){ var i=r.querySelectorAll('input'); i[0].value=''; i[1].value=''; });
+    while(rows.length<C.length&&ST.mxRow){ rowsBox.insertAdjacentHTML('beforeend', ST.mxRow()); rows=[].slice.call(rowsBox.querySelectorAll('.mxnr')); }
+    C.forEach(function(c,i){ var inp=rows[i].querySelectorAll('input'), L=prVarList(), lab=''; for(var x=0;x<L.length;x++) if(L[x].indexOf(c.a+' · ')===0){ lab=L[x]; break; }
+      inp[0].value=lab||(c.a+' · '+c.grow); inp[1].value=c.q?String(c.q):''; });
+    d=1;
+  }
+  if(!soft){ toast(d?'Заповнила з «'+f.src+'» — перевірте кількості на цей сезон.':'Нічого не змінилося.'); }
+  return !!d;
+}
+
 /* ---------- Під замовлення (21.12.2026): що клієнти замовили під замовлення, сорт + розмір разом; менеджер вирішує й позначає «Замовлено» ---------- */
 var POF=[['todo','Вирішити'],['can','Можна замовити'],['ordered','Замовлено'],['more','Дозамовити'],['no','Не можна'],['all','Усі']];
 var POWHY={npo:'немає в «Розподілі»', man:'позначено вручну', clem:'клематиси'};
@@ -5508,6 +5564,7 @@ document.addEventListener('click', function(ev){
       render(); return; }
     if(ev.target.id==='modal') closeModal(); else if(tzOn()) nzRowClick(ev); return; }
   var a;
+  if(t.hasAttribute&&t.hasAttribute('data-mxpf')){ mxPrevFill(+t.getAttribute('data-mxpf'), false); return; }
   if(tzOn()&&t.tagName!=='A'&&nzClick(t)) return;
   if(ST.route==='po'&&!tzOn()&&t.tagName!=='A'&&poClick(t)) return;
   if(t.tagName==='A'){
@@ -5781,6 +5838,7 @@ document.addEventListener('input', function(ev){
   var t=ev.target, a0;
   if(tzOn()&&t.getAttribute&&nzInput(t)) return;
   if(ST.route==='po'&&t.getAttribute&&poInput(t)) return;
+  if(t.id==='mx_art'){ mxPrevAsk(t.value); return; }
   if(t.id==='qall'){ ST.qall=t.value; var qx=$('qallx'); if(qx) qx.hidden=!t.value; if(qOn()) findLoad(); render(); return; }
   if(t.id==='vq'){ ST.vq=t.value; render(); return; }
   if(t.id==='gq'){ ST.gq=t.value; render(); return; }
