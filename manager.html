@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o3KCcYmZP9joT1nfsPSClxjfx1KDUYQnAu6Sk3CzAh8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GXoHP7YzXkBXnaGWctQMEz/vuL7ME77M70GRjPLTz8A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -803,7 +803,7 @@ a.vrow:hover{border-color:var(--green)}
 .nzst2 th{padding:6px 5px;font-size:11px;line-height:1.2;vertical-align:bottom;white-space:normal}
 .nzst2 td{padding:6px 5px;overflow:hidden}
 .nzst2 td:first-child,.nzst2 th:first-child{padding-left:10px}.nzst2 td:last-child,.nzst2 th:last-child{padding-right:10px}
-.nzst2 .nzc-size{width:76px}.nzst2 .nzc-conf{width:56px}.nzst2 .nzc-fury{width:48px}.nzst2 .nzc-f{width:64px}.nzst2 .nzc-o{width:48px}
+.nzst2 .nzc-size{width:76px}.nzst2 .nzc-conf{width:60px}.nzst2 .nzc-fury{width:56px}.nzst2 .nzc-f{width:64px}.nzst2 .nzc-o{width:58px}
 .nzst2 .nzc-d{width:60px}.nzst2 .nzc-m{width:54px}.nzst2 .nzc-p{width:54px}.nzst2 .nzc-sold{width:54px}.nzst2 .nzc-tot{width:82px}
 .nzst2 td.nzc-name{position:sticky;left:0;z-index:1;background:#fff}.nzst2 th.nzc-name{left:0;z-index:3}
 .nzst2 .nzc-name .nznm{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
@@ -834,6 +834,8 @@ main:has(.nzlay.fitted){padding-bottom:14px}
 .nztool select{max-width:180px!important}
 .nztool .nzs{flex:0 1 250px;min-width:180px}
 .nztool .nzfr{flex:0 1 auto}
+.nzrst{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-4px 0 10px;padding:6px 10px;border-radius:12px;background:#EEF6EF;border:1px solid #CFE3D5;font-size:13px}
+.nzrst .btn{min-height:34px}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -4762,6 +4764,16 @@ var NZCOL=[
   ['sold','Гурт прод.','Гурт продав (замовлення клієнтів)','n',function(v){ return v.sold||0; }],
   ['tot','Розподіл','Розподілено з того, що є','n',function(v){ return tzDistE(v, v.e).tot; }],
   ['st','Стан','Стан — що зробити (спершу найважливіше)','t',function(v){ return NZ_STO[nzStat(v)[0]]; }]];
+/* «Зняти сортування» / «Зняти фільтри» (рішення власника 21.12.2026, 16:16): вибраний сорт лишається в панелі, список прокручується до нього */
+function nzResetBar(cur){ var S=ST.nzsort, c=S&&NZCOL.filter(function(x){ return x[0]===S.k; })[0], f=[];
+  if(cur&&cur[0]!=='all') f.push('«'+esc(cur[1])+'»'); if((ST.nzq||'').trim()) f.push('пошук «'+esc(ST.nzq.trim())+'»'); if(ST.nzcat) f.push(esc(ST.nzcat)); if(ST.nzsup) f.push(esc(ST.nzsup));
+  if(!c&&!f.length) return '';
+  var lab=c?(c[0]==='price'?'ціна':c[0]==='sup'?'постачальник':c[1]):'';
+  return '<div class="nzrst" role="status">'+(c?'<span>Відсортовано: <b>'+esc(lab)+' '+(S.d<0?'↓':'↑')+'</b></span><button type="button" class="btn sm" data-nzunsort="1" title="Повернути порядок як у Grow. Вибраний сорт лишається">✕ Зняти сортування</button>':'')+
+    (f.length?'<span>Фільтр: '+f.join(', ')+'</span><button type="button" class="btn sm ghost" data-nzunfilter="1" title="Показати всі сорти. Сортування і вибраний сорт лишаються">✕ Зняти фільтри</button>':'')+'</div>'; }
+function nzShowSel(){ ST.nzKeep=false; var sl=$('nzsl'), tr=sl&&sl.querySelector('tr.on'); if(!tr) return;
+  var th=sl.querySelector('thead'), hh=th?th.offsetHeight:0, top=tr.offsetTop-hh-8;
+  if(tr.offsetTop<sl.scrollTop+hh||tr.offsetTop+tr.offsetHeight>sl.scrollTop+sl.clientHeight) sl.scrollTop=Math.max(0, top-Math.round((sl.clientHeight-hh)/3)); }
 function nzSortList(list){ var S=ST.nzsort, c=S&&NZCOL.filter(function(x){ return x[0]===S.k; })[0]; if(!c) return list;
   var d=S.d<0?-1:1, a=list.map(function(v,i){ return {v:v, i:i, x:c[4](v, nzE(v))}; });
   a.sort(function(p,q){ var x=p.x, y=q.x, nx=x==null||x==='', ny=y==null||y==='';
@@ -4771,7 +4783,7 @@ function nzSortList(list){ var S=ST.nzsort, c=S&&NZCOL.filter(function(x){ retur
   return a.map(function(o){ return o.v; }); }
 function nzTh(c){ if(c[0]==='price') return '';   /* ціна — під постачальником; сортує окрема кнопка в його заголовку */
   var S=ST.nzsort||{}, on=S.k===c[0], num=c[3]==='n'&&c[0]!=='tot', dot=NZK.filter(function(k){ return k[0]===c[0]; })[0];
-  var btn=function(k, lab, tip, isOn){ return '<button type="button" class="nzsb'+(isOn?' on':'')+'" data-nzsort="'+k+'" title="'+esc(tip+' — натисніть, щоб відсортувати')+'">'+lab+'<i aria-hidden="true"'+(isOn?'':' class="nzia"')+'>'+(isOn?(S.d<0?'↓':'↑'):'↕')+'</i></button>'; };
+  var btn=function(k, lab, tip, isOn){ return '<button type="button" class="nzsb'+(isOn?' on':'')+'" data-nzsort="'+k+'" title="'+esc(tip+(isOn?' — натисніть ще раз: '+(S.d===(NZCOL.filter(function(x){ return x[0]===k; })[0][3]==='t'?1:-1)?'навпаки':'як у Grow')+'; або «Зняти сортування» над таблицею':' — натисніть, щоб відсортувати'))+'">'+lab+'<i aria-hidden="true"'+(isOn?'':' class="nzia"')+'>'+(isOn?(S.d<0?'↓':'↑'):'↕')+'</i></button>'; };
   var inner=c[0]==='sup'?btn('sup','Постачальник',c[2],on)+' <span class="nzsep">·</span> '+btn('price','ціна',NZCOL[3][2],S.k==='price'):
     btn(c[0], (dot?'<span class="nzkd" style="background:'+dot[2]+'"></span>':'')+esc(c[1]), c[2], on);
   var as=on||(c[0]==='sup'&&S.k==='price')?(S.d<0?'descending':'ascending'):'none';
@@ -4811,7 +4823,10 @@ function viewNzS(){
     '<button type="button" class="btn sm ghost" data-nzsv="grid" title="Уся таблиця «Розподіл» з усіма стовпцями, фільтрами і вписуванням у клітинки">Таблиця як у Grow</button>'+nzFresh()+'</div>';
   if(!ST.nzSel||!ST.GV.by[ST.nzSel]||(list.length&&!list.some(function(v){ return v.k===ST.nzSel; }))) ST.nzSel=list.length?list[0].k:(ST.nzSel&&ST.GV.by[ST.nzSel]?ST.nzSel:'');   /* фільтр спорожнів після дії — сорт лишається в панелі */
   list=nzSortList(list);
-  var lim=ST.nzlim||200, more=list.length>lim, show=list.slice(0,lim);
+  h+=nzResetBar(cur);
+  var lim=ST.nzlim||200;
+  if(ST.nzKeep&&ST.nzSel){ var ix=-1; list.some(function(v,i){ if(v.k===ST.nzSel){ ix=i; return true; } }); if(ix>=lim){ lim=Math.ceil((ix+1)/200)*200; ST.nzlim=lim; } }   /* вибраний сорт лишається видимим */
+  var more=list.length>lim, show=list.slice(0,lim);
   h+='<div class="nzlay nzfit"><section class="nzmain tt-no" aria-label="Сорти"><div class="scroll nzscr" id="nzsl"><table class="nzt nzst2"><thead><tr>'+NZCOL.map(nzTh).join('')+'</tr></thead><tbody>'+
     show.map(function(v){ return nzTr(v, st[v.k]); }).join('')+
     '</tbody></table></div>'+(list.length?'':'<p class="nzempty">Тут порожньо — змініть пошук чи фільтр.</p>')+
@@ -5120,6 +5135,8 @@ function nzClick(t){
   var a;
   if((a=t.getAttribute('data-nzv'))){ ST.nzv=a; ST.nzlim=0; render(); return true; }
   if((a=t.getAttribute('data-nzsel'))){ ST.nzSel=a; render(); return true; }
+  if(t.hasAttribute('data-nzunsort')){ ST.nzsort=null; ST.nzlim=0; ST.nzKeep=true; render(); nzShowSel(); return true; }
+  if(t.hasAttribute('data-nzunfilter')){ ST.nzv='all'; ST.nzq=''; ST.nzcat=''; ST.nzsup=''; ST.nzlim=0; ST.nzKeep=true; render(); nzShowSel(); return true; }
   if((a=t.getAttribute('data-nzsort'))){ var c0=NZCOL.filter(function(x){ return x[0]===a; })[0], S0=ST.nzsort, dd=c0&&c0[3]==='t'?1:-1;
     ST.nzsort=S0&&S0.k===a?(S0.d===dd?{k:a, d:-dd}:null):{k:a, d:dd}; ST.nzlim=0; render(); return true; }
   if(t.hasAttribute('data-nzmore')){ ST.nzlim=(ST.nzlim||200)+200; render(); return true; }
