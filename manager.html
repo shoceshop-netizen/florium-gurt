@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-02t3FWBAkNbOWsoN8GlPw3xmr0vs4rM2xnivTTNhPqg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7bZuERIaBa+tXZgv5hJECqbz4fldzYxEhndp0lDD6hY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -834,6 +834,19 @@ a.vrow:hover{border-color:var(--green)}
 .pobar .sub{margin:0 6px 0 0}
 .pobad{color:#A3214F}
 @media (max-width:760px){ .pobar.on{position:static} .pobyr{grid-template-columns:1fr} .potbl td.pock{display:inline-block;padding:8px 0 0 12px} .potbl tr.poby td.pock{display:none} }
+
+/* Підказки «?» */
+.hq{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:10px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--green);font:700 13px/1 var(--body);vertical-align:middle;cursor:pointer;opacity:.75}
+.hq:hover,.hq:focus-visible{opacity:1;background:var(--green);border-color:var(--green);color:#fff}
+.hq:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.hq-h{width:26px;height:26px;font-size:14px;position:relative;top:-3px}
+.stp-h h2 .hq{width:22px;height:22px;font-size:12px;margin-left:8px;top:-2px;position:relative}
+.ctw{position:relative;display:flex;min-width:0}.ctw>.ct{flex:1;min-width:0}
+.hq-t{position:absolute;top:8px;right:8px;margin:0;width:22px;height:22px;font-size:12px;background:rgba(255,255,255,.7);color:var(--forest)}
+.hlp{font-size:14.5px;line-height:1.5}.hlp p{margin:0 0 10px}.hlp h4{margin:14px 0 6px;font:700 13px/1.3 var(--body);color:var(--forest);text-transform:uppercase;letter-spacing:.04em}
+.hlp ul{margin:0;padding-left:20px}.hlp li{margin:0 0 6px}.hlp .sub{margin-top:14px}
+@media (max-width:640px){.hq-t{top:6px;right:6px}}
+.empt .hq-e{width:18px;height:18px;font-size:11px;margin-left:5px;border-width:1.5px}
 </style>
 </head>
 <body>
@@ -1007,7 +1020,7 @@ function render(){
   else h=ST.D.orders&&ST.D.ships?viewClients():wait();
   var a=document.activeElement, keep=a&&a.id&&/^(cs|sq|bq|cq|pq|aq|hq|vq|gq|glq|fq|mq|uq|oeq|tzq|tznq|tzhq|prq|mxq|nz\w*)$/.test(a.id)?{id:a.id,s:a.selectionStart}:null;
   var snap=viewSnap();
-  $('app').innerHTML=h;
+  $('app').innerHTML=h; try{ hlpMount(); }catch(e){}
   if(on&&!tzOn()) dockPaint();
   if(on&&ST.route==='oedit') try{ oeFloPaint(); }catch(e){ console.error('oeFloPaint', e); }
   try{ tblTools($('app')); }catch(e){ console.error('tblTools', e); }
@@ -2500,7 +2513,7 @@ function tilesHTML(all, act){
     else if(f[0]==='po') sub=plural(cl.reduce(function(a,c){ return a+c.po; },0),'упаковка','упаковки','упаковок')+' замовити';
     else sub=plural(cl.reduce(function(a,c){ return a+c.waiting; },0),'упаковка','упаковки','упаковок')+' з Голландії';
     if(!n) sub='немає';
-    return '<button type="button" class="ct '+f[1]+(n?'':' zero')+(act===f[0]?' on':'')+'" data-cf="'+f[0]+'"><span class="tt"><span class="ic">'+IC[f[2]]+'</span><span class="n">'+n+'</span></span><span class="t">'+esc(f[3])+'</span><span class="s">'+sub+'</span></button>'; }).join('');
+    return '<div class="ctw"><button type="button" class="ct '+f[1]+(n?'':' zero')+(act===f[0]?' on':'')+'" data-cf="'+f[0]+'"><span class="tt"><span class="ic">'+IC[f[2]]+'</span><span class="n">'+n+'</span></span><span class="t">'+esc(f[3])+'</span><span class="s">'+sub+'</span></button>'+hqTile(f[0])+'</div>'; }).join('');
 }
 function clientsToolbar(all){
   return '<div class="toolbar"><div class="chips">'+
@@ -2677,8 +2690,8 @@ function clientParts(){
 }
 var EMPTY=[];
 function stepSec(id, n, cls, title, hint, body, emptyText, head){
-  if(!body){ EMPTY.push([id, esc(String(title).replace(/ — .*$/,'')), emptyText]); return ''; }
-  return '<section class="stp s-'+cls+'" id="'+id+'"><div class="stp-h"><span class="snum">'+n+'</span><div class="tx"><h2>'+esc(title)+'</h2><span class="sub hint'+(ST.hints?' on':'')+'" data-hint="1" title="Натисніть, щоб розгорнути підказку">'+hint+'</span></div>'+(head||'')+'</div><div class="stp-b">'+body+'</div></section>';
+  if(!body){ EMPTY.push([id, esc(String(title).replace(/ — .*$/,'')), emptyText, cls]); return ''; }
+  return '<section class="stp s-'+cls+'" id="'+id+'"><div class="stp-h"><span class="snum">'+n+'</span><div class="tx"><h2>'+esc(title)+hqBtn('st-'+cls)+'</h2><span class="sub hint'+(ST.hints?' on':'')+'" data-hint="1" title="Натисніть, щоб розгорнути підказку">'+hint+'</span></div>'+(head||'')+'</div><div class="stp-b">'+body+'</div></section>';
 }
 /* нове замовлення: кількість міняється прямо в таблиці; зміни зберігаються кнопкою «Зберегти» (з підтвердженням) */
 function qEd(o,l){
@@ -2874,7 +2887,7 @@ function viewClient(){
     return {l:l, o:g.ol, sub:partsSub(g,'waiting')+repTag(l), q:'<span class="pot">'+int(l.waiting)+'</span>',
       act:'<button type="button" class="lb red" data-cnone="'+esc(k)+'">Немає</button><button type="button" class="lb bl" data-crep="'+esc(k)+'">Заміна</button>'+(l.npo?'<span class="pill c-po potag">немає в «Розподілі»</span>':'<button type="button" class="lb" data-cpo2="'+esc(k)+'">У поставку</button>')}; }), 'Замовити<br>клієнту, уп.'):'';
   h+=stepSec('s2p','3<small>б</small>','po','Під замовлення — замовити в постачальника',
-    'Товар, якого немає в поставці з Голландії (напр., клематиси): його треба замовити в постачальника окремо. Коли приїде — запишіть його в «Склад» → «Товар не з Grow», і він перейде в «Приїхало». «У поставку» — повернути позицію до звичайної поставки.',
+    'Товар, якого немає в поставці з Голландії: сорту чи розміру немає в «Розподілі» Grow (кабінет позначає сам), позначене вручну або клематиси. Рішення по постачальнику — у вкладці «Під замовлення». Коли приїде не з Grow — «Склад» → «Товар не з Grow», і він перейде в «Приїхало». «У поставку» — повернути позначену вручну позицію до звичайної поставки.',
     b2p, 'Під замовлення нічого немає');
 
   /* 3. готово */
@@ -2917,7 +2930,7 @@ function viewClient(){
     'Натисніть на відправку — побачите, що в ній поїхало. «По товарах» — усе відправлене разом, «По замовленнях» — скільки ще не відправлено. Стан, період і замовлення — у «Фільтри».',
     c.ships.some(function(s){ return s.status==='Відправлено'; })?histHTML():'', 'Ще нічого не відправляли');
 
-  if(EMPTY.length) h+='<p class="empt"><span>Порожньо:</span> '+EMPTY.map(function(e){ return '<span id="'+e[0]+'">'+e[1]+'</span>'; }).join(' · ')+'</p>';
+  if(EMPTY.length) h+='<p class="empt"><span>Порожньо:</span> '+EMPTY.map(function(e){ return '<span id="'+e[0]+'">'+e[1]+hqBtn('st-'+e[3], 'hq-e')+'</span>'; }).join(' · ')+'</p>';
   /* усі замовлення */
   h+='<details class="box" style="margin-top:16px" id="s6"'+(ST.s6o?' open':'')+'><summary>Усі замовлення клієнта — список і разом по товарах <span class="sub">'+c.orders.length+'</span></summary><div style="padding:0 14px 14px">'+ordersPanel(c,'p',true)+'</div></details>';
   h+='</div></div>';
@@ -5267,6 +5280,138 @@ function poChange(t){
   return false;
 }
 
+/* ---------- Підказки «?» (21.12.2026): біля кожного етапу і кожної сторінки — коротко, що тут, що робити і куди записується ----------
+   ТЗ — таблиця замовлень (сайт і кабінет); Grow — таблиця «Grow Spring 2027». Лише текст: нічого не читає і не пише. */
+var HLP={
+  'st-new':{t:'1. Нові замовлення',
+    what:'Замовлення, які клієнт щойно надіслав із сайту (або ви внесли через «+ Замовлення»). Поки ви їх не прийняли, товар під них не відкладається.',
+    act:['Перевірте кожен рядок. Кількість можна змінити (− / +), потім «Зберегти».','«Немає» — цього товару не буде; «Заміна» — запропонувати інший сорт.','«Під замовл.» — цей товар замовляємо в постачальника окремо.','«Прийняти» (або «Прийняти всі») — замовлення стає в чергу.'],
+    where:['ТЗ → «Стан замовлень»: замовлення стає «Прийняте».','ТЗ → «Обробка позицій»: кількість, «Не буде», «Заміна замість», «Під замовлення».','ТЗ → «Журнал»: хто і що змінив. Клієнту оновлюється його «Підтвердження».'],
+    next:'Немає передоплати — «Чекає оплату». Передоплата вже є — одразу «Чекає поставки».'},
+  'st-pay':{t:'2. Чекає оплату',
+    what:'Замовлення прийняте, але передоплати ще немає (звичайно ~40%, достатньо від 30%). Поки її немає, товар із поставки клієнту не відкладається.',
+    act:['«+ Оплата» → «Рахунок» або «Реквізити» → виберіть ФОП → «Сформувати».','Скопіюйте чи завантажте і надішліть клієнту → «Рахунок надіслано клієнту».','Готівку, бартер чи аванс з минулого сезону вносьте там само, у «+ Оплата».','«Пустити далі» — пропустити без повної передоплати (ваше рішення).'],
+    where:['ТЗ → «Оплати»: рахунок, ФОП, сума, стан.','ФОП і реквізити беруться з ТЗ → «ФОП для рахунків» (рахунки ФОП змінює лише власник).','«Пустити далі» — ТЗ → «Картки клієнтів».'],
+    next:'Надісланий рахунок — у «Реквізити надіслано». Передоплати достатньо — «Чекає поставки».'},
+  'st-req':{t:'2б. Реквізити надіслано',
+    what:'Клієнт отримав рахунок чи реквізити — чекаємо гроші на рахунок ФОП.',
+    act:['Гроші прийшли — «Оплачено клієнтом». Суму можна уточнити, якщо заплатив інакше.','Без цієї кнопки оплата не зараховується, і замовлення далі не йде.'],
+    where:['ТЗ → «Оплати»: оплату зараховано (сума, коли, хто).'],
+    next:'Передоплати достатньо — «Чекає поставки».'},
+  'st-wait':{t:'3. Чекає поставки з Голландії',
+    what:'Оплачене замовлення, товар ще в дорозі. Тут зазвичай нічого робити не треба.',
+    act:['Постачальник не привезе — «Немає» або «Заміна».','«Під замовл.» — перевести позицію в замовлення в постачальника.'],
+    where:['Коли в Grow → «Розподіл» у колонку «ФУРИ» впишуть, скільки приїхало, кабінет кожні 15 хв сам переносить це в ТЗ → «Приїхало з Grow» і відкладає клієнтам: хто раніше замовив і оплатив — той першим.','Скільки відкладено клієнту — ТЗ → «Обробка позицій» («Готово»).'],
+    next:'Приїхало — «Приїхало — взяти в роботу».'},
+  'st-po':{t:'3б. Під замовлення',
+    what:'Товар, якого немає в поставці з Голландії: сорт чи розмір, якого немає в «Розподілі» Grow (кабінет позначає сам, клієнт цього не бачить), позначене вручну «Під замовл.» і клематиси.',
+    act:['Чи можна замовити, у кого і скільки замовили — у вкладці «Під замовлення» (можна вибрати кілька сортів чи всі й позначити разом).','Не буде — «Немає» або «Заміна» в картці клієнта.','«У поставку» — повернути позначену вручну позицію до звичайної поставки. Розмір, якого немає в «Розподілі», так не повернути, доки його туди не впишуть.'],
+    where:['Позначка «Під замовл.» — ТЗ → «Обробка позицій» (колонка «Під замовлення»). Автоматична «немає в «Розподілі»» нікуди не пишеться.','Рішення по постачальнику — Grow → «Під замовлення — постачальникам» і «Склад і закупівля — історія».','Приїхало не з Grow — «Склад» → «Товар не з Grow»: ТЗ → «Надходження». Якщо розмір впишуть у «Розподіл», він піде звичайним шляхом через «ФУРИ».'],
+    next:'Приїхало — «Приїхало — взяти в роботу».'},
+  'st-arr':{t:'4. Приїхало — взяти в роботу',
+    what:'Товар приїхав і вже відкладений для клієнта.',
+    act:['Позначте, що відправляєте зараз — можна частину і з різних замовлень.','«Взяти в роботу» — це одна відправка; склад одразу бачить її на збір.','«Брак» — поганий товар; «Не треба» / «Заміна» — клієнт не бере.','«Відправимо разом» — чекає, поки доїде решта; відправити раніше — позначте галочку вручну.'],
+    where:['ТЗ → «Відправки» і «Позиції відправок»: нова відправка.','Брак — ТЗ → «Брак». Відкладене й «разом» — ТЗ → «Обробка позицій».'],
+    next:'«В роботі — склад збирає».'},
+  'st-pick':{t:'5. В роботі — склад збирає',
+    what:'Відправки, які склад зараз збирає.',
+    act:['«На збір» — якщо ще не передали на збірку.','«Зібрано» — склад усе зібрав.','«Оплачено» — клієнт заплатив решту.','«Деталі, брак, друк» — накладна, брак при зборі.'],
+    where:['ТЗ → «Відправки»: стан і оплата. Склад — ТЗ → «Позиції відправок», брак — «Брак».'],
+    next:'«Готово до відправки».'},
+  'st-ready':{t:'6. Готово до відправки',
+    what:'Зібрано, чекає Нову Пошту.',
+    act:['Відправте і натисніть «Відправлено + ТТН» — впишіть номер ТТН.','Не оплачено — «Оплачено», коли клієнт заплатить.'],
+    where:['ТЗ → «Відправки»: стан «Відправлено», ТТН, дата.'],
+    next:'«Відправлено».'},
+  'st-sent':{t:'7. Відправлено',
+    what:'Що і коли поїхало, з ТТН. Лише перегляд.',
+    act:['«По товарах» — усе відправлене разом; «По замовленнях» — що ще не відправлено. Стан, період і замовлення — у «Фільтри».'],
+    where:['Нічого не записується.'], next:''},
+  clients:{t:'Клієнти',
+    what:'Усі клієнти за етапами. Плитки зверху — етапи по порядку; число — скільки клієнтів там зараз. «?» на плитці — що означає етап.',
+    act:['Натисніть плитку — список клієнтів у цьому етапі.','Відкрийте клієнта — у картці всі етапи по порядку з кнопками і своїми «?».'],
+    where:['Сторінка лише показує. Що куди пишеться — у «?» кожного етапу в картці клієнта.'], next:''},
+  client:{t:'Картка клієнта',
+    what:'Усе по одному клієнту: етапи від нових замовлень до відправлених, оплати, документи.',
+    act:['Працюйте зверху вниз — у кожного етапу свій «?» з інструкцією.','Ім’я, компанія, примітка, повний сезон — у панелі «Клієнт».'],
+    where:['Дані клієнта — ТЗ → «Картки клієнтів». Решта — див. «?» етапів.'], next:''},
+  payp:{t:'Оплати',
+    what:'Гроші по всіх клієнтах: замовлено, сплачено, залишок до сплати; фільтри — реквізити надіслано, не внесли передоплату, відправлено без оплати тощо.',
+    act:['«+ Оплата» — рахунок, реквізити, готівка, бартер, аванс.','«Оплачено клієнтом» — коли гроші прийшли.'],
+    where:['ТЗ → «Оплати». ФОП — ТЗ → «ФОП для рахунків» (рахунки ФОП змінює лише власник).'], next:''},
+  calls:{t:'Зареєстровані',
+    what:'Хто зареєструвався на сайті і чи замовляв — щоб знати, кому подзвонити.',
+    act:['Відкрийте клієнта, щоб побачити картку і замовлення.'],
+    where:['Сторінка лише показує. Дані клієнта змінюються в його картці — ТЗ → «Картки клієнтів».'], next:''},
+  ships:{t:'Відправки',
+    what:'Усі відправки всіх клієнтів: в роботі, готові, відправлені, не оплачені, скасовані.',
+    act:['Ті самі кнопки, що в картці клієнта: «На збір», «Зібрано», «Відправлено + ТТН», «Оплачено».','Деталі — накладна, друк, брак.'],
+    where:['ТЗ → «Відправки» і «Позиції відправок»; брак — «Брак».'], next:''},
+  grow:{t:'Залишки гурту',
+    what:'Скільки є для гурту з таблиці Grow і скільки вже приїхало (мінус брак).',
+    act:['«змінити» — Florium і OPT для сорту.','Сорт сайту не зіставився з Grow — прив’яжіть вручну.'],
+    where:['Florium / OPT — Grow → «Склад і закупівля» і «Склад і закупівля — історія».','Прив’язки — ТЗ → «Зв’язки з Grow».'], next:''},
+  pop:{t:'Під замовлення',
+    what:'Усе, що клієнти замовили з товару, якого немає в «Розподілі» Grow, позначеного «під замовлення» вручну, і клематиси — сорт і розмір разом, від усіх клієнтів.',
+    act:['«?» біля клієнтів — хто замовив, у якому замовленні і скільки (упаковки «по N шт»).','«Можна замовити» (у кого) / «Не можна» / «Замовлено» (скільки, у кого).','Галочки — вибрати кілька сортів чи всі й позначити разом. «Замовлено» разом ставить кожному кількість, яку замовили клієнти.','CSV — список для постачальника (без імен клієнтів).'],
+    where:['Позначки — Grow → «Під замовлення — постачальникам» і «Склад і закупівля — історія». Лише після вашого натискання.','Замовлення клієнтів і «Розподіл» ця сторінка не змінює.'], next:''},
+  stock:{t:'Склад',
+    what:'Що приїхало, що треба відкласти клієнтам і що ще треба замовити.',
+    act:['«Товар не з Grow» — запишіть, скільки приїхало і брак, — кабінет сам відкладе клієнтам.','Товар з Grow тут не записується: його прихід — колонка «ФУРИ» в «Розподілі».'],
+    where:['Прихід — ТЗ → «Надходження»; відкладене клієнтам — «Обробка позицій».'], next:''},
+  an:{t:'Аналітика', what:'Цифри продажів і сайту.', act:['Лише перегляд.'], where:['Нічого не записується.'], next:''},
+  deleted:{t:'Видалені і чорний список',
+    what:'Видалені замовлення (можна відновити) і заблоковані клієнти.',
+    act:['«Відновити» — повернути замовлення.','Розблокувати клієнта.'],
+    where:['Замовлення — ТЗ → «Видалені замовлення» (і назад у «Стан замовлень», «Обробка позицій»).','Блокування — ТЗ → «Картки клієнтів».'], next:''},
+  'import':{t:'+ Замовлення',
+    what:'Внести замовлення за клієнта: вручну з прайсу або файлом (клієнт заповнив «Замовлення (упаковки)» у прайсі).',
+    act:['Телефон, ім’я, товари й кількість — або завантажте файл.','Ціни й назви — з актуального прайсу сайту.'],
+    where:['Як із сайту: ТЗ → «Замовлення», «Оригінал» і «Підтвердження» клієнта. Нового клієнта — акаунт на сайті під цим номером.'],
+    next:'Замовлення з’явиться в «Нові замовлення».'},
+  tzb:{t:'Партії',
+    what:'Партії постачальників по кроках: замовили → підтвердили → приїхало → розподілено.',
+    act:['«+ Файл від постачальника» — кабінет розпізнає рахунок; ви перевіряєте рядки й лише тоді надсилаєте.','«Дозамовлення для Голландії» — завантажити список того, що ще треба дозамовити.'],
+    where:['Рядки з файлу постачальника — Grow → «Розподіл». Список дозамовлення — лише файл, у таблиці нічого не змінює.'], next:''},
+  tzs:{t:'Сорти',
+    what:'Усі сорти Grow і по кожному — партії, ціна, розподіл: Florium / OPT / DUTCH / Мікси / Преміум.',
+    act:['Змінити кількості в панелі сорту.','«Гурт продав більше, ніж OPT» — «Вирішити»: продати чи відмовити. Сама програма нічого не змінює.','«Без артикула» — «Поставити артикул Флоріум».'],
+    where:['Кількості — Grow → «Склад і закупівля» і «Склад і закупівля — історія». Клітинки з формулами не перезаписуються.','Артикул — Grow → «Розподіл» (колонка «Флоріум»); нова назва — у «Українські назви».','DUTCH, мікси, преміум, брак і недостача — лише вручну.'], next:''},
+  tzm:{t:'Мікси',
+    what:'Мікси чергами: упаковки 1–200 з одних сортів, наступна черга — з інших. Перед збереженням видно, що зміниться в Grow.',
+    act:['«+ Новий мікс» — вкажіть артикул: кабінет підтягне, що відомо з минулих сезонів (назва, в упаковці, на сезон, склад).','«+ Наступна черга», «Зберегти в Grow».'],
+    where:['Grow → «Всі мікси», «Мікси — черги»; «Мікси» сортів — у «Розподілі»; рядок у «Флоріум ціни».','Florium сортів — позначка «змінити в адмінці»: змінюється, коли Настя змінить кількість в адмінці й поставить ✓.'], next:''},
+  tzn:{t:'Номенклатура і ціни',
+    what:'Ціни Florium по сортах і міксах.',
+    act:['Змініть ціну чи поле в рядку; додайте рядок.'],
+    where:['Grow → «Флоріум ціни» (і «Всі мікси» для міксів), «Склад і закупівля — історія».'], next:''},
+  tzh:{t:'Історія', what:'Усі зміни з кабінету в Grow: хто, коли, було → стало.', act:['Лише перегляд; можна шукати.'], where:['Читає Grow → «Склад і закупівля — історія».'], next:''}
+};
+function hqBtn(k, cls){ var x=HLP[k]; return x?'<button type="button" class="hq'+(cls?' '+cls:'')+'" data-help="'+esc(k)+'" aria-label="Як це працює: '+esc(x.t)+'" title="Як це працює">?</button>':''; }
+var HLP_TILE={'new':'st-new','pay':'st-pay','reqs':'st-req','wait':'st-wait','po':'st-po','ready':'st-arr','pick':'st-pick','packed':'st-ready','sent':'st-sent'};
+function hqTile(f){ return hqBtn(HLP_TILE[f]||'', 'hq-t'); }
+function hlpShow(k){
+  var x=HLP[k]; if(!x) return;
+  var li=function(a){ return '<ul>'+a.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul>'; };
+  modal('<h3>'+esc(x.t)+' — як це працює</h3><div class="hlp"><p>'+esc(x.what)+'</p>'+
+    (x.act&&x.act.length?'<h4>Що робите</h4>'+li(x.act):'')+
+    (x.where&&x.where.length?'<h4>Куди записується</h4>'+li(x.where):'')+
+    (x.next?'<h4>Що далі</h4><p>'+esc(x.next)+'</p>':'')+
+    '<p class="sub">ТЗ — таблиця замовлень; Grow — таблиця «Grow Spring 2027».</p></div>'+
+    '<div class="mrow"><button type="button" class="btn" data-m="close">Зрозуміло</button></div>');
+}
+function hlpKey(){
+  if(typeof qOn==='function'&&qOn()&&!tzOn()) return '';
+  var r=ST.route||'clients';
+  return {clients:'clients',client:'client',pay:'payp',calls:'calls',ships:'ships',grow:'grow',po:'pop',stock:'stock',an:'an',deleted:'deleted','import':'import',tzb:'tzb',tzs:'tzs',tzm:'tzm',tzn:'tzn',tzh:'tzh'}[r]||'';
+}
+/* «?» біля заголовка сторінки — після кожного малювання */
+function hlpMount(){
+  var k=hlpKey(); if(!k) return;
+  var h1=document.querySelector('#app h1'); if(!h1||h1.querySelector('.hq')) return;
+  h1.insertAdjacentHTML('beforeend', hqBtn(k, 'hq-h'));
+}
+
 function stkByKey(k){ return ST.G&&ST.G.groups.filter(function(g){ return g.ky===k; })[0]; }
 function stkModal(k){
   var g=stkByKey(k); if(!g){ toast('Сорт не знайдено — оновіть сторінку.', true); return; }
@@ -5564,6 +5709,7 @@ document.addEventListener('click', function(ev){
       render(); return; }
     if(ev.target.id==='modal') closeModal(); else if(tzOn()) nzRowClick(ev); return; }
   var a;
+  if(t.hasAttribute&&t.hasAttribute('data-help')){ hlpShow(t.getAttribute('data-help')); return; }
   if(t.hasAttribute&&t.hasAttribute('data-mxpf')){ mxPrevFill(+t.getAttribute('data-mxpf'), false); return; }
   if(tzOn()&&t.tagName!=='A'&&nzClick(t)) return;
   if(ST.route==='po'&&!tzOn()&&t.tagName!=='A'&&poClick(t)) return;
