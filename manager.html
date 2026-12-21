@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bEO3AjIzwC075YP1e7fUycQIuxCVelomRW0s65yBC7U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OyYMLwKga+5TEHD0KrwS0DMxPpKnttwjfFoed7FuaB8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1036,7 +1036,7 @@ var ERR={bad_login:'Невірний логін або пароль.', locked:'�
 var BUSY=0; function busy(d){ BUSY=Math.max(0,BUSY+d); $('busy').hidden=!BUSY; }
 var TT=null; function toast(m,err){ var t=$('toast'); t.textContent=m; t.className=err?'err':''; t.hidden=false; clearTimeout(TT); TT=setTimeout(function(){ t.hidden=true; }, err?7000:4000); }
 function fail(e){ toast((e&&e.message)||String(e), true); }
-function post(body){ return fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
+function post(body){ return fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(j){ try{ if(j&&j.ok&&(j.ua||j.supAlias)) uaFromServer(j); }catch(e){} return j; }); }
 function api(type, data){
   busy(1);
   return post(Object.assign({type:type, token:ST.token}, data||{})).then(function(j){ busy(-1);
@@ -4218,7 +4218,7 @@ function invFit(seq, lead, derive){ var Q=(lead!=null?[lead]:[]).concat(seq), of
       for(var pj=Math.max(0,qi-off+1);pj<seq.length;pj++){ var pp=seq[pj]; if(!(pp>0)) continue;
         for(var ak=seq.length-1;ak>pj;ak--){ var a=seq[ak]; for(var e=0;e<PER.length;e++) if(Math.abs(q*pp/PER[e]-a)<=Math.max(0.011,a*0.002)) return {q:q,p:pp,per:PER[e],a:a}; } } }
     return null; }
-  /* кількості в рядку немає, є лише ціна і сума (рядки Bouwmeester, скопійовані з PDF): кількість = сума × 1000 / ціна */
+  /* кількості в рядку немає, є лише ціна і сума (рядки, скопійовані з PDF): кількість = сума × 1000 / ціна */
   var nums=seq.filter(function(x){ return x!==1000; }); if(nums.length!==2) return null;
   var p=nums[0], a2=nums[1]; if(!(p>0&&a2>0)) return null;
   for(var k=0;k<2;k++){ var per=k?1:1000, qq=a2*per/p; if(qq>=1&&qq<1e7&&Math.abs(qq-Math.round(qq))<1e-6) return {q:Math.round(qq),p:p,per:per,a:a2}; }
@@ -5741,9 +5741,9 @@ function hlpMount(){
 /* ---------- Українські постачальники (рішення власника 21.12.2026) ----------
    У «Розподілі» Grow в колонці «Ціна за 1000» у голландців та інших іноземців — євро за 1000 шт,
    а в українських постачальників — гривні за 1 шт. Кабінет показує кожну ціну в її одиниці і рахує суми окремо: € і грн. */
-var UA_SUP=['Агріко','Виноград Одеса','Вовк Олександр','Добро Дар','Дослідна Станція','Екомалина','Картопля поділля','Квіти Виноградів','Король Євген','Лівинці',
-  'Малафей Руслан','Михайлівка','Михальча','Науменко Валерій хвойники','Пропіяло','Сади Буковини','Тараненко Дмитро','Ягідне МС','Ясінська Олена','Botaniq Garden','Dekoplant',
-  'Декоплант'];   /* у Grow Dekoplant записаний кирилицею */
+/* Список українських постачальників і написання однакових постачальників (аудит 21.12.2026): у відкритому коді сторінки їх немає —
+   сервер віддає їх лише менеджеру, що увійшов (у відповіді «Розподілу» та «Під замовлення»: ua, supAlias). */
+var UA_SUP=[];
 var UA_SET=null;
 /* назва постачальника без регістру, лапок, дужок і року в кінці («… 2026») */
 function supKey(s){ return String(s==null?'':s).toLowerCase().replace(/[«»"'’ʼ`()]/g,' ').replace(/\s+\d{4}\s*$/,'').replace(/\s+/g,' ').trim(); }
@@ -5765,8 +5765,9 @@ function prAvg(rs){ var P=(rs||[]).filter(function(r){ return uaNum(r.price)>0; 
 function prMixAvg(items, byArt){ var E=[], U=[]; (items||[]).forEach(function(x){ var v=byArt(x.art); if(!v) return; var A=prAvg(v.rs); if(A.eur) E.push(A.eur); if(A.uah) U.push(A.uah); });
   var m=function(L){ return L.length?L.reduce(function(a,b){ return a+b; },0)/L.length:0; }; return prAvgTxt({eur:m(E), uah:m(U)}); }
 function prAvgTxt(A){ return [A.eur?fx(A.eur,0)+' €/1000':'', A.uah?fx(A.uah,2)+' грн/шт':''].filter(String).join(' · '); }
-/* той самий постачальник для «Приходу» (21.12.2026, 17:45): як на сервері (invSupKey_) — без регістру, лапок, року; Dekoplant = Декоплант */
-var SUP_ALIAS={'dekoplant':'декоплант','deko plant':'декоплант'};
+/* той самий постачальник для «Приходу» (21.12.2026, 17:45): як на сервері (invSupKey_) — без регістру, лапок, року; однакові написання — із сервера */
+var SUP_ALIAS={};
+function uaFromServer(j){ if(!j) return; if(Array.isArray(j.ua)&&j.ua.length){ UA_SUP=j.ua.map(String); UA_SET=null; } if(j.supAlias&&typeof j.supAlias==='object'){ var a={}; Object.keys(j.supAlias).forEach(function(k){ a[String(k)]=String(j.supAlias[k]); }); SUP_ALIAS=a; } }
 function supKeyA(s){ var k=supKey(s); return SUP_ALIAS[k]||k; }
 function supSame(a,b){ return supKeyA(a)===supKeyA(b); }
 /* «Прихід»: це замовлення постачальнику чи підтвердження від постачальника (рішення власника 21.12.2026, 18:02).
