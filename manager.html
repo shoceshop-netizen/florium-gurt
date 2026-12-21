@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-0urpzxYI5u8SHr3nH57CZFocT3yQi0zpXvxZWZNJJ9c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-o3KCcYmZP9joT1nfsPSClxjfx1KDUYQnAu6Sk3CzAh8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -798,6 +798,42 @@ a.vrow:hover{border-color:var(--green)}
 .mxpb .sub{display:block;margin-top:4px}
 .mxpbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .mxpw{color:#A3214F}
+/* список «Сорти»: розподіл прямо в рядку, вузькі колонки чисел, сортування за заголовком (21.12.2026) */
+.nzst2{font-size:12.5px;table-layout:fixed;min-width:860px}
+.nzst2 th{padding:6px 5px;font-size:11px;line-height:1.2;vertical-align:bottom;white-space:normal}
+.nzst2 td{padding:6px 5px;overflow:hidden}
+.nzst2 td:first-child,.nzst2 th:first-child{padding-left:10px}.nzst2 td:last-child,.nzst2 th:last-child{padding-right:10px}
+.nzst2 .nzc-size{width:76px}.nzst2 .nzc-conf{width:56px}.nzst2 .nzc-fury{width:48px}.nzst2 .nzc-f{width:64px}.nzst2 .nzc-o{width:48px}
+.nzst2 .nzc-d{width:60px}.nzst2 .nzc-m{width:54px}.nzst2 .nzc-p{width:54px}.nzst2 .nzc-sold{width:54px}.nzst2 .nzc-tot{width:82px}
+.nzst2 td.nzc-name{position:sticky;left:0;z-index:1;background:#fff}.nzst2 th.nzc-name{left:0;z-index:3}
+.nzst2 .nzc-name .nznm{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+.nzst2 td.nzc-size{overflow-wrap:anywhere}
+.nzsupn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.nzst2 .nzart{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.nzst2 .nzrest{color:#8A958E;font-style:italic}
+.nz0{color:#C3CBC0}
+.nzst2 .nzc-tot .nzbar{min-width:0;height:8px}
+.nzst2 .nzc-tot small{display:block;font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nzst2 .nzc-tot small.nzam{color:#B45309}.nzst2 .nzc-tot small.nzbadt{color:#B42318}
+.nzst2 .nzc-st .nzp{white-space:normal;font-size:11.5px}
+.nzst2 .nzsm{display:block;font-size:10.5px;font-weight:500;color:var(--muted)}
+.nzsb{position:relative;border:0;background:none;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer;display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;min-height:24px;white-space:normal;text-align:inherit}
+th.num .nzsb{justify-content:flex-end}
+.nzsb i{font-style:normal;font-size:9px;opacity:.4}
+.nzsb:hover{color:var(--ink)}.nzsb:hover i{opacity:.9}
+.nzsb.on{color:var(--forest)}.nzsb.on i{opacity:1}
+.nzsb:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:4px}
+.nzsb i.nzia{position:absolute;top:50%;transform:translateY(-50%);right:-9px;opacity:0;pointer-events:none}
+th.num .nzsb i.nzia{right:auto;left:-9px}
+.nzsb:hover i.nzia,.nzsb:focus-visible i.nzia{opacity:.65}
+.nzkd{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:1px}
+.nzsep{color:#B7C0B3}
+.nzlay.fitted .nzscr,.nzlay.fitted .nzside{overscroll-behavior:contain}
+main:has(.nzlay.fitted){padding-bottom:14px}
+.nztool select{max-width:180px!important}
+.nztool .nzs{flex:0 1 250px;min-width:180px}
+.nztool .nzfr{flex:0 1 auto}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -1025,7 +1061,7 @@ function render(){
   if(on&&ST.route==='oedit') try{ oeFloPaint(); }catch(e){ console.error('oeFloPaint', e); }
   try{ tblTools($('app')); }catch(e){ console.error('tblTools', e); }
   if(ST.route==='an'&&ST.D.an){ try{ anDraw(); }catch(e){ console.error('anDraw', e); } }
-  if(tzOn()) try{ tzFit(); }catch(e){ console.error('tzFit', e); }
+  if(tzOn()) try{ tzFit(); nzFit(); }catch(e){ console.error('tzFit', e); }
   try{ viewRestore(snap); }catch(e){ console.error('viewRestore', e); }
   if(ST.route==='tzs') try{ var tg=$('tzgrid'); if(tg){ tg.addEventListener('scroll', tzVOnScroll, {passive:true}); tzVMeasure(); tzVScroll(false); tzSelPaint(); } }catch(e){ console.error('tzV', e); }
   else { var ts=$('tzsum'); if(ts) ts.hidden=true; }
@@ -4703,6 +4739,67 @@ function nzBar(v, e){ var c=Math.max(1, tzDist(v).cap), parts=NZK.filter(functio
   return '<div class="nzbar" role="img" aria-label="'+esc(parts.map(function(k){ return k[1]+' '+int(nzNum(e[k[0]])); }).join(', ')||'не розподілено')+'">'+parts.map(function(k){ return '<span style="width:'+Math.min(100, nzNum(e[k[0]])/c*100).toFixed(1)+'%;background:'+k[2]+'"></span>'; }).join('')+'</div>'; }
 
 /* ---------- Сорти: список + панель сорту ---------- */
+/* Колонки списку (рішення власника 21.12.2026, 15:50): розподіл видно прямо в рядку, колонки вужчі,
+   натиск на заголовок — сортування (за назвою чи кількістю): ↓ / ↑ / як у Grow. Лише показ — нічого не записує. */
+var NZ_STO={over:0, oversold:1, osale:2, adm:3, noart:4, truck:5, conf:6, free:7, none:8, ok:9};
+/* OPT порожній у «Розподілі» — гурту решта рядка (та сама формула, що в tzFlo) */
+function nzOptRest(v){ var e=v.e; return !v.optSet?Math.max(0, v.conf-gN(e.d)-gN(e.f)):v.opt+v.optImp; }
+function nzOv(v, e){ return e.o===''||e.o==null?nzOptRest(v):nzNum(e.o); }
+function nzPrice(v){ var A=prAvg(v.rs); return A.n?costCmp(A.eur, A.uah):null; }
+/* [ключ, заголовок, підказка, тип (t — текст, n — число), значення для сортування] */
+var NZCOL=[
+  ['name','Сорт','Назва сорту','t',function(v){ return v.name||''; }],
+  ['size','Розмір','Розмір','t',function(v){ return v.size||''; }],
+  ['sup','Постачальник · ціна','Постачальник (за назвою); ціна закупівлі: € за 1000 шт або грн за 1 шт','t',function(v){ return uniqS(v.rs.map(function(x){ return x.sup; })).join(', '); }],
+  ['price','Ціна','Ціна закупівлі (грн за 1 шт перераховано в € лише для сортування)','n',nzPrice, 1],
+  ['conf','Підтв.','Підтвердили (дрібно — скільки замовили, якщо інакше)','n',function(v){ return v.conf||0; }],
+  ['fury','Приїх.','Приїхало (ФУРИ)','n',function(v){ return v.furyAny?v.fury:null; }],
+  ['f','Florium','Florium — на сайт florium.ua','n',function(v,e){ return nzNum(e.f); }],
+  ['o','OPT','OPT — гурт (сірим — OPT не вписаний, гурту решта рядка)','n',function(v,e){ return nzOv(v,e); }],
+  ['d','DUTCH','DUTCH','n',function(v,e){ return nzNum(e.d); }],
+  ['m','Мікси','Мікси','n',function(v,e){ return nzNum(e.m); }],
+  ['p','Прем.','Преміум','n',function(v,e){ return nzNum(e.p); }],
+  ['sold','Гурт прод.','Гурт продав (замовлення клієнтів)','n',function(v){ return v.sold||0; }],
+  ['tot','Розподіл','Розподілено з того, що є','n',function(v){ return tzDistE(v, v.e).tot; }],
+  ['st','Стан','Стан — що зробити (спершу найважливіше)','t',function(v){ return NZ_STO[nzStat(v)[0]]; }]];
+function nzSortList(list){ var S=ST.nzsort, c=S&&NZCOL.filter(function(x){ return x[0]===S.k; })[0]; if(!c) return list;
+  var d=S.d<0?-1:1, a=list.map(function(v,i){ return {v:v, i:i, x:c[4](v, nzE(v))}; });
+  a.sort(function(p,q){ var x=p.x, y=q.x, nx=x==null||x==='', ny=y==null||y==='';
+    if(nx||ny) return nx&&ny?p.i-q.i:nx?1:-1;   /* порожні — завжди в кінці */
+    var r=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'uk',{numeric:true, sensitivity:'base'});
+    return r?r*d:p.i-q.i; });
+  return a.map(function(o){ return o.v; }); }
+function nzTh(c){ if(c[0]==='price') return '';   /* ціна — під постачальником; сортує окрема кнопка в його заголовку */
+  var S=ST.nzsort||{}, on=S.k===c[0], num=c[3]==='n'&&c[0]!=='tot', dot=NZK.filter(function(k){ return k[0]===c[0]; })[0];
+  var btn=function(k, lab, tip, isOn){ return '<button type="button" class="nzsb'+(isOn?' on':'')+'" data-nzsort="'+k+'" title="'+esc(tip+' — натисніть, щоб відсортувати')+'">'+lab+'<i aria-hidden="true"'+(isOn?'':' class="nzia"')+'>'+(isOn?(S.d<0?'↓':'↑'):'↕')+'</i></button>'; };
+  var inner=c[0]==='sup'?btn('sup','Постачальник',c[2],on)+' <span class="nzsep">·</span> '+btn('price','ціна',NZCOL[3][2],S.k==='price'):
+    btn(c[0], (dot?'<span class="nzkd" style="background:'+dot[2]+'"></span>':'')+esc(c[1]), c[2], on);
+  var as=on||(c[0]==='sup'&&S.k==='price')?(S.d<0?'descending':'ascending'):'none';
+  return '<th class="nzc-'+c[0]+(num?' num':'')+'" aria-sort="'+as+'">'+inner+'</th>'; }
+function nzZ(n){ return n?int(n):'<span class="nz0">–</span>'; }
+function nzTr(v, s){ var e=nzE(v), on=v.k===ST.nzSel, D=tzDistE(v, v.e), a=v.furyAny?v.fury:0, art=nzArt(v), sups=uniqS(v.rs.map(function(x){ return x.sup; })), A=prAvg(v.rs);
+  var oRest=e.o===''||e.o==null, ov=nzOv(v,e);
+  return '<tr class="'+(on?'on':'')+'" data-nzsel="'+esc(v.k)+'">'+
+    '<td class="nzc-name"><button type="button" class="nznm" data-nzsel="'+esc(v.k)+'">'+esc(v.name)+'</button><div class="nzart">'+(art?esc(art):'<span class="nzpk">без артикула</span>')+(v.cat?' · '+esc(v.cat):'')+'</div></td>'+
+    '<td class="nzc-size">'+esc(v.size||'—')+'</td>'+
+    '<td class="nzc-sup"><div class="nzsupn" title="'+esc(sups.join(', '))+'">'+esc(sups.join(', ')||'—')+'</div><div class="nzart">'+(prAvgTxt(A)||'ціни немає')+(v.rs.length>1?' · <b>'+v.rs.length+' партії</b>':'')+'</div></td>'+
+    '<td class="num'+(v.ord&&v.conf<v.ord?' nzam':'')+'"><b>'+int(v.conf)+'</b>'+(v.ord&&v.ord!==v.conf?'<small class="nzsm" title="Замовили">з '+int(v.ord)+'</small>':'')+'</td><td class="num'+(v.furyAny&&a<v.conf-gN(v.e.d)?' nzam':'')+'">'+(v.furyAny?int(a):'<span class="nz0">–</span>')+'</td>'+
+    '<td class="num nzdv">'+nzZ(nzNum(e.f))+'</td>'+
+    '<td class="num nzdv'+(oRest?' nzrest':'')+'"'+(oRest?' title="OPT не вписаний — гурту решта рядка"':'')+'>'+nzZ(ov)+'</td>'+
+    '<td class="num nzdv">'+nzZ(nzNum(e.d))+'</td><td class="num nzdv">'+nzZ(nzNum(e.m))+'</td><td class="num nzdv">'+nzZ(nzNum(e.p))+'</td>'+
+    '<td class="num nzpk">'+nzZ(v.sold)+'</td>'+
+    '<td class="nzc-tot">'+nzBar(v, e)+'<small class="'+(D.over?'nzbadt':D.tot<D.cap?'nzam':'')+'">'+int(D.tot)+' з '+int(D.cap)+'</small></td>'+
+    '<td class="nzc-st"><span class="nzp '+s[2]+'">'+esc(s[1])+'</span></td></tr>'; }
+/* Список і панель сорту вміщаються у вікно — заголовок, фільтри й шапка таблиці завжди на місці, гортається лише список */
+function nzFit(){ var app=$('app'); if(!app) return; var H=window.innerHeight, sy=window.scrollY||0;
+  app.querySelectorAll('.nzlay.nzfit').forEach(function(L){ var sec=L.querySelector(':scope > .nzmain'), sl=sec&&sec.querySelector('.nzscr'), side=L.querySelector(':scope > .nzside'); if(!sl) return;
+    var r=sec.getBoundingClientRect(), wide=!side||Math.abs(side.getBoundingClientRect().top-r.top)<4;
+    if(!wide||H<420){ sl.style.maxHeight=''; if(side) side.style.maxHeight=''; L.classList.remove('fitted'); return; }
+    L.classList.add('fitted'); sl.style.maxHeight='none';
+    var extra=sec.getBoundingClientRect().bottom-sl.getBoundingClientRect().bottom, top=sl.getBoundingClientRect().top+sy;
+    sl.style.maxHeight=Math.max(240, Math.floor(H-top-extra-14))+'px';
+    if(side) side.style.maxHeight=Math.max(280, Math.floor(H-(side.getBoundingClientRect().top+sy)-14))+'px'; }); }
+window.addEventListener('resize', function(){ if(ST.token&&tzOn()) try{ nzFit(); }catch(e){} });
 function viewNzS(){
   var base=nzBase(), f=ST.nzv||'all', cur=NZV.filter(function(x){ return x[0]===f; })[0]||NZV[0];
   var st={}; base.forEach(function(v){ st[v.k]=nzStat(v); });
@@ -4713,12 +4810,10 @@ function viewNzS(){
     '<button type="button" class="btn sm ghost" data-roopen="1" title="Дозамовлення постачальнику">Дозамовити</button><button type="button" class="btn sm ghost" data-invopen="1" title="Прихід від постачальника: рахунок чи підтвердження">Прихід</button>'+
     '<button type="button" class="btn sm ghost" data-nzsv="grid" title="Уся таблиця «Розподіл» з усіма стовпцями, фільтрами і вписуванням у клітинки">Таблиця як у Grow</button>'+nzFresh()+'</div>';
   if(!ST.nzSel||!ST.GV.by[ST.nzSel]||(list.length&&!list.some(function(v){ return v.k===ST.nzSel; }))) ST.nzSel=list.length?list[0].k:(ST.nzSel&&ST.GV.by[ST.nzSel]?ST.nzSel:'');   /* фільтр спорожнів після дії — сорт лишається в панелі */
+  list=nzSortList(list);
   var lim=ST.nzlim||200, more=list.length>lim, show=list.slice(0,lim);
-  h+='<div class="nzlay"><section class="nzmain tt-no" aria-label="Сорти"><div class="scroll nzscr" id="nzsl"><table class="nzt"><thead><tr><th style="width:27%">Сорт</th><th>Розмір</th><th>Партії</th><th class="num">Підтв.</th><th class="num">Приїхало</th><th style="width:16%">Розподіл</th><th>Стан</th></tr></thead><tbody>'+
-    show.map(function(v){ var s=st[v.k], on=v.k===ST.nzSel, D=tzDist(v), a=v.furyAny?v.fury:0;
-      return '<tr class="'+(on?'on':'')+'" data-nzsel="'+esc(v.k)+'"><td><button type="button" class="nznm" data-nzsel="'+esc(v.k)+'">'+esc(v.name)+'</button><div class="nzart">'+esc(nzArt(v)||'без артикула')+'</div></td>'+
-        '<td>'+esc(v.size)+'</td><td><b>'+(v.rs.length===1?'1 партія':v.rs.length+' партії')+'</b><div class="nzart nzsup">'+esc(uniqS(v.rs.map(function(x){ return x.sup; })).join(', '))+'</div></td>'+
-        '<td class="num"><b>'+int(v.conf)+'</b></td><td class="num'+(v.furyAny&&a<v.conf-gN(v.e.d)?' nzam':'')+'">'+(v.furyAny?int(a):'—')+'</td><td>'+nzBar(v, nzE(v))+'</td><td><span class="nzp '+s[2]+'">'+esc(s[1])+'</span></td></tr>'; }).join('')+
+  h+='<div class="nzlay nzfit"><section class="nzmain tt-no" aria-label="Сорти"><div class="scroll nzscr" id="nzsl"><table class="nzt nzst2"><thead><tr>'+NZCOL.map(nzTh).join('')+'</tr></thead><tbody>'+
+    show.map(function(v){ return nzTr(v, st[v.k]); }).join('')+
     '</tbody></table></div>'+(list.length?'':'<p class="nzempty">Тут порожньо — змініть пошук чи фільтр.</p>')+
     (more?'<div class="nzmore"><span class="sub">Показано '+int(lim)+' з '+int(list.length)+'</span><button type="button" class="btn sm ghost" data-nzmore="1">Показати ще 200</button></div>':'')+'</section>'+
     (ST.nzSel?nzSide(ST.GV.by[ST.nzSel]):'')+'</div>';
@@ -5001,7 +5096,7 @@ function viewNzH(){
   var h=nzHead('Історія змін', nzViews(NZH, f, 'data-nzhf', function(x){ return x[0]==='all'?base.length:base.filter(function(r){ return nzHk(r)===x[0]; }).length; }));
   h+='<div class="toolbar nztool">'+nzSearch('nzhq','Сорт, мікс, хто, поле')+tzSel('nzwho','Усі люди',whos,who)+nzFresh()+'</div>';
   var sk=ST.nzhSel||'';
-  h+='<div class="nzlay"><section class="nzmain tt-no" aria-label="Історія"><div class="scroll nzscr"><table class="nzt"><thead><tr><th>Час</th><th>Хто</th><th>Сорт</th><th>Що змінилось</th><th class="num">Було → стало</th></tr></thead><tbody>'+
+  h+='<div class="nzlay nzfit"><section class="nzmain tt-no" aria-label="Історія"><div class="scroll nzscr"><table class="nzt"><thead><tr><th>Час</th><th>Хто</th><th>Сорт</th><th>Що змінилось</th><th class="num">Було → стало</th></tr></thead><tbody>'+
     list.slice(0,500).map(function(r,i){ var key=String(r[2])+'|'+String(r[3]).replace(/^'/,''), on=!!sk&&(key===sk||(function(){ var v=nzHv(r); return !!v&&(v.name+'|'+v.size)===sk; })());
       return '<tr class="'+(on?'on':'')+'" data-nzhs="'+esc(key)+'"><td class="nzw">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b><div class="nzart">'+esc(String(r[3]||'').replace(/^'/,''))+'</div></td><td>'+esc(r[4])+'</td>'+
         '<td class="num nzw">'+(r[5]===''?'<span class="zz">—</span>':esc(r[5]))+' → <b>'+(r[6]===''?'<span class="zz">—</span>':esc(r[6]))+'</b></td></tr>'; }).join('')+'</tbody></table></div>'+
@@ -5025,6 +5120,8 @@ function nzClick(t){
   var a;
   if((a=t.getAttribute('data-nzv'))){ ST.nzv=a; ST.nzlim=0; render(); return true; }
   if((a=t.getAttribute('data-nzsel'))){ ST.nzSel=a; render(); return true; }
+  if((a=t.getAttribute('data-nzsort'))){ var c0=NZCOL.filter(function(x){ return x[0]===a; })[0], S0=ST.nzsort, dd=c0&&c0[3]==='t'?1:-1;
+    ST.nzsort=S0&&S0.k===a?(S0.d===dd?{k:a, d:-dd}:null):{k:a, d:dd}; ST.nzlim=0; render(); return true; }
   if(t.hasAttribute('data-nzmore')){ ST.nzlim=(ST.nzlim||200)+200; render(); return true; }
   if(t.hasAttribute('data-nzsv')){ ST.tzsv=t.getAttribute('data-nzsv'); render(); return true; }
   if((a=t.getAttribute('data-nzsave'))){ nzSave(a); return true; }
