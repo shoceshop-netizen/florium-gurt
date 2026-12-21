@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/vxzAJXh6rf6y+n0wSE+pmNH2lTGhkovaACsjWMFITY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-puy4VWcD1g5bGiLtK7UOHNIatk0oN19AcfrsEB0trw4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2075,7 +2075,7 @@ function glSet(name, size){
 var CAT=null, XLP=null, RATE=50, MIN=250;
 function disc(t){ return t>15000?10:t>8000?8:t>4000?6:t>1500?4:t>800?2:0; }
 function loadCat(){
-  if(!CAT) CAT=fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error('Не вдалося завантажити прайс.'); return r.json(); }).then(function(D){
+  if(!CAT) CAT=post({type:'m.cat', token:ST.token}).then(function(j){ if(!j||!j.ok||!j.cat) throw new Error('Не вдалося завантажити прайс.'); var D=j.cat;
     var m={}; D.items.forEach(function(it){ it.v.forEach(function(v){ m[String(v[0])]={it:it, v:v}; }); }); D.SKU=m; return D; }).catch(function(e){ CAT=null; throw e; });
   return CAT;
 }
@@ -4561,7 +4561,7 @@ function brakDone(){
 /* каталог */
 function loadCatalog(){
   if(ST.catalog) return Promise.resolve(ST.catalog);
-  return fetch(CATALOG_URL).then(function(r){ return r.json(); }).then(function(d){
+  return post({type:'m.cat', token:ST.token}).then(function(j){ if(!j||!j.ok||!j.cat) throw new Error('Не вдалося завантажити прайс.'); var d=j.cat;
     var out=[], cats=d.cats||[];
     (d.items||[]).forEach(function(it, gi){ (it.v||[]).forEach(function(v){ var name=v[6]||((it.s?it.s+' ':'')+it.t);
       out.push({sku:String(v[0]), name:name, packing:v[1]===0?'Дрібний гурт':'Ящик', size:String(v[2]==null?'':v[2]), pcs:v[3], price:v[5], cat:cats[it.c]||'',

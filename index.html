@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VDN9itQK9CMFcAo2UiKOwWWMZ4YeS0JdcxSLCHRHHKE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Qm/dRgKYp6217Rfc2t1tRQVE7tpNPC+xViOaDoQ6HFc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -975,9 +975,9 @@ function loginExpired(){ return !!(ORDERS_URL && S.token && Date.now()-(S.tokenA
 function expireLogin(msg){
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
   save();
-  S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; loadUser();
+  S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; D=null; SKU={}; CATP=null; MOSAIC=(TEASER&&TEASER.mosaic||[]).filter(function(it){ return it&&it.i; }); loadUser();
   S.login=blankLogin('in', msg||EXPIRED_MSG);
-  save(); go('login');
+  save(); go('login'); teaserLoad();
 }
 
 /* ---------- helpers ---------- */
@@ -1024,7 +1024,46 @@ function priceLine(price, box, pcs, sku, ppc, note){
 function pword(n,a,b,c){ var m10=n%10, m100=n%100; return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c); }
 function plural(n,a,b,c){ var m10=n%10, m100=n%100; return int(n)+' '+(m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)); }
 function qtyUnit(n,packing){ return n+(packing==='Ящик'?' ящ.':' уп.'); }
-function totalPositions(){ return D?D.items.reduce(function(a,it){ return a+it.v.length; },0):2810; }
+var CATP=null, TEASER=null;
+function catApply(d){
+  D=d; D.gcount=D.groups.map(function(){ return 0; }); D.gcats=D.groups.map(function(){ return []; }); D.ccount=D.cats.map(function(){ return 0; });
+  NEWS=new Set((d.nw||[]).map(String)); NEWN=0;
+  D.items.forEach(function(it,i){
+    it._i=i; it._k=((it.s||'')+' '+it.t+' '+D.cats[it.c]).toLowerCase();
+    it._nw=it.v.filter(function(v){ return NEWS.has(String(v[0])); }).length; NEWN+=it._nw; if(it._nw) it._k+=' новинка новинки';
+    if(it.z) it._k+=' зріз на зріз для зрізу';
+    D.gcount[it.g]+=it.v.length; D.ccount[it.c]+=it.v.length;
+    if(D.gcats[it.g].indexOf(it.c)<0) D.gcats[it.g].push(it.c);
+    it.v.forEach(function(v,vi){ SKU[v[0]]={it:it, v:v, vi:vi}; });
+  });
+  S.cart.forEach(function(q,sku){ if(!SKU[sku]) S.cart.delete(sku); });
+  cartSync();
+  var pick=['Coral Charm','Star Gazer','Cafe Au Lait','Autumn Frost','Arabian Night','Kio'];
+  MOSAIC=pick.map(function(n){ return D.items.find(function(it){ return it.t===n && it.i; }); }).filter(Boolean);
+  var v=current();
+  if(v==='login'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
+  else render();
+}
+function catLoad(){
+  if(D) return Promise.resolve(D);
+  if(CATP) return CATP;
+  if(!(ORDERS_URL && S.token && S.session && !loginExpired())){ teaserLoad(); return Promise.resolve(null); }
+  CATP=sendToSheet({type:'c.cat', token:S.token}).then(function(j){ catApply(j.cat); return D; }).catch(function(e){
+    CATP=null;
+    if(e && e.message==='auth'){ expireLogin(); return null; }
+    app.insertAdjacentHTML('afterbegin','<div class="alert err" role="alert" style="margin:12px var(--gut)">Не вдалося завантажити каталог. Оновіть сторінку.</div>');
+    return null; });
+  return CATP;
+}
+function teaserLoad(){
+  if(TEASER) return;
+  TEASER={pos:0, mosaic:[]};
+  fetch('teaser.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(t){
+    TEASER=t||TEASER; if(!D) MOSAIC=(TEASER.mosaic||[]).filter(function(it){ return it&&it.i; });
+    if(current()==='login'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
+  }).catch(function(){});
+}
+function totalPositions(){ return D?D.items.reduce(function(a,it){ return a+it.v.length; },0):(TEASER&&TEASER.pos)||2810; }
 var TERMS_STEPS=[[2,800,40],[4,1500,55],[6,4000,70],[8,8000,85],[10,15000,100]];
 function termsModalHTML(){
   var live=!!(S.session && D), t=live?totals():null, d=live?t.d:-1;
@@ -1401,7 +1440,7 @@ function finishLogin(ph, nm, token){
   if(!S.form.name && nm) S.form.name=nm;
   S.login=blankLogin('in','');
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
-  save(); go('catalog'); loadStock(true); cartPull();
+  save(); catLoad(); go('catalog'); loadStock(true); cartPull();
 }
 var RTM=null;
 function resendTick(){
@@ -2341,7 +2380,7 @@ function onClick(e){
     if(CSY.pulled && cartOn() && cartSig()!==CSY.sig){ CSY.pend=cartSig(); sent=cartFlush(false); }
     MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
     try{ if(ses){ localStorage.removeItem(ukey(ses)); sessionStorage.removeItem(skey(ses)); } }catch(x){}
-    S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; S.lastOrder=null; loadUser(); S.login=blankLogin('in',''); save(); go('login');
+    S.session=null; S.token=null; S.tokenAt=0; S.clientName=''; S.lastOrder=null; D=null; SKU={}; CATP=null; MOSAIC=(TEASER&&TEASER.mosaic||[]).filter(function(it){ return it&&it.i; }); loadUser(); S.login=blankLogin('in',''); save(); go('login'); teaserLoad();
     var bye=function(){ if(tok && ORDERS_URL) sendToSheet({type:'logout', token:tok}).catch(function(){}); };
     sent.then(bye, bye);
   }
@@ -2514,27 +2553,10 @@ load();
 rateLoad();
 render();
 cartPull();
-fetch('catalog.json').then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
-  D=d; D.gcount=D.groups.map(function(){ return 0; }); D.gcats=D.groups.map(function(){ return []; }); D.ccount=D.cats.map(function(){ return 0; });
-  NEWS=new Set((d.nw||[]).map(String)); NEWN=0;
-  D.items.forEach(function(it,i){
-    it._i=i; it._k=((it.s||'')+' '+it.t+' '+D.cats[it.c]).toLowerCase();
-    it._nw=it.v.filter(function(v){ return NEWS.has(String(v[0])); }).length; NEWN+=it._nw; if(it._nw) it._k+=' новинка новинки';
-    if(it.z) it._k+=' зріз на зріз для зрізу';
-    D.gcount[it.g]+=it.v.length; D.ccount[it.c]+=it.v.length;
-    if(D.gcats[it.g].indexOf(it.c)<0) D.gcats[it.g].push(it.c);
-    it.v.forEach(function(v,vi){ SKU[v[0]]={it:it, v:v, vi:vi}; });
-  });
-  S.cart.forEach(function(q,sku){ if(!SKU[sku]) S.cart.delete(sku); });
-  cartSync();
-  var pick=['Coral Charm','Star Gazer','Cafe Au Lait','Autumn Frost','Arabian Night','Kio'];
-  MOSAIC=pick.map(function(n){ return D.items.find(function(it){ return it.t===n && it.i; }); }).filter(Boolean);
-  var v=current();
-  if(v==='login'){ var m=$('bento'); if(m) m.innerHTML=bentoHTML(); var pc=$('poscount'); if(pc) pc.textContent=int(totalPositions()); var pc2=$('poscount2'); if(pc2) pc2.textContent=int(totalPositions()); }
-  else render();
-}).catch(function(){
-  app.insertAdjacentHTML('afterbegin','<div class="alert err" role="alert" style="margin:12px var(--gut)">Не вдалося завантажити каталог. Оновіть сторінку.</div>');
-});
+/* Прайс — лише після входу (рішення власника 21.12.2026): відкритого catalog.json на сайті більше немає.
+   Гість бачить сторінку входу з кількома фото (teaser.json — без цін); клієнт отримує прайс із сервера за своїм ключем входу. */
+catLoad();
+
 }
 </script>
 </body>
