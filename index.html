@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iJpEEOR++9r7vH7+NC4WzBOJKiowPwyEJ22hiK07/dQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DV1ZbOm1BbVjj7FsjgDWjrlV2XfQVxaUj8+rtvvPdkA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1441,7 +1441,7 @@ function finishLogin(ph, nm, token){
   if(!S.form.name && nm) S.form.name=nm;
   S.login=blankLogin('in','');
   MY={data:null, at:0, loading:false, err:'', edit:{}, cancelAsk:''}; INSTOCK={}; STK.at=0; SEA=null;
-  save(); catLoad(); go('catalog'); loadStock(true); cartPull();
+  linkUse(); save(); catLoad(); go('catalog'); loadStock(true); cartPull();
 }
 var RTM=null;
 function resendTick(){
@@ -1459,8 +1459,9 @@ function resendTick(){
 function itemsForView(){
   var list, q=S.q.trim().toLowerCase();
   if(q){
-    var qd=digits(q);
-    list=D.items.filter(function(it){
+    var qd=digits(q), many=/^\d{8}([ ,]+\d{8})+$/.test(q)?q.split(/[ ,]+/):null;   /* кілька артикулів — показати всі ці сорти */
+    if(many) list=D.items.filter(function(it){ return it.v.some(function(v){ return many.indexOf(String(v[0]))>=0; }); });
+    else list=D.items.filter(function(it){
       if(it._k.indexOf(q)>=0) return true;
       if(qd.length>=4) for(var i=0;i<it.v.length;i++){ if(String(it.v[i][0]).indexOf(qd)>=0) return true; }
       return false;
@@ -1570,7 +1571,7 @@ function sideHTML(){
 }
 function toolbarHTML(list){
   var q=S.q.trim();
-  var title=q ? 'Пошук: «'+esc(q)+'»' : (S.group===-2 ? 'Обране' : S.group===-3 ? 'Новинки' : S.group<0 ? 'Усі рослини' : esc(S.cat!==null ? D.cats[S.cat] : D.groups[S.group]));
+  var title=q ? (/^\d{8}([ ,]+\d{8})+$/.test(q)?'Вибрані сорти':'Пошук: «'+esc(q)+'»') : (S.group===-2 ? 'Обране' : S.group===-3 ? 'Новинки' : S.group<0 ? 'Усі рослини' : esc(S.cat!==null ? D.cats[S.cat] : D.groups[S.group]));
   var positions=list.reduce(function(a,it){ return a+visVariants(it).length; },0);
   var h='<div>';
   if(!q && S.group>=0 && S.cat!==null) h+='<button type="button" class="crumb" data-act="cat" data-c="">← '+esc(D.groups[S.group])+'</button>';
@@ -1601,6 +1602,19 @@ function listHTML(list){
   if(list.length>S.limit) h+='<div class="more"><button type="button" class="btn ghost" data-act="more">Показати ще '+Math.min(PAGE,list.length-S.limit)+' з '+int(list.length-S.limit)+'</button></div>';
   return h;
 }
+/* каталог сам довантажує сорти, коли догортаєш донизу: дописуємо наступні картки, а вже показані не чіпаємо. Кнопка «Показати ще» лишається — для клавіатури */
+function moreNext(){
+  var g=$('grid'), l=$('list'), m=l&&l.querySelector('.more'); if(!g||!m||!D||current()!=='catalog') return false;
+  var list=itemsForView(), n=g.children.length, step=PAGE, all, part;
+  if(S.view==='list'){ step=PAGE*3; all=[]; list.forEach(function(it){ visVariants(it).forEach(function(vi){ all.push([it,vi]); }); }); part=all.slice(n,n+step).map(function(r){ return rowHTML(r[0],r[1]); }); }
+  else { all=list; part=all.slice(n,n+step).map(cardHTML); }
+  S.limit+=PAGE; g.insertAdjacentHTML('beforeend', part.join(''));
+  var left=all.length-n-part.length; if(left<=0||!part.length) m.remove(); else m.firstChild.textContent='Показати ще '+Math.min(step,left)+' з '+int(left);
+  return part.length>0;
+}
+var MOREF=0;
+function moreCheck(){ if(MOREF) return; MOREF=requestAnimationFrame(function(){ MOREF=0; var m=document.querySelector('#list .more'); if(m && m.getBoundingClientRect().top<innerHeight+1200 && moreNext()) moreCheck(); }); }
+window.addEventListener('scroll', moreCheck, {passive:true}); window.addEventListener('resize', moreCheck);
 function obarHTML(){
   var t=totals(), tt=tierText(t);
   var h='<div class="owrap"><div class="osum"><small>'+stripLbl(t)+'</small><b>'+fmt(t.sum)+'</b></div><div class="oladder"><div class="segs" aria-hidden="true">';
@@ -1658,6 +1672,7 @@ function rerenderList(){
     var s=sd.querySelector('.subs-out'); rowKeep(s, sl, s&&s.querySelector('.sbtn.on')); SUBG=s?S.group:null; }
   if(tb) tb.innerHTML=toolbarHTML(list);
   if(l) l.innerHTML=listHTML(list);
+  moreCheck();
 }
 function swap(el,html){ var tmp=document.createElement('div'); tmp.innerHTML=html; el.replaceWith(tmp.firstChild); }
 function refreshCardByItem(it){ var card=document.querySelector('.card[data-item="'+it._i+'"]'); if(card) swap(card, cardHTML(it)); }
@@ -2215,6 +2230,15 @@ function current(){
   if(S.session && h==='login') h='catalog';
   return h;
 }
+/* посилання на сорт: #s=артикул (або кілька через кому). Хто ще не увійшов — побачить сорт одразу після входу */
+var LINKQ='';
+function linkTake(){
+  var m=/^#s=([\d,]{8,400})$/.exec(location.hash||''); if(!m) return;
+  LINKQ=m[1].split(',').filter(function(x){ return /^\d{8}$/.test(x); }).join(' ');
+  try{ history.replaceState(null,'',location.pathname+location.search+'#'+(S.session?'catalog':'login')); }catch(e){}
+  linkUse();
+}
+function linkUse(){ if(!LINKQ||!S.session) return; S.q=LINKQ; LINKQ=''; S.pack='all'; S.onlyCart=S.onlyCut=S.onlyNew=false; S.limit=PAGE; }
 function go(v){ if(location.hash==='#'+v) render(); else location.hash=v; }
 function render(after){
   var v=current();
@@ -2226,6 +2250,7 @@ function render(after){
   if(v==='table'){ startTable(); paintTable(); } else stopTable();
   if(v==='cart'||v==='done'){ loadXLSX().catch(function(){}); loadTpl().catch(function(){}); }
   if(v==='catalog'||v==='cart') loadStock();
+  if(v==='catalog') moreCheck();
   if(after) after();
 }
 
@@ -2367,7 +2392,7 @@ function onClick(e){
   else if(a==='group'){ keepFocus(function(){ selectGroup(Number(b.getAttribute('data-g')), null); }); }
   else if(a==='cat'){ var c=b.getAttribute('data-c'); S.cat=c===''?null:Number(c); S.limit=PAGE; keepFocus(rerenderList); window.scrollTo(0,0); }
   else if(a==='pack'){ S.pack=b.getAttribute('data-p'); S.limit=PAGE; keepFocus(rerenderList); window.scrollTo(0,0); }
-  else if(a==='more'){ S.limit+=PAGE; rerenderList(); var g=$('grid'); var cards=g&&g.querySelectorAll('.card'); var nx=cards&&cards[S.limit-PAGE]; if(nx){ var f=nx.querySelector('button'); if(f) f.focus({preventScroll:true}); } }
+  else if(a==='more'){ var g=$('grid'), n0=g?g.children.length:0; moreNext(); var nx=g&&g.children[n0]; if(nx){ var f=nx.querySelector('button'); if(f) f.focus({preventScroll:true}); } }
   else if(a==='drawer'){ openDrawer(); }
   else if(a==='drawer-close'){ closeDrawer(b.tagName==='A'); }
   else if(a==='totop'){ window.scrollTo({top:0, behavior:'smooth'}); var ln=$('lfirst')||$('lphone')||$('lname')||$('lcode'); if(ln) setTimeout(function(){ ln.focus({preventScroll:true}); }, 400); }
@@ -2489,7 +2514,7 @@ document.addEventListener('keydown', function(e){
   if(TM && !TM.hidden) closeTerms();
   else if(S.drawer) closeDrawer();
 });
-window.addEventListener('hashchange', function(){ if(Date.now()-(S.errAt||0)>2000) S.ferr={}; closeDrawer(true); render(); window.scrollTo(0,0); });
+window.addEventListener('hashchange', function(){ linkTake(); if(Date.now()-(S.errAt||0)>2000) S.ferr={}; closeDrawer(true); render(); window.scrollTo(0,0); });
 
 /* ---------- terms dialog ---------- */
 var TM=null, tmFocus=null;
@@ -2551,6 +2576,7 @@ if(window.claude && window.claude.use){
   }).catch(function(){ if(current()==='table') paintTable(); });
 }
 load();
+linkTake();
 rateLoad();
 render();
 cartPull();

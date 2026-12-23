@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-U/rTP7pFkTY5w1lT6ekGH7dajGFZpKdgiVVcgCumqiM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-82+fcAbU+VS4u6wDRY8GsnedVGKZSePoCI5pQb5+yko='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -940,6 +940,8 @@ body.nzdrag,body.nzdrag *{cursor:col-resize!important;user-select:none!important
 .invmx{color:#8A4B00;font-weight:600}
 
 #verbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9990;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:#FFF4D6;border:2px solid #E0A100;border-radius:14px;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:15px;color:#3A2C00}
+
+#dropov{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(23,40,30,.45);pointer-events:none}#dropov[hidden]{display:none}#dropov>div{display:flex;flex-direction:column;gap:6px;align-items:center;padding:34px 48px;border:2px dashed var(--green,#1F7A3D);border-radius:20px;background:#E8F5EC;text-align:center}#dropov b{font-size:19px}#dropov span{font-size:14px;color:var(--muted)}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -4331,7 +4333,7 @@ function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(functi
   if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow"><button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
   if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
   if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. Натисніть «Розібрати» — кабінет знайде сорти, розміри, ціни й кількості і порівняє з «Розподілом». Файл нікуди не надсилається. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
-    '<div class="mrow" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 8px"><label class="btn ghost" style="cursor:pointer">Вибрати файл<input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv" style="display:none"></label><span class="sub" id="invfname">'+esc(S.fileName?(S.fileName+(S.pdf?' · PDF '+Math.round(S.pdf.length*0.75/1024)+' КБ':'')):'файл не вибрано')+'</span>'+(S.fileName?'<button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button>':'')+'</div>'+
+    '<label class="drop" id="invdrop" for="invfile" style="margin:0 0 8px;padding:20px 16px"><input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv"><b id="invfname">'+(S.fileName?'Файл: '+esc(S.fileName):'Перетягніть сюди файл постачальника')+'</b><span>'+(S.fileName?'перетягніть інший або натисніть, щоб замінити':'або натисніть, щоб вибрати: PDF, Excel (.xlsx), CSV — до 8 МБ')+'</span></label>'+(S.fileName?'<div class="mrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button></div>':'')+
     (S.pdf?'':'<textarea class="inp" id="invtext" placeholder="…або вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>')+
     '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+(INVAI?'<button type="button" class="btn ghost" data-invai="1">Розібрати з Claude</button>':'')+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
   return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+
@@ -4375,10 +4377,11 @@ function prxFile(f){ var S=ST.INV; if(!f||!S) return; var nm=String(f.name||'ф�
   if(f.size>8*1024*1024){ toast('Файл завеликий (до 8 МБ).', true); return; }
   var done=function(){ S.fileName=nm; invRender(); };
   if(/\.pdf$/.test(low)||f.type==='application/pdf'){ pdfFile(f, done); return; }
-  if(/\.(xlsx|xlsm)$/.test(low)){ loadXL().then(function(){ return f.arrayBuffer(); }).then(function(buf){ var wb=new window.ExcelJS.Workbook(); return wb.xlsx.load(buf).then(function(){ var out=[];
+  if(/\.(xlsx|xlsm)$/.test(low)){ var xn=$('invfname'); if(xn) xn.textContent='Читаю Excel…'; loadXL().then(function(){ return f.arrayBuffer(); }).then(function(buf){ var wb=new window.ExcelJS.Workbook(); return wb.xlsx.load(buf).then(function(){ var out=[];
       wb.worksheets.forEach(function(ws){ if(wb.worksheets.length>1) out.push('## Аркуш: '+ws.name); ws.eachRow({includeEmpty:false}, function(row){ var cells=[]; row.eachCell({includeEmpty:true}, function(c, col){ cells[col-1]=cellText(c).replace(/[\t\r\n]+/g,' ').trim(); }); var line=cells.join('\t').replace(/\t+$/,''); if(line.replace(/\t/g,'').trim()) out.push(line); }); });
-      S.pdf=''; S.text=out.join('\n'); done(); }); }).catch(function(e){ toast('Не вдалося прочитати Excel: '+(e&&e.message||e), true); }); return; }
+      S.pdf=''; S.text=out.join('\n'); done(); }); }).catch(function(e){ if(xn) xn.textContent='Перетягніть сюди файл постачальника'; toast('Не вдалося прочитати Excel: '+(e&&e.message||e), true); }); return; }
   if(/\.(xls)$/.test(low)){ toast('Старий формат .xls — збережіть як .xlsx або вставте текст.', true); return; }
+  if(!/\.(csv|txt|tsv)$/.test(low)){ toast(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/.test(low)?'Фото прочитати не можу — потрібен PDF, Excel (.xlsx) або CSV.':'Такий файл не підходить — потрібен PDF, Excel (.xlsx) або CSV.', true); return; }
   f.text().then(function(t){ S.pdf=''; S.text=String(t).slice(0,250000); done(); }, function(){ toast('Не вдалося прочитати файл.', true); }); }
 function invDefaults(){ ST.INV.rows.forEach(function(r){ if(!r.touched) r.on=inv2On(r); }); }
 function invSend(){ if(!invKindOk()) return; var S=ST.INV, sup=S.sup.trim(); if(sup.length<2){ toast('Вкажіть постачальника.', true); var e=$('invsup'); if(e) e.focus(); return; }
@@ -6042,6 +6045,9 @@ document.addEventListener('input', function(ev){ var t=ev.target; if(!t||t.id!==
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN=[
+ {id:'drop', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: файл можна просто перетягнути',
+  w:'Перетягніть PDF, Excel чи CSV постачальника прямо на сторінку або у вікно «Прихід». Вибрати файл кнопкою теж можна, як і раніше.',
+  q:['Візьміть файл із папки на комп’ютері й перетягніть на сторінку «Товар і закупівля».','Відкриється «Прихід» із цим файлом → виберіть, що це за документ → «Розібрати».','Для тесту закрийте вікно без запису.']},
  {id:'inv3', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: PDF і Excel розбираються безкоштовно',
   w:'Додайте PDF чи Excel постачальника і натисніть «Розібрати». Усе рахує сам браузер: файл нікуди не надсилається, ключ і оплата не потрібні. Постачальника і категорію нових сортів програма підставляє сама. Мікси файл не чіпає — їх менеджер розписує у вкладці «Мікси». Скан або фото прочитати не може — потрібен звичайний PDF чи Excel.',
   q:['«Прихід» → що за файл → «Вибрати файл» (PDF або Excel).','«Розібрати» → звірте кількість рядків і суму штук із документом.','Для тесту закрийте вікно без запису.']},
@@ -6268,8 +6274,8 @@ function pdfText(buf){ return pdfLib().then(function(lib){ return lib.getDocumen
   for(var i=1;i<=Math.min(doc.numPages,60);i++) (function(n){ p=p.then(function(){ return one(n); }); })(i);
   return p.then(function(){ return out.join('\n'); }); }); }); }
 function pdfFile(f, done){ var S=ST.INV, el=$('invfname'); if(el) el.textContent='Читаю PDF…';
-  f.arrayBuffer().then(pdfText).then(function(t){ if(ST.INV!==S) return; if(t.replace(/\s/g,'').length<30){ if(el) el.textContent='файл не вибрано'; toast('Це скан або фото: тексту всередині PDF немає. Попросіть у постачальника звичайний PDF чи Excel або вставте текст.', true); return; } S.pdf=''; S.text=t.slice(0,250000); done(); })
-   .catch(function(e){ if(el) el.textContent='файл не вибрано'; toast(e&&e.name==='PasswordException'?'PDF захищено паролем — збережіть його без пароля.':'Не вдалося прочитати PDF: '+(e&&e.message||e), true); }); }
+  f.arrayBuffer().then(pdfText).then(function(t){ if(ST.INV!==S) return; if(t.replace(/\s/g,'').length<30){ if(el) el.textContent='Перетягніть сюди файл постачальника'; toast('Це скан або фото: тексту всередині PDF немає. Попросіть у постачальника звичайний PDF чи Excel або вставте текст.', true); return; } S.pdf=''; S.text=t.slice(0,250000); done(); })
+   .catch(function(e){ if(el) el.textContent='Перетягніть сюди файл постачальника'; toast(e&&e.name==='PasswordException'?'PDF захищено паролем — збережіть його без пароля.':'Не вдалося прочитати PDF: '+(e&&e.message||e), true); }); }
 /* те, що можна доповнити без Claude: постачальник із тексту і категорія нових сортів.
    МІКСИ — ТІЛЬКИ МЕНЕДЖЕР (рішення власника 23.12.2026, 12:58): програма «Мікси» не заповнює; якщо у файлі є «80 шт на мікс 512110» — лише показує це в «Що з ним» */
 function inv3Sup(){ var S=ST.INV; if(S.sup.trim()) return; var t=' '+(S.fileName+'\n'+S.text).toLowerCase()+' '; var L=nzSupList().filter(function(n){ var x=String(n).toLowerCase(); return x.length>3&&t.indexOf(x)>=0; }).sort(function(a,b){ return b.length-a.length; }); if(L.length) S.sup=L[0]; }
@@ -6281,7 +6287,7 @@ function inv3Fill(){ var S=ST.INV, R=ST.GV.R, ua=supUA(S.sup), G={};
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='124', VERN='', VERT=0;
+var APPV='125', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
@@ -6545,11 +6551,20 @@ function mDone(j){ ST.token=j.token; ST.name=j.name||ST.login.login; ST.phone=j.
 /* файл Excel можна перетягнути на сторінку «Нове замовлення → З Excel» (куди завгодно на сторінці) */
 function dragFiles(ev){ var d=ev.dataTransfer; return !!(d&&d.types&&Array.prototype.indexOf.call(d.types,'Files')>=0); }
 function dropOk(){ return ST.route==='import'&&ST.imp&&ST.imp.mode!=='man'&&!ST.imp.done&&!!$('idrop'); }
-document.addEventListener('dragover', function(ev){ if(!dragFiles(ev)) return; ev.preventDefault(); var z=$('idrop'); if(dropOk()){ ev.dataTransfer.dropEffect='copy'; if(z) z.classList.add('on'); } else ev.dataTransfer.dropEffect='none'; });
-document.addEventListener('dragleave', function(ev){ if(!dragFiles(ev)) return; if(ev.clientX<=0||ev.clientY<=0||ev.clientX>=innerWidth||ev.clientY>=innerHeight){ var z=$('idrop'); if(z) z.classList.remove('on'); } });
-document.addEventListener('drop', function(ev){ if(!dragFiles(ev)) return; ev.preventDefault(); var z=$('idrop'); if(z) z.classList.remove('on');
-  if(!dropOk()){ toast('Файл Excel перетягуйте на сторінку «+ Замовлення» → «З Excel».', true); return; }
-  var f=ev.dataTransfer.files&&ev.dataTransfer.files[0]; if(f) impFile(f); });
+/* куди впаде файл: 'inv' — відкрите вікно «Прихід»; 'rev' — воно ж, але вже на перевірці; 'imp' — «Нове замовлення → З Excel»; 'page' — сторінка з кнопкою «Прихід» */
+function dropWhere(){ var m=$('modal'); if(m&&!m.hidden) return $('invdrop')?'inv':$('invbody')?'rev':''; if(dropOk()) return 'imp'; return ST.GV&&document.querySelector('[data-invopen]')?'page':''; }
+var DROPT=0;
+function dropMark(w){ ['idrop','invdrop'].forEach(function(id){ var z=$(id); if(z) z.classList.toggle('on', w===(id==='idrop'?'imp':'inv')); });
+  var o=$('dropov'); if(w==='page'&&!o){ o=document.createElement('div'); o.id='dropov'; o.innerHTML='<div><b>Відпустіть файл постачальника</b><span>відкрию «Прихід» — PDF, Excel (.xlsx) або CSV</span></div>'; document.body.appendChild(o); } if(o) o.hidden=w!=='page'; }
+document.addEventListener('dragover', function(ev){ if(!dragFiles(ev)) return; ev.preventDefault(); var w=dropWhere(); ev.dataTransfer.dropEffect=w&&w!=='rev'?'copy':'none'; dropMark(w); clearTimeout(DROPT); DROPT=setTimeout(function(){ dropMark(''); }, 900); });   /* поки файл над сторінкою, dragover іде постійно; замовк — рамка гасне */
+document.addEventListener('dragleave', function(ev){ if(!dragFiles(ev)) return; if(!ev.relatedTarget||ev.clientX<=0||ev.clientY<=0||ev.clientX>=innerWidth||ev.clientY>=innerHeight) dropMark(''); });
+document.addEventListener('drop', function(ev){ if(!dragFiles(ev)) return; ev.preventDefault(); var w=dropWhere(), fs=ev.dataTransfer.files||[], f=fs[0]; dropMark(''); if(!f) return;
+  if(w==='imp'){ impFile(f); return; }
+  if(w==='page'){ prxOpen(); w=$('invdrop')?'inv':'rev'; }
+  if(w==='rev'){ toast('Тут ще відкрито попередній документ. Натисніть «Назад до тексту» і перетягніть новий файл.', true); return; }
+  if(w!=='inv'){ toast('Файл постачальника перетягуйте у «Товар і закупівля» → «Прихід», замовлення клієнта — у «+ Замовлення» → «З Excel».', true); return; }
+  if(fs.length>1) toast('Беру перший файл: '+f.name+'. Решту додайте по одному.');
+  var tx=$('invtext'); if(tx) ST.INV.text=tx.value; prxFile(f); });
 document.addEventListener('change', function(ev){ var pb=ev.target&&ev.target.getAttribute&&ev.target.getAttribute('data-prb'); if(pb){ var q=pb.split('|'), R=prRowOf(q[0],+q[1]); if(R) prSave(q[0], +q[1], +q[2], ev.target.checked?'true':'false', R[1][+q[2]]); return; } });
 document.addEventListener('keydown', function(ev){ if(ev.key!=='Enter'||!ev.target||!ev.target.id) return; if(ev.target.id==='pradd'){ ev.preventDefault(); prAdd(); } else if(/^mxn_/.test(ev.target.id)){ ev.preventDefault(); mxAdd(ev.target.id.slice(4)); } });
 document.addEventListener('change', function(ev){ if(ev.target.id==='if'){ impFile(ev.target.files&&ev.target.files[0]); }
