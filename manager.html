@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-GtsZZLQTrEjDJWy2GQNriGZbwWnMrfS7wsmcep41ZLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1ozAbYlMokyYzFWBhxG0glZ+TcKoH1/DHr3pRGF21rc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -934,6 +934,8 @@ body.nzdrag,body.nzdrag *{cursor:col-resize!important;user-select:none!important
 
 .invdup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#FDF3E7;border:1px solid #F1D3A8;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:14px}.invdup>div:first-child{flex:1 1 420px}
 #invbody th,#invbody td{padding-left:6px;padding-right:6px}#invbody td:nth-last-child(2){min-width:210px;white-space:normal}
+
+.sbq{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.sbq label:first-child{flex:1 1 120px}.sbform label.sball{flex-direction:row;align-items:center;gap:8px;min-height:40px;font-size:14px;color:var(--ink);cursor:pointer}.sball input{width:18px;height:18px}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -3869,8 +3871,8 @@ function gwBuild(j){
       ord:0, conf:0, flo:0, opt:0, optSet:false, dutch:0, mix:0, prem:0, brak:0, short:0, rev:0, revAny:false, pack:0, packAny:false, fury:0, furyAny:false, sold:0, floSet:false, optImp:0, optMiss:0}; list.push(v); }
     [g(r,'box'),g(r,'dg')].forEach(function(x){ x=String(x||''); if(x&&v.skus.indexOf(x)<0) v.skus.push(x); });
     var fs=String(g(r,'fsku')||''); if(fs&&v.fsku.indexOf(fs)<0) v.fsku.push(fs);
-    var sup=String(g(r,'sup')||''), pr=gN(g(r,'price'));
-    v.nrows++; v.rs.push({sup:sup, price:pr, ord:gN(g(r,'ord')), conf:gN(g(r,'conf')), fury:gN(g(r,'fury')), brak:gN(g(r,'brak')), short:gN(g(r,'short')), dutch:gN(g(r,'dutch'))});
+    var sup=String(g(r,'sup')||''), pr=g(r,'price'); pr=typeof pr==='number'?pr:prNums(pr).length>1?String(pr).replace(/^'/,''):0;
+    v.nrows++; v.rs.push({sup:sup, price:pr, note:String(g(r,'note')||'').replace(/^'/,''), ord:gN(g(r,'ord')), conf:gN(g(r,'conf')), fury:gN(g(r,'fury')), brak:gN(g(r,'brak')), short:gN(g(r,'short')), dutch:gN(g(r,'dutch'))});
     if(sup&&!v.sups.some(function(x){ return x.n===sup; })) v.sups.push({n:sup, p:pr});
     v.ord+=gN(g(r,'ord')); v.conf+=gN(g(r,'conf')); v.flo+=gN(g(r,'flo')); if(g(r,'flo')!=='') v.floSet=true; if(g(r,'opt')!==''){ v.optSet=true; v.opt+=gN(g(r,'opt')); } else { v.optMiss++; v.optImp+=Math.max(0, gN(g(r,'conf'))-gN(g(r,'dutch'))-gN(g(r,'flo'))); }
     v.dutch+=gN(g(r,'dutch')); v.mix+=gN(g(r,'mix')); v.prem+=gN(g(r,'prem')); v.brak+=gN(g(r,'brak')); v.short+=gN(g(r,'short'));
@@ -4386,11 +4388,11 @@ function invSend(){ if(!invKindOk()) return; var S=ST.INV, sup=S.sup.trim(); if(
   var rows=P.map(function(r){ return {name:String(r.name).trim(), size:String(r.size||'').trim(), qty:String(r.q).replace(/[\s\u00a0]/g,''), price:String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.'), cat:String(r.cat||S.cat||'').trim(), sizeF:String(r.sizeF||'').trim(), art:String(r.art||''), mix:String(r.mix||''), note:String(r.note||'').trim()}; });
   var pcs=rows.reduce(function(t,x){ return t+(+x.qty); },0), keep=S;
   var nPlus=P.filter(function(r){ return invStatus(r).st==='plus'; }).length, nNew=rows.length-nPlus;
-  confirmBox('Записати в «Розподіл»?', esc(sup)+': '+(nNew?plural(nNew,'новий сорт','нові сорти','нових сортів')+' — новими рядками в кінці «Розподілу»':'нових сортів немає')+(nPlus?'; '+plural(nPlus,'сорт уже є','сорти вже є','сортів уже є')+' від цього постачальника — кількість додасться в «'+(S.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'» їхніх рядків (ціна рядка лишається, інша ціна — у «Примітку»)':'')+'. Разом '+int(pcs)+' шт.'+(S.kind==='order'?' Це <b>замовлення</b>: кількість — у «Замовили (хотіли)», «Підтвердили» не змінюється — його допише підтвердження. Мікси — лише з підтвердження.':' Це <b>підтвердження</b>: кількість — у «Підтвердили», «Замовили (хотіли)» не змінюється.')+' Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль).', 'Так, записати', function(){
+  confirmBox('Записати в «Розподіл»?', esc(sup)+': '+(nNew?plural(nNew,'новий сорт','нові сорти','нових сортів')+' — новими рядками в кінці «Розподілу»':'нових сортів немає')+(nPlus?'; '+plural(nPlus,'сорт уже є','сорти вже є','сортів уже є')+' від цього постачальника — кількість додасться в «'+(S.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'» їхніх рядків '+(S.kind==='order'?'':'(інша ціна — у «Ціна за 1000» через слеш, у «Примітці» — скільки по якій)')+'':'')+'. Разом '+int(pcs)+' шт.'+(S.kind==='order'?' Це <b>замовлення</b>: кількість — у «Замовили (хотіли)», «Підтвердили» не змінюється — його допише підтвердження. Мікси — лише з підтвердження.':' Це <b>підтвердження</b>: кількість — у «Підтвердили», «Замовили (хотіли)» не змінюється.')+' Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль).', 'Так, записати', function(){
     api('m.inv',{supplier:sup, doc:S.doc, kind:S.kind, rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
       var sk=(j.skipped||[]).length;
       var na=j.noArt||[], da=j.dupArt||[];
-      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.price!==''?' · ціна в рахунку '+fx(x.price,2)+', у рядку '+fx(x.rowPrice,2)+' (записано в «Примітку»)':'')+'</li>'; }).join('')+'</ul>':'';
+      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.price!==''?(x.newPrice?' · ціна тепер <b>'+esc(x.newPrice)+'</b>, скільки по якій — у «Примітці»':' · ціна у файлі '+fx(x.price,2)+', у рядку '+(x.rowPrice?fx(x.rowPrice,2):'кілька цін')+(x.col==='ord'?' (збережено в «Дозамовлення постачальникам»)':' (дописано в «Примітку»)')):'')+'</li>'; }).join('')+'</ul>':'';
       if(j.rc) plH+=rdConfHtml(j.rc);
       if(ST.GW) ST.GW.rord=null;
       keep.resHtml=!j.n&&pl.length?plH+'<p class="sub">Нових рядків не було. Журнал — вкладка Grow «Прихід від постачальників».</p>':j.n?plH+'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — рядки '+int(j.from)+'–'+int(j.to)+' «Розподілу». Журнал — вкладка Grow «Прихід від постачальників».'+(sk?' Не записано: '+sk+'.':'')+'</p>'+
@@ -5801,18 +5803,21 @@ var UA_SET=null;
 /* назва постачальника без регістру, лапок, дужок і року в кінці («… 2026») */
 function supKey(s){ return String(s==null?'':s).toLowerCase().replace(/[«»"'’ʼ`()]/g,' ').replace(/\s+\d{4}\s*$/,'').replace(/\s+/g,' ').trim(); }
 function supUA(s){ if(!UA_SET){ UA_SET={}; UA_SUP.forEach(function(x){ UA_SET[supKey(x)]=1; }); } return !!UA_SET[supKey(s)]; }
-function uaNum(x){ var n=typeof x==='number'?x:Number(String(x==null?'':x).replace(/[\s\u00a0]/g,'').replace(',','.')); return n>0?n:0; }
+function prNums(x){ return typeof x==='number'?(x>0?[x]:[]):String(x==null?'':x).replace(/^'/,'').replace(/[\s\u00a0]/g,'').split('/').map(function(t){ return t?Number(t.replace(',','.')):0; }).filter(function(n){ return n>0; }); }
+/* дві ціни («84/90») — середня; якщо в «Примітці» є «3000 шт по 84, 2000 шт по 90» — середня за кількістю (prOf) */
+function prOf(r){ var P=prNums(r&&r.price); if(P.length<2) return P[0]||0; var q=0, s=0, m, re=/(\d+) шт по (\d+(?:,\d{1,4})?)/g, nt=String(r.note||''); while((m=re.exec(nt))){ var p=Number(m[2].replace(',','.')); if(P.indexOf(p)>=0){ q+=+m[1]; s+=+m[1]*p; } } return q?s/q:P.reduce(function(a,x){ return a+x; },0)/P.length; }
+function uaNum(x){ var P2=prNums(x); if(P2.length>1) return P2.reduce(function(a,b){ return a+b; },0)/P2.length; var n=typeof x==='number'?x:Number(String(x==null?'':x).replace(/[\s\u00a0]/g,'').replace(',','.')); return n>0?n:0; }
 /* ціна рядка з одиницею: «76,7 грн/шт» або «430 €/1000» */
-function prTxt(r){ var p=uaNum(r&&r.price); if(!p) return ''; return supUA(r.sup)?fx(p,2)+' грн/шт':fx(p,0)+' €/1000'; }
+function prTxt(r){ var P=prNums(r&&r.price); if(P.length>1) return P.map(function(n){ return fx(n,2); }).join('/')+(supUA(r.sup)?' грн/шт':' €/1000'); var p=uaNum(r&&r.price); if(!p) return ''; return supUA(r.sup)?fx(p,2)+' грн/шт':fx(p,0)+' €/1000'; }
 /* вартість q штук за ціною рядка — окремо € і грн */
-function prCost(r, q){ var p=uaNum(r&&r.price), n=Number(q)||0; if(!p||!(n>0)) return {eur:0, uah:0}; return supUA(r.sup)?{eur:0, uah:n*p}:{eur:n*p/1000, uah:0}; }
+function prCost(r, q){ var p=prOf(r), n=Number(q)||0; if(!p||!(n>0)) return {eur:0, uah:0}; return supUA(r.sup)?{eur:0, uah:n*p}:{eur:n*p/1000, uah:0}; }
 function uahTxt(n){ return Number(n||0).toLocaleString('uk-UA',{maximumFractionDigits:0})+' грн'; }
 function costTxt(e, u){ return [e?eur(e):'', u?uahTxt(u):''].filter(String).join(' + '); }
 /* лише щоб сортувати разом: грн → € за поточним курсом */
 function costCmp(e, u){ return (e||0)+(u||0)/(RATE>0?RATE:50); }
 /* середня ціна сорту (за підтвердженим), окремо для € і грн */
 function prAvg(rs){ var P=(rs||[]).filter(function(r){ return uaNum(r.price)>0; }), C=P.filter(function(r){ return r.conf>0; }), L=C.length?C:P, a={e:0, eq:0, u:0, uq:0};
-  L.forEach(function(r){ var p=uaNum(r.price), q=C.length?r.conf:1; if(supUA(r.sup)){ a.u+=p*q; a.uq+=q; } else { a.e+=p*q; a.eq+=q; } });
+  L.forEach(function(r){ var p=prOf(r), q=C.length?r.conf:1; if(supUA(r.sup)){ a.u+=p*q; a.uq+=q; } else { a.e+=p*q; a.eq+=q; } });
   return {eur:a.eq?a.e/a.eq:0, uah:a.uq?a.u/a.uq:0, n:L.length}; }
 /* середня ціна складників міксу, окремо € і грн */
 function prMixAvg(items, byArt){ var E=[], U=[]; (items||[]).forEach(function(x){ var v=byArt(x.art); if(!v) return; var A=prAvg(v.rs); if(A.eur) E.push(A.eur); if(A.uah) U.push(A.uah); });
@@ -5842,30 +5847,34 @@ function invKindOk(){ if(ST.INV&&(ST.INV.kind==='order'||ST.INV.kind==='conf')) 
 function sbAll(){ return (ST.GW&&ST.GW.grid&&ST.GW.grid.subx)||[]; }
 function sbOf(v){ var L=sbAll(); return {out:L.filter(function(x){ return x.ok===v.k; }), inn:L.filter(function(x){ return x.sk===v.k; })}; }
 function sbLab(n, s){ return n+(s?' · '+s:''); }
-function sbEff(x){ return x.eff===x.n?int(x.n)+' шт':int(x.n)+' шт <span class="sub">(діє '+int(x.eff)+' — стільки замовили)</span>'; }
+function sbEff(x){ if(x.all) return 'весь сорт <span class="sub">(зараз '+int(x.eff)+' шт)</span>'; return x.eff===x.n?int(x.n)+' шт':int(x.n)+' шт <span class="sub">(діє '+int(x.eff)+' — стільки замовили)</span>'; }
 /* блок у панелі сорту */
 function sbPanel(v){
   var S=sbOf(v), h='<div class="sbbox"><div class="nzk">Підміни</div>';
   S.out.forEach(function(x){ h+='<div class="sbl">⇄ <b>'+sbEff(x)+'</b> замовлень цього сорту віддаємо сортом <b>'+esc(sbLab(x.sn,x.ss))+'</b>'+(x.note?' <span class="sub">· '+esc(x.note)+'</span>':'')+'</div>'; });
   S.inn.forEach(function(x){ h+='<div class="sbl">⇄ цим сортом віддаємо <b>'+sbEff(x)+'</b> замість <b>'+esc(sbLab(x.on,x.os))+'</b>'+(x.note?' <span class="sub">· '+esc(x.note)+'</span>':'')+'</div>'; });
   if(!S.out.length&&!S.inn.length) h+='<p class="sub sbe">Цей сорт нічим не замінюємо.</p>';
-  return h+'<div class="nzbtns"><button type="button" class="btn sm ghost" data-sbopen="o">⇄ Замінити частину іншим сортом</button><button type="button" class="btn sm ghost" data-sbopen="s">Віддати замість іншого</button></div></div>';
+  return h+'<div class="nzbtns"><button type="button" class="btn sm ghost" data-sbopen="o">⇄ Замінити іншим сортом</button><button type="button" class="btn sm ghost" data-sbopen="s">Віддати замість іншого</button></div></div>';
 }
 /* усі сорти для вибору: з Grow і з прайсу (те, чого в Grow немає) */
 function sbItems(){
   if(ST.sbIt&&ST.sbIt.at===(ST.GW&&ST.GW.grid&&ST.GW.grid.got)&&ST.sbIt.cat===ST.catalog) return ST.sbIt;
-  var map={}, list=[], seen={};
-  var add=function(it){ var lab=it.lab, i=2; while(map[lab]) lab=it.lab+' ('+(i++)+')'; it.lab=lab; map[lab]=it; list.push(it); };
-  nzAll().forEach(function(v){ v.skus.forEach(function(k){ seen[k]=1; }); add({src:'g', k:v.k, name:v.name, size:v.size, skus:v.skus.slice(0,6), lab:sbLab(v.name, v.size)+' · Grow'}); });
+  var map={}, list=[], seen={}, bySku={};
+  var add=function(it){ var lab=it.lab, i=2; while(map[lab]) lab=it.lab+' ('+(i++)+')'; it.lab=lab; map[lab]=it; list.push(it); (it.allSk||it.skus).concat(it.fs||[]).forEach(function(k){ k=String(k).replace(/\D/g,''); if(k&&!bySku[k]) bySku[k]=it; }); };
+  nzAll().forEach(function(v){ v.skus.forEach(function(k){ seen[k]=1; }); add({src:'g', k:v.k, name:v.name, size:v.size, skus:v.skus.slice(0,6), allSk:v.skus, fs:v.fsku||[], lab:sbLab(v.name, v.size)+' · Grow'}); });
   var G=ST.GW&&ST.GW.grid&&ST.GW.grid.subn; if(G) Object.keys(G).forEach(function(k){ seen[k]=1; });   /* старі «Підміна 1–4» уже належать сорту-заміні */
   var by={};
   (ST.catalog||[]).forEach(function(c){ if(seen[c.sku]) return; var nm=String(c.name).replace(/\s*\((ящик|дрібний гурт|дг)[^)]*\)\s*$/i,'').trim(), key=nm+'|'+c.size;
     var x=by[key]; if(!x){ x=by[key]={src:'p', name:nm, size:c.size, skus:[], lab:sbLab(nm, c.size)+' · прайс'}; }
     if(x.skus.indexOf(c.sku)<0&&x.skus.length<6) x.skus.push(c.sku); });
   Object.keys(by).forEach(function(k){ add(by[k]); });
-  ST.sbIt={at:ST.GW&&ST.GW.grid&&ST.GW.grid.got, cat:ST.catalog, map:map, list:list}; return ST.sbIt;
+  ST.sbIt={at:ST.GW&&ST.GW.grid&&ST.GW.grid.got, cat:ST.catalog, map:map, list:list, bySku:bySku}; return ST.sbIt;
 }
-function sbPick(lab){ var I=sbItems(); return I.map[String(lab||'').trim()]||null; }
+/* сорт за назвою зі списку або за артикулом (Ящик, ДГ чи Флоріум) */
+function sbPick(lab){ var I=sbItems(), t=String(lab||'').trim(); return I.map[t]||(/^\d{4,12}$/.test(t)&&I.bySku[t])||null; }
+function sbArts(x){ return (x.allSk||x.skus).concat(x.fs||[]).filter(Boolean).slice(0,8).join(', '); }
+function sbHint(o, D){ var ov=sbVar(o), all=D&&D.all, t=String(D&&D.o||'').trim(); if(!o) return /^\d{6,}$/.test(t)?'<b>Артикула '+esc(t)+' немає</b> ні в «Розподілі» Grow, ні в прайсі сайту.':'';
+  return ov?(all?'Віддамо все, що гурт замовив і ще замовить з «'+esc(ov.name)+'». Зараз: <b>'+int(ov.sold)+' шт</b>.':'Гурт зараз бере з «'+esc(ov.name)+'»: <b>'+int(ov.sold)+' шт</b> (з урахуванням інших підмін).'):'Сорт з прайсу — в Grow його немає (під замовлення).'+(all?' Віддамо все, що клієнти замовили і ще замовлять.':''); }
 function sbVar(it){ return it&&it.src==='g'&&ST.GV?ST.GV.by[it.k]:null; }
 /* вікно «Підміни»: що є + нова */
 function sbOpen(pre){
@@ -5875,14 +5884,15 @@ function sbOpen(pre){
   loadCatalog().catch(function(){ toast('Прайс не завантажився — у списку лише сорти з Grow.', true); return null; }).then(function(){ if(!$('modal').hidden) sbPaint(); });
 }
 function sbPaint(){
-  var D=ST.sbD||{}, I=sbItems(), L=sbAll(), o=sbPick(D.o), ov=sbVar(o);
-  var h='<h3>Підміни</h3><p class="sub sblead">Частину замовлень гурту на один сорт віддаємо іншим сортом. Кількість віднімається від сорту-заміни, а від оригіналу — ні: «Формула» (гурт продав) у Grow перераховується сама. Сорти — з «Розподілу» Grow або з прайсу. Клієнт на сайті цього не бачить.</p>';
-  h+='<datalist id="sbdl">'+I.list.map(function(x){ return '<option value="'+esc(x.lab)+'">'; }).join('')+'</datalist>';
-  h+='<div class="sbform"><label class="sbw"><span>Що замінюємо (оригінал)</span><input id="sb_o" class="nzain" list="sbdl" maxlength="260" autocomplete="off" placeholder="Назва сорту з Grow чи прайсу" value="'+esc(D.o||'')+'"></label>'+
-    '<label class="sbw"><span>Чим замінюємо (від нього віднімається)</span><input id="sb_s" class="nzain" list="sbdl" maxlength="260" autocomplete="off" placeholder="Назва сорту з Grow чи прайсу" value="'+esc(D.s||'')+'"></label>'+
-    '<label><span>Скільки, шт</span><input id="sb_n" class="nzain num" inputmode="numeric" maxlength="7" value="'+esc(D.n||'')+'"></label>'+
+  var D=ST.sbD||{}, I=sbItems(), L=sbAll(), o=sbPick(D.o);
+  var h='<h3>Підміни</h3><p class="sub sblead">Частину замовлень гурту на один сорт або весь сорт віддаємо іншим. Кількість віднімається від сорту-заміни, а від оригіналу — ні: «Формула» (гурт продав) у Grow перераховується сама. Сорти — з «Розподілу» Grow або з прайсу. Клієнт на сайті цього не бачить.</p>';
+  h+='<datalist id="sbdl">'+I.list.map(function(x){ return '<option value="'+esc(x.lab)+'">'+esc(sbArts(x))+'</option>'; }).join('')+'</datalist>';
+  h+='<div class="sbform"><label class="sbw"><span>Що замінюємо (оригінал)</span><input id="sb_o" class="nzain" list="sbdl" maxlength="260" autocomplete="off" placeholder="Назва або артикул" value="'+esc(D.o||'')+'"></label>'+
+    '<label class="sbw"><span>Чим замінюємо (від нього віднімається)</span><input id="sb_s" class="nzain" list="sbdl" maxlength="260" autocomplete="off" placeholder="Назва або артикул" value="'+esc(D.s||'')+'"></label>'+
+    '<div class="sbq"><label><span>Скільки, шт</span><input id="sb_n" class="nzain num" inputmode="numeric" maxlength="7" value="'+(D.all?'':esc(D.n||''))+'"'+(D.all?' disabled placeholder="усе"':'')+'></label>'+
+    '<label class="sball"><input type="checkbox" id="sb_all"'+(D.all?' checked':'')+'> Заміняємо весь сорт</label></div>'+
     '<label class="sbw2"><span>Примітка</span><input id="sb_note" class="nzain" maxlength="200" value="'+esc(D.note||'')+'" placeholder="напр. не приїхала"></label>'+
-    '<div class="sbhint sub" id="sbhint">'+(ov?'Гурт зараз бере з «'+esc(ov.name)+'»: <b>'+int(ov.sold)+' шт</b> (з урахуванням інших підмін).':o?'Сорт з прайсу — в Grow його немає (під замовлення).':'')+'</div>'+
+    '<div class="sbhint sub" id="sbhint">'+sbHint(o, D)+'</div>'+
     '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button><button type="button" class="btn" data-sbadd="1">Записати підміну</button></div></div>';
   h+='<h4 class="sbh4">Чинні підміни · '+int(L.length)+'</h4>';
   h+=L.length?'<div class="scroll sbtw"><table class="nzt sbt"><thead><tr><th>Оригінал</th><th></th><th>Заміна (від неї віднімається)</th><th class="num">Шт</th><th>Примітка</th><th>Хто, коли</th><th></th></tr></thead><tbody>'+
@@ -5890,26 +5900,26 @@ function sbPaint(){
       '<td><button type="button" class="lb red" data-sbdel="'+x.row+'">Скасувати</button></td></tr>'; }).join('')+'</tbody></table></div>':'<p class="sub">Підмін ще немає.</p>';
   modal(h); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide');
 }
-function sbRead(){ var D=ST.sbD=ST.sbD||{}; ['o','s','n','note'].forEach(function(k){ var el=$('sb_'+k); if(el) D[k]=el.value; }); return D; }
+function sbRead(){ var D=ST.sbD=ST.sbD||{}; ['o','s','n','note'].forEach(function(k){ var el=$('sb_'+k); if(el&&!(k==='n'&&el.disabled)) D[k]=el.value; }); var a=$('sb_all'); if(a) D.all=a.checked; return D; }
 function sbAdd(){
-  var D=sbRead(), o=sbPick(D.o), s=sbPick(D.s), n=String(D.n||'').replace(/[\s\u00a0]/g,'');
-  if(!o){ toast('Що замінюємо — виберіть сорт зі списку (Grow чи прайс).', true); return; }
-  if(!s){ toast('Чим замінюємо — виберіть сорт зі списку (Grow чи прайс).', true); return; }
+  var D=sbRead(), o=sbPick(D.o), s=sbPick(D.s), n=D.all?'':String(D.n||'').replace(/[\s\u00a0]/g,''), all=!!D.all;
+  if(!o){ toast('Що замінюємо — виберіть сорт зі списку або впишіть артикул.', true); return; }
+  if(!s){ toast('Чим замінюємо — виберіть сорт зі списку або впишіть артикул.', true); return; }
   if(o.lab===s.lab){ toast('Оригінал і заміна — той самий сорт.', true); return; }
-  if(!/^\d{1,7}$/.test(n)||+n<1){ toast('Скільки — ціле число штук, більше 0.', true); return; }
-  var ov=sbVar(o), more=ov&&+n>ov.sold?'<br><span class="sub">Гурт зараз бере з «'+esc(ov.name)+'» лише '+int(ov.sold)+' шт — діятиме не більше, ніж замовили.</span>':'';
+  if(!all&&(!/^\d{1,7}$/.test(n)||+n<1)){ toast('Скільки — ціле число штук або галочка «Заміняємо весь сорт».', true); return; }
+  var ov=sbVar(o), more=all?(ov?'<br><span class="sub">Зараз це '+int(ov.sold)+' шт; якщо клієнти дозамовлять — теж піде заміною.</span>':''):ov&&+n>ov.sold?'<br><span class="sub">Гурт зараз бере з «'+esc(ov.name)+'» лише '+int(ov.sold)+' шт — діятиме не більше, ніж замовили.</span>':'';
   var note=String(D.note||'').replace(/\s+/g,' ').trim();
-  confirmBox('Записати підміну?', '<b>'+int(+n)+' шт</b> замовлень <b>'+esc(sbLab(o.name,o.size))+'</b> віддаємо сортом <b>'+esc(sbLab(s.name,s.size))+'</b>.'+
-    '<br>Від «'+esc(s.name)+'» віднімається '+int(+n)+' шт, від «'+esc(o.name)+'» — ні.'+more+
+  confirmBox('Записати підміну?', (all?'<b>Усі</b> замовлення':'<b>'+int(+n)+' шт</b> замовлень')+' <b>'+esc(sbLab(o.name,o.size))+'</b> віддаємо сортом <b>'+esc(sbLab(s.name,s.size))+'</b>.'+
+    '<br>Від «'+esc(s.name)+'» віднімається '+(all?'уся ця кількість':int(+n)+' шт')+', від «'+esc(o.name)+'» — ні.'+more+
     '<br><span class="sub">Пишеться в Grow, аркуш «Підміни з кабінету»; «Формула» (гурт продав) перерахується. Запис — в «Історії».</span>', 'Записати', function(){
-      api('m.subset',{op:'add', orig:{name:o.name, size:o.size, skus:o.skus}, sub:{name:s.name, size:s.size, skus:s.skus}, qty:n, note:note}).then(function(j){
+      api('m.subset',{op:'add', orig:{name:o.name, size:o.size, skus:o.skus}, sub:{name:s.name, size:s.size, skus:s.skus}, qty:n, all:all, note:note}).then(function(j){
         ST.sbD=null; if(ST.GW&&ST.GW.grid) ST.GW.grid.subx=j.subs; if(ST.GW) ST.GW.hist=null; ST.gwFresh=true;
-        toast('Підміну записано: '+int(+n)+' шт.'+(j.q?' '+j.q:'')); route(); }).catch(fail); });
+        toast('Підміну записано: '+(all?'весь сорт':int(+n)+' шт')+'.'+(j.q?' '+j.q:'')); route(); }).catch(fail); });
 }
 function sbDel(row){
   var x=sbAll().filter(function(r){ return r.row===+row; })[0]; if(!x) return;
-  confirmBox('Скасувати підміну?', '<b>'+int(x.n)+' шт</b> '+esc(sbLab(x.on,x.os))+' ⇄ '+esc(sbLab(x.sn,x.ss))+'.<br>«Формула» обох сортів повернеться як без підміни. У Grow рядок лишиться з позначкою «Скасовано».', 'Скасувати підміну', function(){
-    api('m.subset',{op:'cancel', row:x.row, was:x.ok+'>'+x.sk+'>'+x.n}).then(function(j){
+  confirmBox('Скасувати підміну?', '<b>'+(x.all?'Весь сорт':int(x.n)+' шт')+'</b> '+esc(sbLab(x.on,x.os))+' ⇄ '+esc(sbLab(x.sn,x.ss))+'.<br>«Формула» обох сортів повернеться як без підміни. У Grow рядок лишиться з позначкою «Скасовано».', 'Скасувати підміну', function(){
+    api('m.subset',{op:'cancel', row:x.row, was:x.ok+'>'+x.sk+'>'+(x.all?'весь':x.n)}).then(function(j){
       if(ST.GW&&ST.GW.grid) ST.GW.grid.subx=j.subs; if(ST.GW) ST.GW.hist=null; ST.gwFresh=true; toast('Підміну скасовано.'); route(); }).catch(fail); }, 'red');
 }
 function sbClick(t){
@@ -5920,9 +5930,13 @@ function sbClick(t){
   return false;
 }
 function sbInput(t){
-  if(!/^sb_(o|s|n|note)$/.test(t.id)) return false;
-  var D=ST.sbD=ST.sbD||{}; D[t.id.slice(3)]=t.value;
-  if(t.id==='sb_o'){ var o=sbPick(t.value), ov=sbVar(o), el=$('sbhint'); if(el) el.innerHTML=ov?'Гурт зараз бере з «'+esc(ov.name)+'»: <b>'+int(ov.sold)+' шт</b> (з урахуванням інших підмін).':o?'Сорт з прайсу — в Grow його немає (під замовлення).':''; }
+  if(!/^sb_(o|s|n|note|all)$/.test(t.id)) return false;
+  var D=ST.sbD=ST.sbD||{};
+  if(t.id==='sb_all'){ D.all=t.checked; var q=$('sb_n'); if(q){ if(D.all) D.n=q.value; q.disabled=D.all; q.value=D.all?'':(D.n||''); q.placeholder=D.all?'усе':''; } }
+  else D[t.id.slice(3)]=t.value;
+  /* вписали артикул — одразу показуємо сорт */
+  if(t.id==='sb_o'||t.id==='sb_s'){ var tx=String(t.value).trim(), it=/^\d{4,12}$/.test(tx)?sbItems().bySku[tx]:null; if(it){ t.value=it.lab; D[t.id.slice(3)]=it.lab; } }
+  var el=$('sbhint'); if(el) el.innerHTML=sbHint(sbPick(D.o), D);
   return true;
 }
 
@@ -6031,7 +6045,7 @@ var WN=[
   q:['«Прихід» → «Замовлення постачальнику» → вставте рядки → «Розібрати без Claude».','Перевірте ціну й кількість; якщо навпаки — «⇄ Поміняти ціну й кількість».','Верхня галочка в таблиці — вибрати чи зняти всі рядки.','Для тесту закрийте вікно без запису.']},
  {id:'rord', r:'tzs', t:'[data-nzv="rord"]', m:'[data-nzv="rord"]', v:'wn-rord', h:'Дозамовлення — одразу в «Розподілі»',
   w:'«Записати: надіслано постачальнику» додає кількість у «Замовили (хотіли)» рядка цього постачальника, а сорт стає «Дозамовлено N — чекає підтвердження». Постачальник підтвердив («Прихід» → «Підтвердження») — сорт «Підтверджено N — розподілити»: розподіліть (OPT, DUTCH, Florium) і «Зберегти», позначка зникне. Florium і OPT програма сама не змінює.',
-  q:['Фільтр «Замовили, не розподілили» → сорт → праворуч блок «Дозамовлено…».','«Дозамовити» → постачальник → «Раніше надіслано»: у старих — «Дописати в «Замовили (хотіли)»».','Після підтвердження: «Підтверджено N — розподілити» → змініть OPT чи DUTCH → «Зберегти».','У Grow: «Замовили (хотіли)» і «Примітка» рядка, вкладка «Дозамовлення постачальникам».']},
+  q:['Фільтр «Замовили, не розподілили» → сорт → праворуч блок «Дозамовлено…».','«Дозамовити» → постачальник → «Раніше надіслано»: у старих — «Дописати в «Замовили (хотіли)»».','Після підтвердження: «Підтверджено N — розподілити» → змініть OPT чи DUTCH → «Зберегти».','У Grow: «Замовили (хотіли)» рядка, вкладка «Дозамовлення постачальникам».']},
  {id:'sorty', r:'tzs', t:'[data-nzsort="conf"]', m:'[data-nzsort="conf"]', v:'wn-sorty', h:'Сорти: розподіл прямо в списку',
   w:'У кожному рядку тепер видно Florium, OPT, DUTCH, Мікси, Преміум, «Гурт продав» і смужку «Розподіл». Натисніть заголовок колонки — список відсортується. Вгорі з’являються «✕ Зняти сортування» і «✕ Зняти фільтри», а вибраний сорт лишається.',
   q:['Натисніть «Підтв.» двічі: спершу більші, потім менші.','«✕ Зняти сортування» — знову порядок як у Grow.','Впишіть сорт у пошук, потім «✕ Зняти фільтри».','Гортайте список — верх сторінки стоїть на місці.']},
@@ -6048,10 +6062,10 @@ var WN=[
   w:'✎ біля назви сорту, ціни партії, постачальника й артикула Флоріум. Кожна зміна — лише після «Так»; пишеться в Grow і в «Історію». Партії без постачальника — «+ дописати постачальника». Якщо на Florium 0 — артикул не потрібен.',
   q:['Виберіть сорт → ✎ біля ціни → впишіть число → «Скасувати».','✎ біля постачальника — список з «Розподілу» → «Скасувати».','Справжню зміну робіть на реальному сорті й перевірте «Історію».']},
  {id:'sub', r:'tzs', t:'[data-sbopen="all"]', m:'[data-sbopen="all"]', v:'wn-sub', h:'Підміни',
-  w:'Частину замовлень одного сорту віддаємо іншим — з Grow чи з прайсу. Кількість віднімається від сорту-заміни, від оригіналу — ні: Grow сам перерахує «Формулу» обох.',
-  q:['«⇄ Підміни» → оригінал, заміна, скільки штук.','«Записати підміну» → «Так».','У рядку сорту — позначка «⇄»; скасувати — у тому ж вікні.']},
+  w:'Частину замовлень одного сорту або весь сорт (галочка «Заміняємо весь сорт») віддаємо іншим — з Grow чи з прайсу. Сорт можна вписати артикулом: Ящик, ДГ чи Флоріум. Кількість віднімається від сорту-заміни, від оригіналу — ні: Grow сам перерахує «Формулу» обох.',
+  q:['«⇄ Підміни» → оригінал, заміна (назва або артикул), скільки штук чи весь сорт.','«Записати підміну» → «Так».','У рядку сорту — позначка «⇄»; скасувати — у тому ж вікні.']},
  {id:'inv', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: замовлення чи підтвердження',
-  w:'Спершу виберіть, що за файл: «Замовлення постачальнику» → «Замовили (хотіли)», «Підтвердження від постачальника» → «Підтвердили». Той самий сорт у того самого постачальника додається до його рядка, а не новим рядком; у «Примітці» — «+N шт замовлено / підтверджено».',
+  w:'Спершу виберіть, що за файл: «Замовлення постачальнику» → «Замовили (хотіли)», «Підтвердження від постачальника» → «Підтвердили». Той самий сорт у того самого постачальника додається до його рядка, а не новим рядком. Інша ціна — у «Ціна за 1000» через слеш (84/90), у «Примітці» — скільки по якій ціні.',
   q:['«Прихід» → «Розібрати» без вибору типу не піде — так і має бути.','Виберіть тип і постачальника, вставте текст → «Розібрати без Claude».','Зелені рядки — «додасться +N до його рядка».','Записуйте лише справжній файл — для тесту «Закрити».']},
  {id:'mix', r:'tzm', t:'[data-nzmsplit]', alt:'.nzmxi', m:'[data-nzmsplit]', v:'wn-mix', h:'Мікси: змінити склад посеред черги',
   w:'Частину нафасували, а сорт закінчився чи додали інший: вкажіть, скільки упаковок уже нафасовано, — решта піде новою чергою з новим складом. «Всі мікси» і «Мікси» в «Розподілі» перераховуються.',
@@ -6153,7 +6167,7 @@ function roHist(){ var b=$('rohistb'); if(!b) return; var S=ST.RO;
 function rdGrowOld(no){ var c=ST.GW&&ST.GW.rord, rows=(c&&c.rows||[]).filter(function(r){ return r[0]===no&&!/скасов/i.test(r[9])&&!String(r[10]||'').trim(); });
   if(!rows.length){ toast('Це дозамовлення вже дописане — оновіть сторінку.', true); return; }
   var pcs=rows.reduce(function(t,r){ return t+rdN(r[6]); },0), sup=rows[0][3];
-  confirmBox('Дописати '+esc(no)+' в «Розподіл»?', esc(sup)+': '+plural(rows.length,'сорт','сорти','сортів')+', '+int(pcs)+' шт.<br>Кількість кожного сорту додасться в «Замовили (хотіли)» його рядка від '+esc(sup)+', у «Примітку» — «+N шт дозамовлено ('+esc(no)+')». '+
+  confirmBox('Дописати '+esc(no)+' в «Розподіл»?', esc(sup)+': '+plural(rows.length,'сорт','сорти','сортів')+', '+int(pcs)+' шт.<br>Кількість кожного сорту додасться в «Замовили (хотіли)» його рядка від '+esc(sup)+'. '+
     '<b>Florium і OPT не зміняться.</b><br><span class="sub">'+esc(rows.slice(0,8).map(function(r){ return r[4]+' — '+rdN(r[6]); }).join('; '))+(rows.length>8?'…':'')+'. Двічі не додасться. Запис — в «Історії».</span>', 'Так, дописати', function(){
     api('m.rordgrow',{no:no}).then(function(j){ if(ST.INV&&ST.INV.dupNo===no) ST.INV.sent=true; if(ST.GW){ ST.GW.rord=null; ST.GW.hist=null; } ST.gwFresh=true;
       toast('Дописано в «Замовили (хотіли)»: '+plural(j.added,'сорт','сорти','сортів')+', '+int(j.pcs)+' шт.'+((j.skipped||[]).length?' Не додано: '+j.skipped.map(function(x){ return x.name+' ('+x.why+')'; }).join('; '):''), (j.skipped||[]).length>0);
@@ -6176,6 +6190,8 @@ function rdInvNote(ko, mine, q){ var v=mine&&rdV(mine.nm, mine.sz), b=rdBuy(v);
   if(ko) return b>0?' · УВАГА: уже дозамовлено '+int(b)+' шт і ще не підтверджено — якщо це те саме замовлення, зніміть галочку':'';
   return (b>0?' · закриє дозамовлене: '+int(Math.min(b,q))+' з '+int(b):'')+' · стане «чекає розподілу»'; }
 
+/* ціна рядка Grow; якщо їх дві («84/90») — та, що збігається з ціною чи кількістю в рахунку */
+function inv2P(c, r){ var P=prNums(c), a=+String(r&&r.p||'').replace(',','.'), b=+(r&&r.q||0); return P.indexOf(a)>=0?a:P.indexOf(b)>=0?b:(P[0]||0); }
 /* ===== «Прихід»: ціна → кількість, упізнавання сорту, те саме дозамовлення (22.12.2026, 17:58) ===== */
 /* рядок Grow цього постачальника: ціна — щоб перевірити вгадані «ціна / кількість» */
 function inv2Row(r){ var S=ST.INV, R=ST.GV.R, k=invKey(r.name,r.size), sup=S.sup.trim(); return sup?ST.GV.rows.filter(function(x){ return supSame(roSupOf(x), sup)&&invKey(String(x[R.name+1]==null?'':x[R.name+1]).replace(/^'/,''), R.size<0?'':String(x[R.size+1]==null?'':x[R.size+1]))===k; })[0]:null; }
@@ -6189,13 +6205,13 @@ function inv2Find(r){ var S=ST.INV, L=S.ix.bs[supKeyA(S.sup.trim())]||[], z=invS
 function inv2Sim(r){ return r.twin||(invStatus(r).st==='similar'?invSimilar(r.name,r.size,ST.INV.ix.bs[supKeyA(ST.INV.sup.trim())]):null); }
 /* у документі двічі та сама назва й розмір, але різна ціна («Gloria» 430 і «Gloria» 460): друга ціна в «Розподілі» — в іншого сорту («Gloria Purpurea») → без галочки, з підказкою */
 function inv2Twins(){ var S=ST.INV, R=ST.GV.R, by={}; S.rows.forEach(function(r){ r.twin=null; r.two=false; var k=invKey(r.name,r.size); (by[k]=by[k]||[]).push(r); }); if(!S.sup.trim()||R.price<0) return;
-  Object.keys(by).forEach(function(k){ var L=by[k]; if(L.length<2) return; var P={}; L.forEach(function(r){ P[+String(r.p).replace(',','.')]=1; }); if(Object.keys(P).length<2) return; var g=inv2Row(L[0]), p0=g?gN(g[R.price+1]):0;
-    L.forEach(function(r){ var p=+String(r.p).replace(',','.'); r.two=true; if(!g||p===p0) return; var n=invNorm(r.name), c=(S.ix.bs[supKeyA(S.sup.trim())]||[]).filter(function(x){ if(x.szn!==invSz(r.size)||invKey(x.nm,x.sz)===k||x.n.indexOf(n)<0) return false; var gg=inv2Row({name:x.nm,size:x.sz}); return gg&&gN(gg[R.price+1])===p; }); if(c.length===1) r.twin=c[0]; }); }); }
+  Object.keys(by).forEach(function(k){ var L=by[k]; if(L.length<2) return; var P={}; L.forEach(function(r){ P[+String(r.p).replace(',','.')]=1; }); if(Object.keys(P).length<2) return; var g=inv2Row(L[0]), p0=g?inv2P(g[R.price+1], L[0]):0;
+    L.forEach(function(r){ var p=+String(r.p).replace(',','.'); r.two=true; if(!g||p===p0) return; var n=invNorm(r.name), c=(S.ix.bs[supKeyA(S.sup.trim())]||[]).filter(function(x){ if(x.szn!==invSz(r.size)||invKey(x.nm,x.sz)===k||x.n.indexOf(n)<0) return false; var gg=inv2Row({name:x.nm,size:x.sz}); return gg&&prNums(gg[R.price+1]).indexOf(p)>=0; }); if(c.length===1) r.twin=c[0]; }); }); }
 function inv2Same(){ var S=ST.INV, R=ST.GV.R, U={}, out=[]; if(!S||S.step!=='review'||!S.sup.trim()||R.price<0) return out; S.rows.forEach(function(r){ if(invStatus(r).st==='plus') U[invKey(r.name,r.size)]=1; });
-  S.rows.forEach(function(r){ var x=inv2Sim(r); if(!x) return; var k=invKey(x.nm,x.sz), g=inv2Row({name:x.nm,size:x.sz}); if(U[k]||!g) return; var p=gN(g[R.price+1]); if(p>0&&+String(r.p).replace(',','.')===p) { U[k]=1; out.push({r:r,x:x}); } }); return out; }
+  S.rows.forEach(function(r){ var x=inv2Sim(r); if(!x) return; var k=invKey(x.nm,x.sz), g=inv2Row({name:x.nm,size:x.sz}); if(U[k]||!g) return; var p=inv2P(g[R.price+1], r); if(p>0&&+String(r.p).replace(',','.')===p) { U[k]=1; out.push({r:r,x:x}); } }); return out; }
 function inv2Fix(){ var S=ST.INV, R=ST.GV.R; S.rows.forEach(function(r){ if(!r.name) return; var st=invStatus(r).st;
     if(st!=='plus'&&st!=='have'){ var x=inv2Find(r); if(x){ r.was=r.was||r.name; r.name=x.nm; if(!r.size) r.size=x.sz; } }
-    if(r.how==='guess'&&R.price>=0){ var g=inv2Row(r), p=g?gN(g[R.price+1]):0; if(p>0){ if(+r.q===p&&+String(r.p).replace(',','.')!==p&&+r.p>=1&&+r.p===Math.round(+r.p)){ var q=r.q; r.q=+r.p; r.p=q; } if(+String(r.p).replace(',','.')===p) r.how=''; } } }); inv2Twins(); }
+    if(r.how==='guess'&&R.price>=0){ var g=inv2Row(r), p=g?inv2P(g[R.price+1], r):0; if(p>0){ if(+r.q===p&&+String(r.p).replace(',','.')!==p&&+r.p>=1&&+r.p===Math.round(+r.p)){ var q=r.q; r.q=+r.p; r.p=q; } if(+String(r.p).replace(',','.')===p) r.how=''; } } }); inv2Twins(); }
 /* галочка: ставиться сама, якщо сорт упізнано; те саме вже записане замовлення — без галочки */
 function inv2On(r){ var st=invStatus(r).st; return st!=='similar'&&!r.dup; }
 function inv2Swap(){ ST.INV.rows.forEach(function(r){ var q=r.q; r.q=String(r.p==null?'':r.p).replace(/[^\d]/g,''); if(/[.,]/.test(String(r.p||''))) r.q=String(Math.round(+String(r.p).replace(',','.'))||''); r.p=q; r.how=''; }); inv2Draw(); }
