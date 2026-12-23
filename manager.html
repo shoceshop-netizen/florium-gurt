@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-i1z5+tMK4zOPSg5O/VVr+BEvLnwINFDnTegi0cLdWBU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-asOC7EDOB3H06+8gQcLQlDeKWdeOq92WMuAA1Mydplc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -356,7 +356,7 @@ tr:last-child td{border-bottom:0}
 .actbar .hint{margin-right:auto;color:var(--muted);font-size:14px}
 #modal{position:fixed;inset:0;z-index:40;background:rgba(15,26,19,.5);display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto}
 #modal[hidden]{display:none}
-.mbox{background:#fff;border-radius:20px;width:min(740px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}.mbox.mwide{width:min(1100px,100%)}.mbox.mxwide{width:min(1460px,100%)}.rot td.invst{white-space:normal;min-width:200px;max-width:300px;line-height:1.3}tr.inv-have td{opacity:.55}tr.inv-warn td{background:#FFF7E6}tr.inv-bad td{background:#FDECEC}.rot td,.rot th{white-space:nowrap;padding-top:4px;padding-bottom:4px;vertical-align:middle}.rot .inp{padding:3px 8px;height:30px;min-height:0}.tzg td.tzsel{background:#D7E6FD!important;box-shadow:inset 0 0 0 1px #7FA9EE}.tzg.tzdrag{user-select:none}.tzsum{position:fixed;right:22px;bottom:16px;z-index:40;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:7px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14)}.tzsum b{color:var(--ink)}.rot tr.rover td{background:#FFF1F1}#invbody thead th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:inset 0 -1px 0 var(--line2),0 6px 8px -7px rgba(15,26,19,.35)}.invdup.ok{background:#EEF6EF;border-color:#CFE3D2}.inp.invg{background:#F1F3EE;border-color:transparent;color:#3C4A41;cursor:default}#invbody td.invst{display:table-cell}.roh{border-top:1px solid var(--line);padding:6px 0}.roh b{color:var(--ink)}
+.mbox{background:#fff;border-radius:20px;width:min(740px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}.mbox.mwide{width:min(1100px,100%)}.mbox.mxwide{width:min(1460px,100%)}.rot td.invst{white-space:normal;min-width:200px;max-width:300px;line-height:1.3}tr.inv-have td{opacity:.55}tr.inv-warn td{background:#FFF7E6}tr.inv-bad td{background:#FDECEC}.rot td,.rot th{white-space:nowrap;padding-top:4px;padding-bottom:4px;vertical-align:middle}.rot .inp{padding:3px 8px;height:30px;min-height:0}.tzg td.tzsel{background:#D7E6FD!important;box-shadow:inset 0 0 0 1px #7FA9EE}.tzg.tzdrag{user-select:none}.tzsum{position:fixed;right:22px;bottom:16px;z-index:40;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:7px 14px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.14)}.tzsum b{color:var(--ink)}.rot tr.rover td{background:#FFF1F1}#invbody thead th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:inset 0 -1px 0 var(--line2),0 6px 8px -7px rgba(15,26,19,.35)}.unt th.r,.unt td.r{color:inherit;font-weight:inherit;text-align:right}.unt td.unw{white-space:normal;min-width:230px;line-height:1.35}.unt thead th{position:sticky;top:0;z-index:3;background:#fff;box-shadow:inset 0 -1px 0 var(--line2)}.unt tr.unoff td{color:#6B756E}.unno{color:#B42318;font-weight:700}.btn.unred{background:#B42318;border-color:#B42318}.btn.unred:disabled{opacity:.5}.invdup.ok{background:#EEF6EF;border-color:#CFE3D2}.inp.invg{background:#F1F3EE;border-color:transparent;color:#3C4A41;cursor:default}#invbody td.invst{display:table-cell}.roh{border-top:1px solid var(--line);padding:6px 0}.roh b{color:var(--ink)}
 .mbox h3{font-size:17px;margin-bottom:8px}
 .mbox p{margin:6px 0 12px;color:var(--ink2);font-size:14px}
 .tgchk{display:flex;gap:10px;align-items:center;padding:10px 0;font-size:15px;font-weight:600;color:var(--ink);border-top:1px solid var(--line2);cursor:pointer}
@@ -1071,8 +1071,8 @@ function api(type, data){
       throw new Error((j&&j.message)||ERR[e]||'Помилка сервера, спробуйте ще раз.'); },
     function(){ busy(-1); throw new Error('Немає зв’язку з сервером. Перевірте інтернет.'); });
 }
-var READS=/^m\.(orders|order|client|clients|ships|shipget|fin|stock|buy|grow|gw|unfind|accounts|analytics|who|me|docs|visitors|deleted|fops|tg\w*)$/;
-var GROWW=/^m\.(stk\w*|pr\w*|mix\w*|fsku)$/;   /* записи лише в Grow — замовлення після них не перечитуємо */
+var READS=/^m\.(orders|order|client|clients|ships|shipget|fin|stock|buy|grow|gw|unfind|invlog|accounts|analytics|who|me|docs|visitors|deleted|fops|tg\w*)$/;
+var GROWW=/^m\.(stk\w*|pr\w*|mix\w*|fsku|invundo)$/;   /* записи лише в Grow — замовлення після них не перечитуємо */
 function isWrite(type){ return /^m\./.test(type) && !READS.test(type); }
 function afterWrite(){ if(ST.T) ST.T.at=0; ST.whoAt=0; clearTimeout(ST.awT); ST.awT=setTimeout(function(){ dockLoad(); }, 400); }
 function saveLogin(){ try{ sessionStorage.setItem(SKEY, JSON.stringify({t:ST.token,n:ST.name,p:ST.phone})); }catch(e){} }
@@ -4383,13 +4383,13 @@ function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(functi
   var dl='<datalist id="invsups">'+sups.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist><datalist id="invcats">'+cats.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>';
   var top=invKindHtml()+'<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Постачальник <input class="inp" id="invsup" list="invsups" maxlength="100" autocomplete="off" value="'+esc(S.sup)+'" placeholder="виберіть або впишіть нового" style="width:260px"></label>'+
     '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label></div>';
-  if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow"><button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
+  if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow">'+(S.res.no?'<button type="button" class="btn ghost" data-unno="'+esc(S.res.no)+'" style="margin-right:auto">Записали випадково? Видалити…</button>':'')+'<button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
   if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
   if(S.step==='ask') return inv4AskHtml();
   if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. Натисніть «Розібрати» — кабінет знайде сорти, розміри, ціни й кількості і порівняє з «Розподілом». Файл нікуди не надсилається. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
     '<label class="drop" id="invdrop" for="invfile" style="margin:0 0 8px;padding:20px 16px"><input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv"><b id="invfname">'+(S.fileName?'Файл: '+esc(S.fileName):'Перетягніть сюди файл постачальника')+'</b><span>'+(S.fileName?'перетягніть інший або натисніть, щоб замінити':'або натисніть, щоб вибрати: PDF, Excel (.xlsx), CSV — до 8 МБ')+'</span></label>'+(S.fileName?'<div class="mrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button></div>':'')+
     (S.pdf?'':'<textarea class="inp" id="invtext" placeholder="…або вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>')+
-    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+'<button type="button" class="btn ghost" data-invask="1">Розібрати з Claude</button>'+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
+    '<div class="mrow"><button type="button" class="btn ghost" data-unopen="" style="margin-right:auto">Записи: видалити випадковий</button><button type="button" class="btn ghost" data-m="close">Закрити</button>'+'<button type="button" class="btn ghost" data-invask="1">Розібрати з Claude</button>'+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
   return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+inv4Cols()+
     '<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Категорія для нових <input class="inp" id="invcat" list="invcats" maxlength="60" autocomplete="off" value="'+esc(S.cat)+'" placeholder="напр. Інше" style="width:200px"></label><button type="button" class="btn sm ghost" data-invcatall="1">Поставити всім без категорії</button><button type="button" class="btn sm ghost" data-invadd="1">+ Рядок вручну</button><button type="button" class="btn sm ghost" data-inv2swap="1" title="Якщо в усіх рядках ціна стоїть замість кількості">⇄ Поміняти ціну й кількість</button><span class="sub" id="invsum" style="margin-left:auto"></span></div>'+
     (S.warn&&S.warn.length?'<div style="background:#FDF3E7;border:1px solid #F1D3A8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13px"><b>Claude звертає увагу:</b><ul style="margin:4px 0 0 18px;padding:0">'+S.warn.slice(0,12).map(function(w){ return '<li>'+esc(w)+'</li>'; }).join('')+'</ul></div>':'')+
@@ -6097,6 +6097,9 @@ document.addEventListener('input', function(ev){ var t=ev.target; if(!t||t.id!==
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN=[
+ {id:'inv9', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Випадковий запис можна видалити разом із кількістю',
+  w:'«Прихід» → «Записи: видалити випадковий» — список усіх записів П… і Д…. Натисніть «Видалити…» — побачите, скільки зараз у «Розподілі» і скільки стане. Після підтвердження програма відніме кількість сама; у журналі запис лишиться закресленим. Рядки, стерті прямо в таблиці журналу, «Розподілу» не змінюють.',
+  q:['«Прихід» → «Записи: видалити випадковий».','Відкрийте будь-який запис і подивіться «Зараз» і «Стане».','Закрийте вікно — без підтвердження нічого не зміниться.']},
  {id:'inv8', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: ще один файл — це нове замовлення',
   w:'Те, що вже стоїть у «Розподілі», — перше замовлення постачальника. Кожен наступний файл програма записує як нове: галочки стоять, кількість додається. Угорі зеленим видно, які замовлення в нього вже є. Перепитує лише тоді, коли файл — копія вже записаного.',
   q:['«Прихід» → «Замовлення постачальнику» → файл → «Розібрати».','Подивіться зелений рядок: які замовлення вже є.','Якщо програма питає «нове чи той самий файл» — виберіть кнопкою.','Для тесту закрийте вікно без запису.']},
@@ -6233,7 +6236,7 @@ function roHist(){ var b=$('rohistb'); if(!b) return; var S=ST.RO;
     b2.innerHTML=order.length?order.slice(0,30).map(function(no){ var x=g[no], live=x.items.filter(function(r){ return !/скасов/i.test(r[9]); }), pcs=live.reduce(function(t,r){ return t+rdN(r[6]); },0);
       var cf=live.reduce(function(t,r){ return t+Math.min(rdN(r[6]), rdN(r[11])); },0), old=live.filter(function(r){ return !String(r[10]||'').trim(); }).length;
       return '<div class="roh"><b>'+esc(no)+'</b> · '+esc(x.when)+' · '+esc(x.who)+' · '+plural(live.length,'сорт','сорти','сортів')+', '+int(pcs)+' шт'+(cf?' · підтверджено '+int(cf)+(cf>=pcs?' ✓':''):'')+(x.note?' · '+esc(x.note):'')+
-        (old?' <button type="button" class="btn sm" data-rogrow="'+esc(no)+'" title="Записане до 22.12.2026 — у «Розподіл» ще не потрапило">Дописати в «Замовили (хотіли)»</button>':'')+'<br>'+
+        (old?' <button type="button" class="btn sm" data-rogrow="'+esc(no)+'" title="Записане до 22.12.2026 — у «Розподіл» ще не потрапило">Дописати в «Замовили (хотіли)»</button>':'')+(live.length&&!cf&&/^[ПД]\d/.test(no)?' <button type="button" class="btn sm ghost" data-unno="'+esc(no)+'">Видалити…</button>':'')+'<br>'+
         x.items.map(function(r){ var q=rdN(r[6]), c=rdN(r[11]), K=String(r[10]||'');
           return esc(r[4]+(r[5]?' '+String(r[5]).replace(/^'/,''):'')+' — '+int(q))+(c?' (підтв. '+int(c)+')':'')+(/^не додано/.test(K)?' <span class="nzam" title="'+esc(K)+'">не в «Замовили»</span>':''); }).join('; ')+'</div>'; }).join(''):'Ще не дозамовляли.'; }); }
 function rdGrowOld(no){ var c=ST.GW&&ST.GW.rord, rows=(c&&c.rows||[]).filter(function(r){ return r[0]===no&&!/скасов/i.test(r[9])&&!String(r[10]||'').trim(); });
@@ -6471,9 +6474,47 @@ function inv6T(r){ return r.artT?'<span class="inv6t"> · '+esc(r.artT)+'</span>
 function inv6Ed(i, f){ if(f!=='name'&&f!=='size') return; var S=ST.INV, r=S.rows[i]; if(!r) return; if(f==='name'){ if(r.artA){ r.art=''; r.artA=0; r.artName=''; } r.artT=''; if(r.artq!==1) r.artq=0; }
   inv6Put(i); clearTimeout(ST.inv6t); ST.inv6t=setTimeout(function(){ if(ST.INV!==S) return; inv3Fill(); inv6Put(i); inv6Art(); }, 900); }
 
+/* ===== «Прихід» → «Записи»: видалити випадковий запис разом із кількістю (рішення власника 23.12.2026, 17:53) =====
+   Список записів П… (файли) і Д… (дозамовлення) → що зміниться по кожному сорту → підтвердження → кількість віднімається в «Розподілі».
+   Пише лише сервер (m.invundo), лише після підтвердження; у журналі рядки лишаються закресленими. */
+function unModal(h){ modal(h); var mb=$('modal').querySelector('.mbox'); if(mb) mb.classList.add('mwide','mxwide'); }
+function unBack(){ var U=ST.UN; if(!U) return; if(U.no) unDraw(); else unListDraw(); }
+function unOpen(q){ var U=ST.UN={no:'', list:null, q:q||'', from:ST.INV&&!ST.INV.sent?1:0}; unModal('<h3>Записи приходу і дозамовлень</h3><p class="sub">Завантажую…</p>'+unFoot()); api('m.invlog',{}).then(function(j){ if(ST.UN!==U) return; U.list=j.list||[]; if(!U.no) unListDraw(); }).catch(function(e){ if(ST.UN===U) closeModal(); fail(e); }); }
+function unFoot(x){ return '<div class="mrow">'+(ST.UN&&ST.UN.no?'<button type="button" class="btn ghost" data-unlist="1" style="margin-right:auto">← Усі записи</button>':'<button type="button" class="btn ghost" data-invopen="1" style="margin-right:auto">← До «Приходу»</button>')+'<button type="button" class="btn ghost" data-m="close">Закрити</button>'+(x||'')+'</div>'; }
+function unWhat(x){ return x.kind==='order'?(x.no.charAt(0)==='Д'?'Дозамовлення':'Замовлення постачальнику'):'Підтвердження'; }
+function unListDraw(){ var U=ST.UN, L=U.list||[]; if(U.q) L=L.filter(function(x){ return supSame(x.sup, U.q); });
+  unModal('<h3>Записи приходу і дозамовлень</h3><p class="sub" style="margin:0 0 8px">Записали щось випадково — знайдіть запис і натисніть «Видалити…». Спершу побачите, що саме зміниться в «Розподілі»; без підтвердження нічого не зникне.</p>'+
+    (U.q?'<p class="sub" style="margin:0 0 8px">Лише '+esc(U.q)+'. <button type="button" class="btn sm ghost" data-unall="1">Показати всіх</button></p>':'')+
+    (L.length?'<div class="scroll" style="max-height:60vh"><table class="gtab rot unt"><thead><tr><th>Номер</th><th>Коли</th><th>Хто</th><th>Постачальник</th><th>Що записали</th><th class="r">Сортів</th><th class="r">Штук</th><th></th></tr></thead><tbody>'+L.map(function(x){ var off=!x.n;
+      return '<tr'+(off?' class="unoff"':'')+'><td><b>'+esc(x.no)+'</b></td><td>'+esc(x.when)+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.sup)+'</td><td>'+unWhat(x)+(x.doc?' · рах. '+esc(x.doc):'')+'</td><td class="r">'+(off?'—':int(x.n)+(x.n<x.all?' із '+int(x.all):''))+'</td><td class="r">'+(off?'—':int(x.pcs))+'</td><td class="r">'+(off?'<span class="sub">видалено</span>':'<button type="button" class="btn sm ghost" data-unno="'+esc(x.no)+'">Видалити…</button>')+'</td></tr>'; }).join('')+'</tbody></table></div>':'<p>Записів ще немає.</p>')+unFoot()); }
+function unShow(no){ var U=ST.UN=ST.UN&&ST.UN.list?ST.UN:{list:null, q:''}; U.no=no; U.r=null; unModal('<h3>Запис '+esc(no)+'</h3><p class="sub">Дивлюся, що зміниться в «Розподілі»…</p>'+unFoot());
+  api('m.invlog',{no:no}).then(function(j){ if(ST.UN!==U||U.no!==no) return; U.r=j; U.off={}; U.done=null; unDraw(); }).catch(function(e){ if(ST.UN===U){ if(U.list){ U.no=''; unListDraw(); } else closeModal(); } fail(e); }); }
+/* рядки одного рядка «Розподілу» (той самий сорт за різними цінами) — разом */
+function unSel(){ var U=ST.UN; return U.r.rows.filter(function(x){ return x.act!=='skip'&&!U.off[x.i]; }); }
+function unAct(x){ return x.act==='skip'?'<span class="unno">не видаляю: '+esc(x.why)+'</span>':x.act==='mark'?esc(x.why):(x.act==='del'?'<b>новий рядок '+int(x.row)+' видалиться</b>'+(x.why?' · '+esc(x.why):''):'рядок '+int(x.row)+(x.why?' · '+esc(x.why):''))+(x.warn?'<br><span class="unno">Увага: '+esc(x.warn)+'</span>':''); }
+function unSum(){ var L=unSel(), p=L.reduce(function(t,x){ return t+(x.act==='mark'?0:x.q); },0), b=$('ungo'), a=$('unall'), N=ST.UN.r.rows.filter(function(x){ return x.act!=='skip'; }).length; if(b){ b.disabled=!L.length; b.textContent=L.length?'Видалити '+plural(L.length,'сорт','сорти','сортів')+(p?', −'+int(p)+' шт':''):'Нічого не вибрано'; } if(a){ a.checked=N>0&&L.length===N; a.indeterminate=L.length>0&&L.length<N; } }
+function unDraw(){ var U=ST.UN, R=U.r; if(!R) return; var col=R.kind==='order'?'Замовили (хотіли)':'Підтвердили', sk=R.rows.filter(function(x){ return x.act==='skip'; }).length;
+  unModal('<h3>Видалити запис '+esc(R.no)+'?</h3><p class="sub" style="margin:0 0 8px">'+esc(R.sup)+' · '+unWhat(R)+' · '+esc(R.when)+' · '+esc(R.who)+(R.doc?' · рах. '+esc(R.doc):'')+'. Кількість відніметься в «'+col+'» «Розподілу». Щоб лишити якийсь сорт — зніміть галочку.</p>'+
+    (sk?'<div class="invdup"><div><b>'+plural(sk,'сорт','сорти','сортів')+' видалити автоматично не можна</b> — причина в рядку. Решту можна.</div></div>':'')+
+    '<div class="scroll" id="unbox" style="max-height:52vh"><table class="gtab rot unt"><thead><tr><th><input type="checkbox" id="unall"></th><th>Сорт</th><th>Розмір</th><th class="r">Записали</th><th class="r">Зараз</th><th class="r">Стане</th><th>Що буде</th></tr></thead><tbody>'+R.rows.map(function(x){ var no=x.act==='skip';
+      return '<tr'+(no?' class="unoff"':'')+'><td><input type="checkbox" data-unck="'+x.i+'"'+(no?' disabled':U.off[x.i]?'':' checked')+'></td><td>'+esc(x.gname||x.name)+'</td><td>'+esc(x.size)+'</td><td class="r">'+int(x.q)+'</td><td class="r">'+(x.was===''?'—':int(x.was))+'</td><td class="r"><b>'+(x.now===''?'—':int(x.now))+'</b></td><td class="unw">'+unAct(x)+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    unFoot('<button type="button" class="btn unred" id="ungo" data-ungo="1">Видалити</button>')); unSum(); }
+function unGo(){ var U=ST.UN, R=U.r, L=unSel(); if(!L.length) return; var p=L.reduce(function(t,x){ return t+(x.act==='mark'?0:x.q); },0), d=L.filter(function(x){ return x.act==='del'; }).length, w=L.filter(function(x){ return x.warn; }).length, was={}; L.forEach(function(x){ was[x.i]=x.act+'|'+x.was; });
+  confirmBox('Точно видалити '+R.no+'?', esc(R.sup)+': '+plural(L.length,'сорт','сорти','сортів')+(p?', <b>−'+int(p)+' шт</b> у «'+(R.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'»':'')+(d?'; '+plural(d,'новий рядок видалиться','нові рядки видаляться','нових рядків видалиться')+' з «Розподілу»':'')+'.'+(w?' <b>Увага:</b> у '+int(w)+' із них розподілено чи підтверджено більше, ніж лишиться.':'')+' У журналі запис лишиться закресленим.', 'Так, видалити', function(){
+    unModal('<h3>Видаляю '+esc(R.no)+'…</h3><p class="sub">Не закривайте вікно — це кілька секунд.</p>'); api('m.invundo',{no:R.no, rows:L.map(function(x){ return x.i; }), was:was}).then(function(j){ if(ST.GW) ST.GW.rord=null; U.r=null; U.list=null; U.no=R.no;
+      var pl=j.rows.filter(function(x){ return x.act==='minus'; }), dl=j.rows.filter(function(x){ return x.act==='del'; });
+      unModal('<h3>Запис '+esc(R.no)+' видалено</h3><p>'+plural(j.n,'сорт','сорти','сортів')+(j.pcs?', −'+int(j.pcs)+' шт':'')+(dl.length?'. Видалено нових рядків: '+int(dl.length):'')+'.</p>'+(pl.length?'<ul class="sub" style="max-height:220px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc((x.gname||x.name)+(x.size?' '+x.size:''))+': '+int(x.was)+' → <b>'+int(x.now)+'</b></li>'; }).join('')+'</ul>':'')+((j.notes||[]).length?'<p class="unno">'+j.notes.map(esc).join('<br>')+'</p>':'')+
+        '<div class="mrow"><button type="button" class="btn ghost" data-unlist="1" style="margin-right:auto">← Усі записи</button><button type="button" class="btn" data-m="close">Готово</button></div>');
+      toast('Видалено '+R.no+(j.pcs?': −'+int(j.pcs)+' шт':'')+'.'); if(ST.INV&&ST.INV.sent) ST.INV=null; ST.gwFresh=true; gwLoad('tzs').then(function(){ if(ST.route==='tzs'&&$('modal').hidden) render(); }); }).catch(function(e){ unShow(R.no); fail(e); }); });
+  ST.unAsk=1; }
+function unClick(t){ var a; if(t.hasAttribute('data-unopen')){ unOpen(t.getAttribute('data-unopen')); return true; } if(t.hasAttribute('data-unlist')){ var U=ST.UN||{}; if(U.list){ U.no=''; U.r=null; unListDraw(); } else unOpen(U.q||''); return true; } if(t.hasAttribute('data-unall')){ ST.UN.q=''; unListDraw(); return true; }
+  if((a=t.getAttribute('data-unno'))){ unShow(a); return true; } if(t.hasAttribute('data-ungo')){ unGo(); return true; } return false; }
+document.addEventListener('change', function(ev){ var e=ev.target, U=ST.UN; if(!U||!U.r||!e) return; if(e.id==='unall'){ U.r.rows.forEach(function(x){ U.off[x.i]=e.checked?0:1; }); document.querySelectorAll('[data-unck]').forEach(function(c){ if(!c.disabled) c.checked=e.checked; }); unSum(); return; }
+  var i=e.getAttribute&&e.getAttribute('data-unck'); if(i==null) return; var x=U.r.rows.filter(function(r){ return String(r.i)===i; })[0]; U.r.rows.forEach(function(r){ if(r===x||(x.row&&r.row===x.row&&r.act!=='skip')) U.off[r.i]=e.checked?0:1; }); document.querySelectorAll('[data-unck]').forEach(function(c){ if(!c.disabled) c.checked=!U.off[c.getAttribute('data-unck')]; }); unSum(); });
+
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='130', VERN='', VERT=0;
+var APPV='131', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
@@ -6528,7 +6569,7 @@ function bottom(){
 /* ---------- модальні ---------- */
 var PEND=null;
 function modal(html){ var m=$('modal'); m.innerHTML='<div class="mbox" role="dialog" aria-modal="true">'+html+'</div>'; m.hidden=false; var f=m.querySelector('input:not([type=radio]):not([type=checkbox]),select,button.btn'); if(f) f.focus(); }
-function closeModal(){ var m=$('modal'); m.hidden=true; m.innerHTML=''; PEND=null; ST.invAsk=0; }
+function closeModal(){ var m=$('modal'); m.hidden=true; m.innerHTML=''; PEND=null; ST.invAsk=0; ST.unAsk=0; }
 function confirmBox(title, text, okText, fn, cls){ modal('<h3>'+esc(title)+'</h3><p>'+text+'</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Ні</button><button type="button" class="btn '+(cls||'')+'" data-m="ok">'+esc(okText)+'</button></div>'); PEND=fn; }
 
 var SHIP=null;
@@ -6834,6 +6875,7 @@ document.addEventListener('click', function(ev){
   if(t.hasAttribute('data-tzhide')){ tzHideCol(t.getAttribute('data-tzhide')); return; }
   if(t.hasAttribute('data-tzfo')){ tzFOpen(t.getAttribute('data-tzfo')); return; }
   if(t.hasAttribute('data-roopen')){ roOpen(''); return; }
+  if((t.hasAttribute('data-unopen')||t.hasAttribute('data-unno')||t.hasAttribute('data-unlist')||t.hasAttribute('data-unall')||t.hasAttribute('data-ungo'))&&unClick(t)) return;
   if(t.hasAttribute('data-invopen')){ prxOpen(); return; }
   if(t.hasAttribute('data-rogrow')||t.hasAttribute('data-nzwait')){ rdClick(t); return; }
   if(t.hasAttribute('data-optord')||t.hasAttribute('data-optdutch')){ optClick(t); return; }
@@ -6957,7 +6999,7 @@ document.addEventListener('click', function(ev){
   if(t.hasAttribute('data-fcsv')){ finCSV(); return; }
   if(t.id==='tgbtn'){ tgOpen(); return; }
   if((a=t.getAttribute('data-m'))){
-    if(a==='close'){ var ia=ST.invAsk; closeModal(); if(ia&&ST.INV&&ST.INV.step==='review') prxOpen(); }
+    if(a==='close'){ var ia=ST.invAsk, ua1=ST.unAsk; closeModal(); if(ia&&ST.INV&&ST.INV.step==='review') prxOpen(); else if(ua1) unBack(); }
     else if(a==='ok'){ var f=PEND; closeModal(); if(f) f(); }
     else if(a==='pok') pickDone();
     else if(a==='stkok') stkOk();
