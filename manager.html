@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1ozAbYlMokyYzFWBhxG0glZ+TcKoH1/DHr3pRGF21rc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MYfNE+X1tV7CqVRfVvNO0hIdkr5tN9JFBe95bXs0Yf8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4326,10 +4326,10 @@ function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(functi
     '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label></div>';
   if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow"><button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
   if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
-  if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. «Розібрати з Claude» — Claude зведе позиції до стандарту Grow (назви, розміри, категорії, мікси), а кабінет підбере артикули Флоріум. «Без Claude» — швидкий розбір у браузері. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
+  if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. Натисніть «Розібрати» — кабінет знайде сорти, розміри, ціни, кількості й мікси і порівняє з «Розподілом». Файл нікуди не надсилається. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
     '<div class="mrow" style="justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 8px"><label class="btn ghost" style="cursor:pointer">Вибрати файл<input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv" style="display:none"></label><span class="sub" id="invfname">'+esc(S.fileName?(S.fileName+(S.pdf?' · PDF '+Math.round(S.pdf.length*0.75/1024)+' КБ':'')):'файл не вибрано')+'</span>'+(S.fileName?'<button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button>':'')+'</div>'+
     (S.pdf?'':'<textarea class="inp" id="invtext" placeholder="…або вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>')+
-    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+(S.pdf?'':'<button type="button" class="btn ghost" data-invparse="1">Розібрати без Claude</button>')+'<button type="button" class="btn" data-invai="1">Розібрати з Claude</button></div>';
+    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+(INVAI?'<button type="button" class="btn ghost" data-invai="1">Розібрати з Claude</button>':'')+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
   return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+
     '<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Категорія для нових <input class="inp" id="invcat" list="invcats" maxlength="60" autocomplete="off" value="'+esc(S.cat)+'" placeholder="напр. Інше" style="width:200px"></label><button type="button" class="btn sm ghost" data-invcatall="1">Поставити всім без категорії</button><button type="button" class="btn sm ghost" data-invadd="1">+ Рядок вручну</button><button type="button" class="btn sm ghost" data-inv2swap="1" title="Якщо в усіх рядках ціна стоїть замість кількості">⇄ Поміняти ціну й кількість</button><span class="sub" id="invsum" style="margin-left:auto"></span></div>'+
     (S.warn&&S.warn.length?'<div style="background:#FDF3E7;border:1px solid #F1D3A8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13px"><b>Claude звертає увагу:</b><ul style="margin:4px 0 0 18px;padding:0">'+S.warn.slice(0,12).map(function(w){ return '<li>'+esc(w)+'</li>'; }).join('')+'</ul></div>':'')+
@@ -4354,10 +4354,10 @@ function invBody(){ var S=ST.INV; if(!S.rows.length) return '<p class="sub">Не
 function invPicked(){ return ST.INV.rows.filter(function(r){ return r.on&&invStatus(r).st!=='have'; }); }
 function invSum(){ var S=ST.INV, e=$('invsum'); if(!e) return; var c={have:0,new:0,warn:0}; S.rows.forEach(function(r){ var st=invStatus(r).st; if(st==='have'||st==='plus') c.have++; else if(st==='other'||st==='size'||st==='similar') c.warn++; else c.new++; });
   inv2Head(); var P=invPicked(); e.textContent='Рядків: '+S.rows.length+' · додасться до наявних: '+c.have+' · нових: '+(c.new+c.warn)+(c.warn?' (перевірте '+c.warn+')':'')+' · до запису: '+P.length+' сорт., '+int(P.reduce(function(t,r){ return t+(+String(r.q).replace(/\D/g,'')||0); },0))+' шт'; }
-function invParseNow(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; var res=invParse(S.text);
+function invParseNow(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; if(!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; } inv3Sup(); var res=invParse(S.text);
   if(res.list&&!res.rows.length){ toast('Це прайс, а не замовлення: колонки «Кількість» (скільки замовили) немає, є лише кількість в упаковці чи ящику. У «Розподіл» прайс не записуємо.', true); return; }
   S.noq=res.noq;
-  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true}; }); S.bad=res.bad; S.step='review'; S.isNew=false; S.dups=null; inv2Fix();
+  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true}; }); S.bad=res.bad; S.step='review'; S.isNew=false; S.dups=null; inv2Fix(); inv3Fill();
   var ord={new:0, size:1, other:1, similar:2, bad:3, have:4}; S.rows=S.rows.map(function(r,i){ return {r:r, i:i, o:ord[invStatus(r).st]}; }).sort(function(a,b){ return a.o-b.o||a.i-b.i; }).map(function(x){ return x.r; }); invDefaults(); invRender(); invSum(); inv2Dup(); }
 function prxAi(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value;
   if(!S.pdf&&!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; }
@@ -4371,8 +4371,7 @@ function prxAi(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S
 function prxFile(f){ var S=ST.INV; if(!f||!S) return; var nm=String(f.name||'файл'), low=nm.toLowerCase();
   if(f.size>8*1024*1024){ toast('Файл завеликий (до 8 МБ).', true); return; }
   var done=function(){ S.fileName=nm; invRender(); };
-  if(/\.pdf$/.test(low)||f.type==='application/pdf'){ if(f.size>420*1024){ toast('PDF завеликий для Claude (до ~400 КБ). Скопіюйте текст із PDF і вставте його.', true); return; }
-    var rd=new FileReader(); rd.onload=function(){ S.pdf=String(rd.result).replace(/^data:[^,]*,/,''); S.text=''; done(); }; rd.onerror=function(){ toast('Не вдалося прочитати файл.', true); }; rd.readAsDataURL(f); return; }
+  if(/\.pdf$/.test(low)||f.type==='application/pdf'){ pdfFile(f, done); return; }
   if(/\.(xlsx|xlsm)$/.test(low)){ loadXL().then(function(){ return f.arrayBuffer(); }).then(function(buf){ var wb=new window.ExcelJS.Workbook(); return wb.xlsx.load(buf).then(function(){ var out=[];
       wb.worksheets.forEach(function(ws){ if(wb.worksheets.length>1) out.push('## Аркуш: '+ws.name); ws.eachRow({includeEmpty:false}, function(row){ var cells=[]; row.eachCell({includeEmpty:true}, function(c, col){ cells[col-1]=cellText(c).replace(/[\t\r\n]+/g,' ').trim(); }); var line=cells.join('\t').replace(/\t+$/,''); if(line.replace(/\t/g,'').trim()) out.push(line); }); });
       S.pdf=''; S.text=out.join('\n'); done(); }); }).catch(function(e){ toast('Не вдалося прочитати Excel: '+(e&&e.message||e), true); }); return; }
@@ -6040,9 +6039,12 @@ document.addEventListener('input', function(ev){ var t=ev.target; if(!t||t.id!==
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN=[
+ {id:'inv3', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: PDF і Excel розбираються безкоштовно',
+  w:'Додайте PDF чи Excel постачальника і натисніть «Розібрати». Усе рахує сам браузер: файл нікуди не надсилається, ключ і оплата не потрібні. Постачальника, мікси («80 шт на мікс 512110») і категорію нових сортів програма підставляє сама. Скан або фото прочитати не може — потрібен звичайний PDF чи Excel.',
+  q:['«Прихід» → що за файл → «Вибрати файл» (PDF або Excel).','«Розібрати» → звірте кількість рядків і суму штук із документом.','Для тесту закрийте вікно без запису.']},
  {id:'inv2', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: спершу ціна, потім кількість',
   w:'У таблиці перевірки ціна тепер стоїть перед кількістю, і так само програма читає рядок «сорт, ціна, кількість». Коротку назву з рахунку вона сама знаходить у «Розподілі» цього постачальника. Якщо таке замовлення вже записане — попередить і не дасть випадково додати вдруге.',
-  q:['«Прихід» → «Замовлення постачальнику» → вставте рядки → «Розібрати без Claude».','Перевірте ціну й кількість; якщо навпаки — «⇄ Поміняти ціну й кількість».','Верхня галочка в таблиці — вибрати чи зняти всі рядки.','Для тесту закрийте вікно без запису.']},
+  q:['«Прихід» → «Замовлення постачальнику» → вставте рядки → «Розібрати».','Перевірте ціну й кількість; якщо навпаки — «⇄ Поміняти ціну й кількість».','Верхня галочка в таблиці — вибрати чи зняти всі рядки.','Для тесту закрийте вікно без запису.']},
  {id:'rord', r:'tzs', t:'[data-nzv="rord"]', m:'[data-nzv="rord"]', v:'wn-rord', h:'Дозамовлення — одразу в «Розподілі»',
   w:'«Записати: надіслано постачальнику» додає кількість у «Замовили (хотіли)» рядка цього постачальника, а сорт стає «Дозамовлено N — чекає підтвердження». Постачальник підтвердив («Прихід» → «Підтвердження») — сорт «Підтверджено N — розподілити»: розподіліть (OPT, DUTCH, Florium) і «Зберегти», позначка зникне. Florium і OPT програма сама не змінює.',
   q:['Фільтр «Замовили, не розподілили» → сорт → праворуч блок «Дозамовлено…».','«Дозамовити» → постачальник → «Раніше надіслано»: у старих — «Дописати в «Замовили (хотіли)»».','Після підтвердження: «Підтверджено N — розподілити» → змініть OPT чи DUTCH → «Зберегти».','У Grow: «Замовили (хотіли)» рядка, вкладка «Дозамовлення постачальникам».']},
@@ -6066,7 +6068,7 @@ var WN=[
   q:['«⇄ Підміни» → оригінал, заміна (назва або артикул), скільки штук чи весь сорт.','«Записати підміну» → «Так».','У рядку сорту — позначка «⇄»; скасувати — у тому ж вікні.']},
  {id:'inv', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: замовлення чи підтвердження',
   w:'Спершу виберіть, що за файл: «Замовлення постачальнику» → «Замовили (хотіли)», «Підтвердження від постачальника» → «Підтвердили». Той самий сорт у того самого постачальника додається до його рядка, а не новим рядком. Інша ціна — у «Ціна за 1000» через слеш (84/90), у «Примітці» — скільки по якій ціні.',
-  q:['«Прихід» → «Розібрати» без вибору типу не піде — так і має бути.','Виберіть тип і постачальника, вставте текст → «Розібрати без Claude».','Зелені рядки — «додасться +N до його рядка».','Записуйте лише справжній файл — для тесту «Закрити».']},
+  q:['«Прихід» → «Розібрати» без вибору типу не піде — так і має бути.','Виберіть тип і постачальника, вставте текст → «Розібрати».','Зелені рядки — «додасться +N до його рядка».','Записуйте лише справжній файл — для тесту «Закрити».']},
  {id:'mix', r:'tzm', t:'[data-nzmsplit]', alt:'.nzmxi', m:'[data-nzmsplit]', v:'wn-mix', h:'Мікси: змінити склад посеред черги',
   w:'Частину нафасували, а сорт закінчився чи додали інший: вкажіть, скільки упаковок уже нафасовано, — решта піде новою чергою з новим складом. «Всі мікси» і «Мікси» в «Розподілі» перераховуються.',
   q:['«Мікси» → виберіть мікс зі складом.','«Змінити склад посеред черги» → «Нафасовано з черги… уп.».','Подивіться «Що зміниться після збереження»; для тесту — «Скинути».']}];
@@ -6248,6 +6250,30 @@ function inv2Click(t){ var a;
   if(t.hasAttribute('data-inv2new')){ var S=ST.INV; S.isNew=true; S.rows.forEach(function(r){ r.dup=''; r.touched=false; }); invDefaults(); inv2Draw(); inv2Ban(); return true; }
   if((a=t.getAttribute('data-inv2grow'))){ ST.INV.dupNo=a; ST.RO=null; rdGrowOld(a); return true; }
   return false; }
+
+/* ===== «Прихід» безкоштовно (23.12.2026): PDF читає сам браузер (pdf.js лежить поруч із сайтом), файл нікуди не надсилається ===== */
+var INVAI=false;   /* true — показати кнопку «Розібрати з Claude» (платно, потрібен ключ ANTHROPIC_KEY у скрипті) */
+var PDFL=null;
+function pdfLib(){ if(!PDFL) PDFL=import('./pdf.min.mjs').then(function(m){ m.GlobalWorkerOptions.workerSrc='pdf.worker.min.mjs'; return m; }).catch(function(e){ PDFL=null; throw new Error('Не вдалося завантажити модуль PDF — перевірте інтернет і спробуйте ще раз.'); }); return PDFL; }
+/* текст PDF рядками, як на сторінці: частини одного рядка — зліва направо, великий проміжок між колонками — два пробіли */
+function pdfText(buf){ return pdfLib().then(function(lib){ return lib.getDocument({data:new Uint8Array(buf)}).promise.then(function(doc){ var out=[], p=Promise.resolve();
+  var one=function(n){ return doc.getPage(n).then(function(pg){ var vp=pg.getViewport({scale:1}); return pg.getTextContent().then(function(tc){ var it=[];
+      tc.items.forEach(function(x){ if(!x.str||!x.str.trim()) return; var m=lib.Util.transform(vp.transform, x.transform), h=Math.hypot(m[2],m[3])||10; it.push({s:x.str, x:m[4], y:m[5], w:x.width, h:h}); });
+      it.sort(function(a,b){ return a.y-b.y||a.x-b.x; }); var L=[];
+      it.forEach(function(x){ var l=L[L.length-1]; if(l&&Math.abs(l.y-x.y)<=Math.min(l.h,x.h)*0.45) l.a.push(x); else L.push({y:x.y, h:x.h, a:[x]}); });
+      L.forEach(function(l){ var s='', end=null; l.a.sort(function(a,b){ return a.x-b.x; }).forEach(function(x){ if(end!=null){ var g=x.x-end; s+=g>x.h*0.9?'  ':g>x.h*0.12&&!/\s$/.test(s)&&!/^\s/.test(x.s)?' ':''; } s+=x.s; end=x.x+x.w; }); if(s.trim()) out.push(s.replace(/\s+$/,'')); }); }); }); };
+  for(var i=1;i<=Math.min(doc.numPages,60);i++) (function(n){ p=p.then(function(){ return one(n); }); })(i);
+  return p.then(function(){ return out.join('\n'); }); }); }); }
+function pdfFile(f, done){ var S=ST.INV, el=$('invfname'); if(el) el.textContent='Читаю PDF…';
+  f.arrayBuffer().then(pdfText).then(function(t){ if(ST.INV!==S) return; if(t.replace(/\s/g,'').length<30){ if(el) el.textContent='файл не вибрано'; toast('Це скан або фото: тексту всередині PDF немає. Попросіть у постачальника звичайний PDF чи Excel або вставте текст.', true); return; } S.pdf=''; S.text=t.slice(0,250000); done(); })
+   .catch(function(e){ if(el) el.textContent='файл не вибрано'; toast(e&&e.name==='PasswordException'?'PDF захищено паролем — збережіть його без пароля.':'Не вдалося прочитати PDF: '+(e&&e.message||e), true); }); }
+/* те, що можна доповнити без Claude: постачальник із тексту, мікси («80 шт на мікс 512110»), категорія нових сортів */
+function inv3Sup(){ var S=ST.INV; if(S.sup.trim()) return; var t=' '+(S.fileName+'\n'+S.text).toLowerCase()+' '; var L=nzSupList().filter(function(n){ var x=String(n).toLowerCase(); return x.length>3&&t.indexOf(x)>=0; }).sort(function(a,b){ return b.length-a.length; }); if(L.length) S.sup=L[0]; }
+function inv3Fill(){ var S=ST.INV, R=ST.GV.R, ua=supUA(S.sup), G={};
+  if(!ua&&R.cat>=0) ST.GV.rows.forEach(function(x){ var c=String(x[R.cat+1]||'').trim(); if(!c||c==='Тільки сайт') return; String(x[R.name+1]||'').replace(/^'/,'').trim().toLowerCase().split(/\s+/).forEach(function(g,i){ if(i&&g.length<5) return; (G[g]=G[g]||{})[c]=(G[g][c]||0)+(i?1:100); }); });   /* рід важить більше за інші слова; «Roselily» → Лілії */
+  S.rows.forEach(function(r){ var m, re=/(\d[\d ]*)\s*шт\.?\s*на\s*мікс\s*(\d{6})/gi, sum=0, nt=[]; while((m=re.exec(String(r.raw||'')))){ var n=+m[1].replace(/\s/g,''); if(n>0){ sum+=n; nt.push(n+' шт на мікс '+m[2]); } }
+    if(sum&&sum<=+r.q&&!r.mix){ r.mix=sum; if(!r.note) r.note=nt.join(', '); }
+    if(!r.cat&&S.sup.trim()&&invStatus(r).st==='new'){ if(ua) r.cat='Тільки сайт'; else { var c=G[String(r.name).trim().split(/\s+/)[0].toLowerCase()]; r.cat=c?Object.keys(c).sort(function(a,b){ return c[b]-c[a]; })[0]:''; } } }); }
 
 function stkByKey(k){ return ST.G&&ST.G.groups.filter(function(g){ return g.ky===k; })[0]; }
 function stkModal(k){
