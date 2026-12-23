@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-82+fcAbU+VS4u6wDRY8GsnedVGKZSePoCI5pQb5+yko='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1AI+pdLILBvosEaPVYIfxGEcUkOjZLP8ZxlCILHaDr0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -942,6 +942,10 @@ body.nzdrag,body.nzdrag *{cursor:col-resize!important;user-select:none!important
 #verbar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9990;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:#FFF4D6;border:2px solid #E0A100;border-radius:14px;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:15px;color:#3A2C00}
 
 #dropov{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(23,40,30,.45);pointer-events:none}#dropov[hidden]{display:none}#dropov>div{display:flex;flex-direction:column;gap:6px;align-items:center;padding:34px 48px;border:2px dashed var(--green,#1F7A3D);border-radius:20px;background:#E8F5EC;text-align:center}#dropov b{font-size:19px}#dropov span{font-size:14px;color:var(--muted)}
+
+.invcols{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#F4F7F2;font-size:13.5px}.invcols label{display:flex;gap:6px;align-items:center}.invcols select{max-width:190px;padding:5px 8px}.invcols.warn{background:#FDF3E7;border:1px solid #F1D3A8}.invcols.warn b{flex:1 1 100%}
+
+.invask{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:start}.invask section{border:1px solid var(--line2);border-radius:14px;padding:14px 16px}.invask h4{margin:0 0 8px;font-size:15.5px}.invask ol{margin:0 0 10px 20px;padding:0;display:grid;gap:8px;font-size:14px}@media(max-width:800px){.invask{grid-template-columns:1fr}}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -4276,7 +4280,7 @@ function invLine(raw, noMerge){ var s=String(raw).replace(/\u00a0/g,' ').replace
   var G=invPQ(sq, hp, hq); if(G&&G.q<1e6) return {t:'item', name:name, size:z.size, q:G.q, p:G.p, per:0, how:G.sure?'mark':'guess'};
   if(!sq.length&&lead!=null&&lead>=1&&lead<1e6) return {t:'item', name:name, size:z.size, q:lead, p:'', per:0, how:'guess'};
   return {t:'bad'}; }
-function invParse(text){ var L=String(text||'').replace(/\r/g,'').split('\n'), tsv=L.filter(function(l){ return l.indexOf('\t')>=0; }).length>=Math.max(2,L.filter(function(l){ return l.trim(); }).length/2);
+function invParseLines(text){ var L=String(text||'').replace(/\r/g,'').split('\n'), tsv=L.filter(function(l){ return l.indexOf('\t')>=0; }).length>=Math.max(2,L.filter(function(l){ return l.trim(); }).length/2);
   var rows=[], bad=[], head='', hdr=null;
   L.forEach(function(raw){ var line=raw;
     if(tsv&&raw.indexOf('\t')>=0){ var cells=raw.split('\t').map(function(c){ return c.trim(); });
@@ -4294,7 +4298,7 @@ function invParse(text){ var L=String(text||'').replace(/\r/g,'').split('\n'), t
   var ns=rows.filter(function(r){ return r.how==='sum'; }).length;
   if(ns>=5&&ns>=rows.length*0.7){ rows=rows.filter(function(r){ if(r.how==='guess'){ bad.push(r.raw); return false; } return true; }); }
   bad=bad.map(function(b){ return String(b).replace(/\s+/g,' ').trim(); }).filter(function(b){ return b&&b.length<140&&/\d/.test(b)&&INVLET.test(b)&&!/IBAN|BTW|VAT|K\.v\.K|www\.|@|•|Order number|Date\b|ЄДРПОУ|Телефон|Адреса|ІПН|р\/р/i.test(b); });
-  return {rows:rows, bad:bad, list:!!(hdr&&hdr.list), noq:hdr&&hdr.noq||0}; }
+  return {rows:rows, bad:bad, list:!!(hdr&&hdr.list), noq:hdr&&hdr.noq||0, hdr:hdr}; }
 function invNorm(x){ return String(x==null?'':x).replace(/^'/,'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9а-яіїєґ]/g,''); }
 /* розмір для порівняння: Grow сам перетворив «2-3» на 02.03.2026, а «10/12» на 10.12.2026 — повертаємо «2-3» / «10-12» */
 function invSz(x){ var z=String(x==null?'':x).replace(/^'/,'').toLowerCase().replace(/[\s\u00a0]/g,''), m=z.match(/^(\d{1,2})\.(\d{1,2})\.20\d{2}$/); if(m) z=(+m[1])+'-'+(+m[2]); return z.replace(/\//g,'-').replace(/,/g,'.').replace(/l$/,'л'); }
@@ -4310,13 +4314,58 @@ function invSimilar(name, size, list){ var n=invNorm(name), z=invSz(size), W=inv
     var lastHit=last.length>=5&&xw.some(function(v){ return near(last,v); });
     var ok=d<=mx||(n.length>=6&&x.n.length>=6&&(n.indexOf(x.n)>=0||x.n.indexOf(n)>=0))||(lastHit&&(last.length>=7||ov>=Math.min(2,W.length)));
     var sc=ov*100-Math.min(d,99); if(ok&&sc>bs){ bs=sc; best=x; } }); return best; }
+/* ===== бланк-прайс із колонкою замовлення (23.12.2026, 14:50): постачальник надсилає весь прайс, а замовлення — цифри в колонці «Order».
+   Беремо лише рядки, де кількість вписана. Рід — заголовок розділу; «–» — той самий вид, що вище; порожня назва — той самий сорт іншого розміру. */
+var INVCOL={n:/^(?:назва|сорт|найменування|товар|cultivar|variety|vari[eë]teit|naam|name|product|artikel(?:naam|omschrijving)?$|omschrijving|description|sorte|bezeichnung)/i,
+  s:/^(?:розмір|size|maat|sifting|ziftmaat|калібр|calib|gr[öo](?:ß|ss)e)/i, p:/^(?:ціна|price|prijs|preis|цена)/i,
+  q:/^(?:order(?:ed)?(?: (?:qty|quantity|aantal))?|bestel(?:ling|d|aantal)?|besteld aantal|aantal(?: stuks)?|quantity|qty\.?|menge|замовл\S*|кільк\S*|к-?с?ть)(?:[ ,(]+(?:шт|pcs|stuks?|bulbs|pieces)\.?\)?)?$/i};
+function invColOf(cells){ var H={n:null,s:null,p:null,q:null}; cells.forEach(function(c,i){ c=String(c||'').trim(); if(!c||c.length>40) return; ['n','s','p','q'].some(function(k){ if(H[k]==null&&INVCOL[k].test(c)){ H[k]=i; return true; } }); }); return H; }
+function invColName(i){ var s=''; i++; while(i>0){ s=String.fromCharCode(65+(i-1)%26)+s; i=Math.floor((i-1)/26); } return s; }
+function invClean(x){ return String(x==null?'':x).replace(/[\u2000-\u200b\u202f\u00a0]/g,' ').replace(/[®™©"‘’‚‛“”`´]/g,'').replace(/(^|\s)'|'(?=\s|$|\))/g,'$1').replace(/\s+/g,' ').trim(); }
+function invSizeN(z){ z=String(z==null?'':z).replace(/\s+/g,'').replace(/^(\d+(?:[.,]\d+)?)\/?(?:op|up|en\+|plus)$/i,'$1/+'); return z; }
+var INVDESC=/^(?:species|bal|cactus|decorati\S*|enkel\S*|dubbel\S*|single|double|mignon|pompon|topmix|halskraag|orchidee|pioen\S*|anemoon\S*|voorheen|groot\S*|klein\S*|type|vaste|small|large|mixtures?|meng\S*|in|en|of|op|and|with|met)$/i;
+/* gen(слово) — чи є такий рід у «Розподілі» */
+function invForm(M, H, hi, gen){ var G='', B='', N='', LS='', rows=[], skip=0, ref=/^\s*(?:zie|see|siehe|див)\b/i, dash=/^\s*[–—-]+(?:\s|$)/;
+  var join=function(){ return Array.prototype.filter.call(arguments,function(x){ return x; }).join(' ').replace(/\s+/g,' ').trim(); };
+  for(var i=hi+1;i<M.length;i++){ var c=M[i], raw=String(c[H.n]==null?'':c[H.n]), nm=raw.trim(), sz=H.s==null?'':String(c[H.s]||'').trim(), pt=H.p==null?'':String(c[H.p]||'').trim(), p=pt?invNum(pt):NaN, qt=String(c[H.q]||'').trim(), q=qt?invNum(qt):NaN; if(!INVLET.test(nm)&&!dash.test(nm)) nm='';
+    var note=''; for(var k=H.q+1;k<c.length&&k<=H.q+3;k++){ var t=String(c[k]||'').trim(); if(t){ note=t; break; } }
+    var has=!!(sz||pt||q>0);
+    if(nm&&!has){ if(c.some(function(x,j){ return j!==H.n&&ref.test(String(x||'')); })) continue;   /* «див. інший рід» */
+      if(dash.test(nm)){ N=join(G,B,invClean(nm.replace(dash,''))); LS=''; continue; }
+      var hd=invClean(nm.replace(/\([^)]*\)/g,' ').split(/,| - /)[0]).replace(/[:.]$/,''), w=hd.split(' ');
+      if(!hd||hd.length>45||/\d|[=!{}]/.test(hd)||w.length>5) continue;
+      if(/^[A-ZА-ЯІЇЄҐ]/.test(w[0])){ var one=w.length===1&&w[0].length>=4&&!/(?:bloemig|bollig|lelies|flowering)$/i.test(w[0])&&!INVDESC.test(w[0]);
+        if((gen&&gen(w[0].toLowerCase()))||one){ G=w[0]; if(w[1]&&/^[a-z]{4,}$/.test(w[1])&&!INVDESC.test(w[1])) G+=' '+w[1]; B=''; } else B=''; }
+      else if(/^species$/i.test(w[0])) B=''; else B=w[0];   /* «crocosmiiflora, …», «enkelbloemig» */
+      N=join(G,B); LS=''; continue; }
+    if(nm){ var cl=invClean(nm.replace(dash,'')); LS='';
+      if(dash.test(nm)) N=join(G,B,cl); else { N=join(G,cl); var qi=nm.search(/[‘’'“”"]/); B=qi===0?'':qi>0?invClean(nm.slice(0,qi)):/^[a-z]/.test(cl)?cl.split(' ')[0]:''; }
+      if(G&&cl.toLowerCase().indexOf(G.split(' ')[0].toLowerCase()+' ')===0) N=cl; }
+    if(sz) LS=sz; else if(!qt&&/^\d{1,2}\/(?:\d{1,2}|op|up|\+)$/.test(note)) LS=note;
+    if(q>=1&&q===Math.round(q)&&q<1e7&&INVLET.test(N)) rows.push({name:join(N, INVLET.test(note)&&note.length<=30?invClean(note):''), size:invSizeN(sz||LS), q:q, p:isNaN(p)?'':p, how:'form', raw:c.filter(function(x){ return x; }).join(' · ')});
+    else if(has) skip++; }
+  return {rows:rows, skip:skip}; }
+function invParse(text, o){ o=o||{}; var L=String(text||'').replace(/\r/g,'').split('\n'), T=L.filter(function(l){ return l.indexOf('\t')>=0; }), nz=L.filter(function(l){ return l.trim(); }).length;
+  if(T.length<Math.max(2,nz/2)) return invParseLines(text);
+  var M=L.map(function(l){ return l.split('\t').map(function(c){ return c.trim(); }); }), W=M.reduce(function(a,c){ return Math.max(a,c.length); },0), H=null, hi=-1, old=false;
+  for(var i=0;i<Math.min(M.length,60);i++){ var h=invColOf(M[i]); if(h.n!=null&&h.q!=null&&(h.s!=null||h.p!=null)){ H=h; hi=i; old=M[i].some(function(c){ return /назва|сорт|найменування|cultivar|name|product|товар/i.test(c); }); break; } }
+  var lab=[]; for(var j=0;j<W;j++){ var t=hi>=0?M[hi][j]:''; if(!t) for(var k=Math.max(hi,0);k<M.length&&!t;k++) t=M[k][j]||''; if(t) lab.push([j, invColName(j)+' · '+(hi>=0&&M[hi][j]?'':'напр. ')+String(t).slice(0,24)]); }
+  if(o.cols&&o.cols.n!=null&&o.cols.q!=null){ var R1=invForm(M, o.cols, hi, o.gen); return {rows:R1.rows, bad:[], list:false, noq:R1.skip, form:1, cols:o.cols, labels:lab}; }
+  if(H){ var bl=0, ds=0, all=0, od=0; M.slice(hi+1).forEach(function(c){ var has=(H.s!=null&&c[H.s])||(H.p!=null&&c[H.p]), n=String(c[H.n]||'').trim(); if(!has) return; all++; if(!n) bl++; else if(/^[–—-]+\s/.test(n)) ds++; if(invNum(c[H.q]||'')>0) od++; });
+    if(!old||bl+ds>=5||(all>=60&&od<all*0.5)){ var R=invForm(M, H, hi, o.gen); if(R.rows.length||!old) return {rows:R.rows, bad:[], list:!R.rows.length, noq:R.skip, form:1, cols:H, labels:lab}; } }
+  var res=invParseLines(text), g=res.rows.filter(function(r){ return r.how==='guess'; }).length; res.labels=lab; res.cols=res.hdr&&res.hdr.n!=null?{n:res.hdr.n,s:res.hdr.s,p:res.hdr.p,q:res.hdr.q}:H||{};
+  var pc=null; for(var u=0;u<Math.min(M.length,60)&&!pc;u++){ var hh=invColOf(M[u]); if(hh.n!=null&&hh.p!=null) pc=hh; }
+  if(!H&&pc&&!res.list&&(!res.hdr||res.hdr.q==null)&&res.rows.length){ res.unsure=res.rows.length; res.rows=[]; res.bad=[]; res.cols=pc; return res; }   /* шапка є, а колонки кількості немає — це прайс або колонка названа незвично */
+  if(!res.list&&res.rows.length>=100&&(!res.hdr||res.hdr.q==null)&&g>=res.rows.length*0.5){ res.unsure=res.rows.length; res.rows=[]; res.bad=[]; }   /* великий прайс без зрозумілої колонки кількості — не вгадуємо */
+  return res; }
 /*}INVPARSE*/
 function invIndex(){ var R=ST.GV.R, ix={by:{}, nm:{}, bs:{}, cats:{}, sups:{}}; ST.GV.rows.forEach(function(r){ var nm=R.name<0?'':String(r[R.name+1]==null?'':r[R.name+1]).replace(/^'/,''), sz=R.size<0?'':String(r[R.size+1]==null?'':r[R.size+1]).replace(/^'/,''), sp=roSupOf(r), k=invKey(nm,sz);
     (ix.by[k]=ix.by[k]||[]).push({sup:sp, nm:nm, sz:sz, conf:R.conf<0?0:gN(r[R.conf+1]), ord:R.ord<0?0:gN(r[R.ord+1])}); (ix.bs[supKeyA(sp)]=ix.bs[supKeyA(sp)]||[]).push({nm:nm, sz:sz, n:invNorm(nm), szn:invSz(sz), conf:R.conf<0?0:gN(r[R.conf+1]), ord:R.ord<0?0:gN(r[R.ord+1])}); (ix.nm[invNorm(nm)]=ix.nm[invNorm(nm)]||[]).push({sup:sp, sz:sz});
     var c=R.cat<0?'':String(r[R.cat+1]==null?'':r[R.cat+1]).trim(); if(c) ix.cats[c]=(ix.cats[c]||0)+1; if(sp) ix.sups[sp]=(ix.sups[sp]||0)+1; }); return ix; }
 function invStatus(r){ if(r.twin) return {st:'similar', t:'УВАГА: у документі двічі «'+r.name+'» з різною ціною; ціна '+r.p+' у «Розподілі» — в «'+r.twin.nm+'»'}; var S=ST.INV, ix=S.ix, sup=S.sup.trim(), k=invKey(r.name,r.size), same=(ix.by[k]||[]), mine=same.filter(function(x){ return supSame(x.sup, sup); })[0];
-  if(sup&&mine){ var qq=+String(r.q).replace(/\D/g,'')||0; var ko=S.kind==='order', w0=ko?mine.ord:mine.conf; return {st:'plus', t:'є в «Розподілі» від цього постачальника — додасться +'+int(qq)+' шт до його рядка'+(S.kind?' ('+(ko?'замовили':'підтвердили')+' '+int(w0)+' → '+int(w0+qq)+')':'')+(r.dup?(r.dup==='так само'?' · стільки вже й стоїть у рядку':' · вже записане: '+r.dup):S.kind?rdInvNote(ko, mine, qq):'')+(r.two?' · УВАГА: у документі двічі ця назва з різною ціною — перевірте':'')}; }
-  var sim=sup?invSimilar(r.name, r.size, ix.bs[supKeyA(sup)]):null; if(sim) return {st:'similar', t:'схоже на «'+sim.nm+'» '};
+  if(sup&&mine){ var qq=+String(r.q).replace(/\D/g,'')||0; var ko=S.kind==='order', w0=ko?mine.ord:mine.conf; if(!r.on&&(r.dup==='так само'||r.dup==='інша кількість')) return {st:'plus', t:r.dup==='так само'?'вже записано: у рядку стоїть стільки ж, '+int(w0)+' шт':'вже записано, але кількість інша: у рядку '+int(w0)+', у файлі '+int(qq)}; return {st:'plus', t:'є в «Розподілі» від цього постачальника — додасться +'+int(qq)+' шт до його рядка'+(S.kind?' ('+(ko?'замовили':'підтвердили')+' '+int(w0)+' → '+int(w0+qq)+')':'')+(r.dup?(r.dup==='так само'?' · стільки вже й стоїть у рядку':r.dup==='інша кількість'?' · файл уже записаний, у рядку інша кількість':' · вже записане: '+r.dup):S.kind?rdInvNote(ko, mine, qq):'')+(r.two?' · УВАГА: у документі двічі ця назва з різною ціною — перевірте':'')}; }
+  if(sup&&r.near) return {st:'similar', t:'схоже на «'+r.near.nm+'»'+(r.near.sz?' '+r.near.sz:'')+' '};
+  var sim=sup&&!r.src?invSimilar(r.name, r.size, ix.bs[supKeyA(sup)]):null; if(sim) return {st:'similar', t:'схоже на «'+sim.nm+'» '};
   if(same.length) return {st:'other', t:'новий для «'+(sup||'?')+'»; такий сорт є в «'+same[0].sup+'»'};
   var nm=(ix.nm[invNorm(r.name)]||[]).filter(function(x){ return supSame(x.sup, sup); })[0]; if(sup&&nm) return {st:'size', t:'новий розмір; у «Розподілі» є '+(nm.sz||'без розміру')};
   if(!String(r.name).trim()) return {st:'bad', t:'немає назви'};
@@ -4332,17 +4381,18 @@ function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(functi
     '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label></div>';
   if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow"><button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
   if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
+  if(S.step==='ask') return inv4AskHtml();
   if(S.step==='paste') return '<h3>Прихід від постачальника</h3><p class="sub" style="margin:0 0 8px">Додайте файл постачальника (PDF, Excel, CSV) або вставте текст рахунку. Натисніть «Розібрати» — кабінет знайде сорти, розміри, ціни й кількості і порівняє з «Розподілом». Файл нікуди не надсилається. Нічого не записується, поки не перевірите і не натиснете «Записати».</p>'+dl+top+
     '<label class="drop" id="invdrop" for="invfile" style="margin:0 0 8px;padding:20px 16px"><input type="file" id="invfile" accept=".pdf,.xlsx,.xlsm,.csv,.txt,.tsv,application/pdf,text/plain,text/csv"><b id="invfname">'+(S.fileName?'Файл: '+esc(S.fileName):'Перетягніть сюди файл постачальника')+'</b><span>'+(S.fileName?'перетягніть інший або натисніть, щоб замінити':'або натисніть, щоб вибрати: PDF, Excel (.xlsx), CSV — до 8 МБ')+'</span></label>'+(S.fileName?'<div class="mrow" style="justify-content:flex-start;margin:0 0 8px"><button type="button" class="btn sm ghost" data-invfclear="1">Прибрати файл</button></div>':'')+
     (S.pdf?'':'<textarea class="inp" id="invtext" placeholder="…або вставте сюди текст рахунку (Ctrl+V)" style="width:100%;min-height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px">'+esc(S.text)+'</textarea>')+
-    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+(INVAI?'<button type="button" class="btn ghost" data-invai="1">Розібрати з Claude</button>':'')+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
-  return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+
+    '<div class="mrow"><span class="sub" style="margin-right:auto"></span><button type="button" class="btn ghost" data-m="close">Закрити</button>'+'<button type="button" class="btn ghost" data-invask="1">Розібрати з Claude</button>'+'<button type="button" class="btn" data-invparse="1">Розібрати</button></div>';
+  return '<h3>Прихід від постачальника — перевірте</h3>'+dl+top+inv4Cols()+
     '<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Категорія для нових <input class="inp" id="invcat" list="invcats" maxlength="60" autocomplete="off" value="'+esc(S.cat)+'" placeholder="напр. Інше" style="width:200px"></label><button type="button" class="btn sm ghost" data-invcatall="1">Поставити всім без категорії</button><button type="button" class="btn sm ghost" data-invadd="1">+ Рядок вручну</button><button type="button" class="btn sm ghost" data-inv2swap="1" title="Якщо в усіх рядках ціна стоїть замість кількості">⇄ Поміняти ціну й кількість</button><span class="sub" id="invsum" style="margin-left:auto"></span></div>'+
     (S.warn&&S.warn.length?'<div style="background:#FDF3E7;border:1px solid #F1D3A8;border-radius:12px;padding:8px 12px;margin:0 0 8px;font-size:13px"><b>Claude звертає увагу:</b><ul style="margin:4px 0 0 18px;padding:0">'+S.warn.slice(0,12).map(function(w){ return '<li>'+esc(w)+'</li>'; }).join('')+'</ul></div>':'')+
     '<div id="invdup"></div><div id="invbody">'+invBody()+'</div>'+
     (S.noq?'<p class="sub" style="margin:8px 0 0">Без кількості (не замовляли) — пропущено: '+int(S.noq)+'</p>':'')+
     (S.bad.length?'<details style="margin-top:8px"><summary>Не розібрано: '+plural(S.bad.length,'рядок','рядки','рядків')+' (перевірте — може, там товар; тоді «+ Рядок вручну»)</summary><pre class="sub" style="white-space:pre-wrap;max-height:160px;overflow:auto">'+esc(S.bad.slice(0,200).join('\n'))+'</pre></details>':'')+
-    '<div class="mrow"><button type="button" class="btn ghost" data-invback="1">Назад до тексту</button><button type="button" class="btn ghost" data-m="close">Закрити</button><button type="button" class="btn" data-invsend="1">Записати в «Розподіл»</button></div>'; }
+    '<div class="mrow"><button type="button" class="btn ghost" data-invback="1">Назад до тексту</button><button type="button" class="btn ghost" data-invask="1">Не те? Розібрати з Claude</button><button type="button" class="btn ghost" data-m="close">Закрити</button><button type="button" class="btn" data-invsend="1">Записати в «Розподіл»</button></div>'; }
 function invBody(){ var S=ST.INV; if(!S.rows.length) return '<p class="sub">Не знайшов жодного рядка з товаром. Поверніться до тексту і перевірте, що скопійовано рядки з назвами й кількостями, або додайте рядок вручну.</p>';
   var cls={have:'inv-have', plus:'inv-plus', similar:'inv-warn', other:'inv-warn', size:'inv-warn', bad:'inv-bad', new:''};
   return '<div class="scroll" style="max-height:52vh"><table class="gtab tt-no rot"><thead><tr><th><input type="checkbox" id="invall" aria-label="Вибрати всі рядки" title="Вибрати всі / зняти всі"></th><th>Сорт</th><th>Розмір</th><th class="num">'+(supUA(S.sup)?'Ціна, грн за 1 шт':'Ціна (як у рахунку)')+'</th><th class="num">Кількість, шт</th><th>Категорія</th><th>Арт. Флоріум</th><th>Примітка</th><th>Що з ним</th><th></th></tr></thead><tbody>'+
@@ -4359,23 +4409,23 @@ function invBody(){ var S=ST.INV; if(!S.rows.length) return '<p class="sub">Не
 function invPicked(){ return ST.INV.rows.filter(function(r){ return r.on&&invStatus(r).st!=='have'; }); }
 function invSum(){ var S=ST.INV, e=$('invsum'); if(!e) return; var c={have:0,new:0,warn:0}; S.rows.forEach(function(r){ var st=invStatus(r).st; if(st==='have'||st==='plus') c.have++; else if(st==='other'||st==='size'||st==='similar') c.warn++; else c.new++; });
   inv2Head(); var P=invPicked(); e.textContent='Рядків: '+S.rows.length+' · додасться до наявних: '+c.have+' · нових: '+(c.new+c.warn)+(c.warn?' (перевірте '+c.warn+')':'')+' · до запису: '+P.length+' сорт., '+int(P.reduce(function(t,r){ return t+(+String(r.q).replace(/\D/g,'')||0); },0))+' шт'; }
-function invParseNow(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; if(!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; } inv3Sup(); var res=invParse(S.text);
+function invParseNow(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; if(!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; } inv3Sup(); var res=invParse(S.text,{cols:S.cols, gen:inv4Gen()}); S.labels=res.labels||null; S.fcols=res.cols||null; S.form=!!res.form; S.unsure=res.unsure||0; S.l4=null; S.supAuto=0;
   if(res.list&&!res.rows.length){ toast('Це прайс, а не замовлення: колонки «Кількість» (скільки замовили) немає, є лише кількість в упаковці чи ящику. У «Розподіл» прайс не записуємо.', true); return; }
   S.noq=res.noq;
-  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true}; }); S.bad=res.bad; S.step='review'; S.isNew=false; S.dups=null; inv2Fix(); inv3Fill();
+  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true, src:r.how==='form'?{name:r.name,size:r.size}:null}; }); S.bad=res.bad; inv4Sup(); S.step='review'; S.isNew=false; S.dups=null; inv2Fix(); inv3Fill();
   var ord={new:0, size:1, other:1, similar:2, bad:3, have:4}; S.rows=S.rows.map(function(r,i){ return {r:r, i:i, o:ord[invStatus(r).st]}; }).sort(function(a,b){ return a.o-b.o||a.i-b.i; }).map(function(x){ return x.r; }); invDefaults(); invRender(); invSum(); inv2Dup(); }
 function prxAi(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value;
   if(!S.pdf&&!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; }
   S.step='wait'; invRender();
-  api('m.ai.inv',{supplier:S.sup, doc:S.doc, text:S.pdf?'':S.text, pdf:S.pdf||'', fileName:S.fileName||''}).then(function(j){
+  api('m.ai.inv',{supplier:S.sup, doc:S.doc, text:S.pdf?'':inv4AiText(), pdf:S.pdf||'', fileName:S.fileName||''}).then(function(j){
     if(ST.INV!==S) return; if(!S.sup&&j.supplier) S.sup=j.supplier;
-    S.rows=(j.rows||[]).map(function(r){ return {name:r.name, size:r.size, sizeF:r.sizeF, q:r.qty, p:r.price===''||r.price==null?'':r.price, per:0, how:'ai', raw:'рядок '+r.line, cat:r.cat||'', art:r.art||'', artName:r.artName||'', mix:'', mixf:r.mix?r.mix+' шт на мікс':'', note:r.note||'', on:true}; });
+    S.rows=(j.rows||[]).map(function(r){ return {name:r.name, size:r.size, sizeF:r.sizeF, q:r.qty, p:r.price===''||r.price==null?'':r.price, per:0, how:'ai', raw:'рядок '+r.line, cat:r.cat||'', art:r.art||'', artName:r.artName||'', mix:'', mixf:r.mix?r.mix+' шт на мікс':'', note:r.note||'', on:true, src:{name:r.name,size:r.size}}; }); S.form=false; S.labels=null; S.unsure=0; S.l4=null; S.supAuto=0; inv4Sup();
     S.bad=[]; S.warn=j.warnings||[]; S.step='review'; S.isNew=false; S.dups=null; S.noq=0; inv2Fix(); invDefaults(); if(!$('modal').hidden) { invRender(); invSum(); } inv2Dup();
     if(!S.rows.length) toast('Claude не знайшов товарних рядків — перевірте файл.', true); })
-  .catch(function(e){ if(ST.INV!==S) return; S.step='paste'; if(!$('modal').hidden) invRender(); fail(e); }); }
+  .catch(function(e){ if(ST.INV!==S) return; S.step='ask'; if(!$('modal').hidden) invRender(); fail(e); }); }
 function prxFile(f){ var S=ST.INV; if(!f||!S) return; var nm=String(f.name||'файл'), low=nm.toLowerCase();
   if(f.size>8*1024*1024){ toast('Файл завеликий (до 8 МБ).', true); return; }
-  var done=function(){ S.fileName=nm; invRender(); };
+  var done=function(){ S.fileName=nm; S.cols=null; S.labels=null; S.supAuto=0; invRender(); };
   if(/\.pdf$/.test(low)||f.type==='application/pdf'){ pdfFile(f, done); return; }
   if(/\.(xlsx|xlsm)$/.test(low)){ var xn=$('invfname'); if(xn) xn.textContent='Читаю Excel…'; loadXL().then(function(){ return f.arrayBuffer(); }).then(function(buf){ var wb=new window.ExcelJS.Workbook(); return wb.xlsx.load(buf).then(function(){ var out=[];
       wb.worksheets.forEach(function(ws){ if(wb.worksheets.length>1) out.push('## Аркуш: '+ws.name); ws.eachRow({includeEmpty:false}, function(row){ var cells=[]; row.eachCell({includeEmpty:true}, function(c, col){ cells[col-1]=cellText(c).replace(/[\t\r\n]+/g,' ').trim(); }); var line=cells.join('\t').replace(/\t+$/,''); if(line.replace(/\t/g,'').trim()) out.push(line); }); });
@@ -6045,6 +6095,9 @@ document.addEventListener('input', function(ev){ var t=ev.target; if(!t||t.id!==
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN=[
+ {id:'form', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: прайс із колонкою замовлення і Claude',
+  w:'Якщо постачальник надсилає весь прайс, а замовлене вписано в колонку «Order», програма бере лише ці рядки. Угорі видно, які колонки вона зрозуміла, — їх можна поправити. Для складних файлів, фото і сканів є «Розібрати з Claude».',
+  q:['«Прихід» → додайте файл → «Розібрати».','Звірте «Колонки файлу», кількість сортів і суму штук.','Якщо щось не так — «Розібрати з Claude» → «Скопіювати запит».','Для тесту закрийте вікно без запису.']},
  {id:'drop', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Прихід: файл можна просто перетягнути',
   w:'Перетягніть PDF, Excel чи CSV постачальника прямо на сторінку або у вікно «Прихід». Вибрати файл кнопкою теж можна, як і раніше.',
   q:['Візьміть файл із папки на комп’ютері й перетягніть на сторінку «Товар і закупівля».','Відкриється «Прихід» із цим файлом → виберіть, що це за документ → «Розібрати».','Для тесту закрийте вікно без запису.']},
@@ -6213,15 +6266,15 @@ function inv2Tail(short, full){ var cl=function(x){ return String(x).replace(/^'
 function inv2Find(r){ var S=ST.INV, L=S.ix.bs[supKeyA(S.sup.trim())]||[], z=invSz(r.size), hit={}; if(!S.sup.trim()||!String(r.name).trim()) return null;
   L.forEach(function(x){ if(z&&x.szn!==z) return; if(inv2Tail(r.name, x.nm)) hit[x.nm+'|'+x.szn]=x; }); var K=Object.keys(hit); return K.length===1?hit[K[0]]:null; }
 /* схожі назви з тією самою ціною — можна прийняти всі разом */
-function inv2Sim(r){ return r.twin||(invStatus(r).st==='similar'?invSimilar(r.name,r.size,ST.INV.ix.bs[supKeyA(ST.INV.sup.trim())]):null); }
+function inv2Sim(r){ return r.twin||r.near||(invStatus(r).st==='similar'?invSimilar(r.name,r.size,ST.INV.ix.bs[supKeyA(ST.INV.sup.trim())]):null); }
 /* у документі двічі та сама назва й розмір, але різна ціна («Gloria» 430 і «Gloria» 460): друга ціна в «Розподілі» — в іншого сорту («Gloria Purpurea») → без галочки, з підказкою */
 function inv2Twins(){ var S=ST.INV, R=ST.GV.R, by={}; S.rows.forEach(function(r){ r.twin=null; r.two=false; var k=invKey(r.name,r.size); (by[k]=by[k]||[]).push(r); }); if(!S.sup.trim()||R.price<0) return;
   Object.keys(by).forEach(function(k){ var L=by[k]; if(L.length<2) return; var P={}; L.forEach(function(r){ P[+String(r.p).replace(',','.')]=1; }); if(Object.keys(P).length<2) return; var g=inv2Row(L[0]), p0=g?inv2P(g[R.price+1], L[0]):0;
     L.forEach(function(r){ var p=+String(r.p).replace(',','.'); r.two=true; if(!g||p===p0) return; var n=invNorm(r.name), c=(S.ix.bs[supKeyA(S.sup.trim())]||[]).filter(function(x){ if(x.szn!==invSz(r.size)||invKey(x.nm,x.sz)===k||x.n.indexOf(n)<0) return false; var gg=inv2Row({name:x.nm,size:x.sz}); return gg&&prNums(gg[R.price+1]).indexOf(p)>=0; }); if(c.length===1) r.twin=c[0]; }); }); }
 function inv2Same(){ var S=ST.INV, R=ST.GV.R, U={}, out=[]; if(!S||S.step!=='review'||!S.sup.trim()||R.price<0) return out; S.rows.forEach(function(r){ if(invStatus(r).st==='plus') U[invKey(r.name,r.size)]=1; });
   S.rows.forEach(function(r){ var x=inv2Sim(r); if(!x) return; var k=invKey(x.nm,x.sz), g=inv2Row({name:x.nm,size:x.sz}); if(U[k]||!g) return; var p=inv2P(g[R.price+1], r); if(p>0&&+String(r.p).replace(',','.')===p) { U[k]=1; out.push({r:r,x:x}); } }); return out; }
-function inv2Fix(){ var S=ST.INV, R=ST.GV.R; S.rows.forEach(function(r){ if(!r.name) return; var st=invStatus(r).st;
-    if(st!=='plus'&&st!=='have'){ var x=inv2Find(r); if(x){ r.was=r.was||r.name; r.name=x.nm; if(!r.size) r.size=x.sz; } }
+function inv2Fix(){ var S=ST.INV, R=ST.GV.R; inv4Match(); S.rows.forEach(function(r){ if(!r.name) return; var st=invStatus(r).st;
+    if(st!=='plus'&&st!=='have'&&!r.near){ var x=inv2Find(r); if(x){ r.was=r.was||r.name; r.name=x.nm; if(!r.size) r.size=x.sz; } }
     if(r.how==='guess'&&R.price>=0){ var g=inv2Row(r), p=g?inv2P(g[R.price+1], r):0; if(p>0){ if(+r.q===p&&+String(r.p).replace(',','.')!==p&&+r.p>=1&&+r.p===Math.round(+r.p)){ var q=r.q; r.q=+r.p; r.p=q; } if(+String(r.p).replace(',','.')===p) r.how=''; } } }); inv2Twins(); }
 /* галочка: ставиться сама, якщо сорт упізнано; те саме вже записане замовлення — без галочки */
 function inv2On(r){ var st=invStatus(r).st; return st!=='similar'&&!r.dup; }
@@ -6230,8 +6283,8 @@ function inv2Draw(){ var b=$('invbody'); if(b) b.innerHTML=invBody(); inv2Head()
 function inv2Head(){ var S=ST.INV, a=$('invall'); if(a&&S){ var L=S.rows.filter(function(r){ return r.st!=='have'; }), n=L.filter(function(r){ return r.on; }).length; a.checked=!!L.length&&n===L.length; a.indeterminate=n>0&&n<L.length; } }
 /* чи це замовлення вже записане (Д… чи П…): той самий постачальник, сорт, розмір і кількість, ще не підтверджене */
 /* той самий файл удруге: у 80 % і більше сортів (від 3) у рядку вже стоїть рівно стільки ж → без галочок, поки менеджер не скаже «додати ще раз» */
-function inv2Again(){ var S=ST.INV, R=ST.GV.R, col=S.kind==='order'?R.ord:R.conf, n=0, L=[]; if(S.isNew||col<0) return null; S.rows.forEach(function(r){ if(invStatus(r).st!=='plus') return; n++; var g=inv2Row(r), q=+String(r.q).replace(/\D/g,''); if(g&&q&&gN(g[col+1])===q) L.push(r); });
-  if(L.length<3||L.length<n*0.8) return null; L.forEach(function(r){ r.dup=r.dup||'так само'; }); return {again:1, n:L.length, of:n, col:S.kind==='order'?'Замовили (хотіли)':'Підтвердили'}; }
+function inv2Again(){ var S=ST.INV, R=ST.GV.R, col=S.kind==='order'?R.ord:R.conf, n=0, L=[], D=[]; if(S.isNew||col<0) return null; S.rows.forEach(function(r){ if(invStatus(r).st!=='plus') return; n++; var g=inv2Row(r), q=+String(r.q).replace(/\D/g,''); if(g&&q&&gN(g[col+1])===q) L.push(r); else if(g&&q&&gN(g[col+1])>0) D.push({r:r, g:gN(g[col+1]), q:q}); });
+  if(L.length<3||L.length<n*0.8) return null; L.forEach(function(r){ r.dup=r.dup||'так само'; }); D.forEach(function(o){ o.r.dup=o.r.dup||'інша кількість'; }); var N=S.rows.filter(function(r){ var t=invStatus(r).st; return !r.dup&&(t==='new'||t==='other'||t==='size'); }); N.forEach(function(r){ r.dup='немає в Розподілі'; }); return {again:1, diff:D.map(function(o){ return [o.r.name, o.g, o.q]; }), nw:N.map(function(r){ return [r.name+(r.size?' '+r.size:''), r.q]; }), n:L.length, of:n, col:S.kind==='order'?'Замовили (хотіли)':'Підтвердили'}; }
 function inv2Dup(){ var S=ST.INV; if(!S||S.step!=='review'||S.kind!=='order'){ if(S&&S.rows){ var had=S.rows.some(function(r){ return r.dup; }), ag=null; S.rows.forEach(function(r){ r.dup=''; }); S.dups=null; if(S.step==='review'&&S.kind==='conf'){ ag=inv2Again(); if(ag) S.dups=[ag]; } if((had||ag)&&S.step==='review'){ invDefaults(); inv2Draw(); } } inv2Ban(); return; }
   rdLoad(function(rows){ if(ST.INV!==S||S.step!=='review'||S.kind!=='order'||!rows) return; var g={}, sup=S.sup.trim();
     S.rows.forEach(function(r){ r.dup=''; });
@@ -6243,7 +6296,7 @@ function inv2Dup(){ var S=ST.INV; if(!S||S.step!=='review'||S.kind!=='order'){ i
     invDefaults(); inv2Draw(); inv2Ban(); }); }
 function inv2SimBan(){ var n=inv2Same().length; return n?'<div class="invdup"><div><b>Схожі назви, та сама ціна: '+int(n)+'</b>. У рахунку сорт написано трохи інакше, ніж у «Розподілі». Перегляньте колонку «Що з ним»; якщо все вірно — приймайте разом, нові рядки не створяться.</div><div class="nzbtns"><button type="button" class="btn sm ghost" data-inv2same="1">'+(n===1?'Так, це він':'Так, усі '+int(n)+' — це вони')+'</button></div></div>':''; }
 function inv2Ban(){ var b=$('invdup'), S=ST.INV; if(!b) return; if(!S||S.isNew||!(S.dups&&S.dups.length)){ b.innerHTML=S&&S.step==='review'?inv2SimBan():''; return; }
-  b.innerHTML=inv2SimBan()+S.dups.map(function(o){ if(o.again) return '<div class="invdup"><div><b>Схоже, цей файл уже записаний:</b> у '+int(o.n)+' із '+int(o.of)+' сортів у «'+o.col+'» вже стоїть рівно стільки ж. Щоб кількість не подвоїлась, галочки зняті.</div><div class="nzbtns"><button type="button" class="btn sm ghost" data-inv2new="1">Ні, додати ще раз понад наявне</button></div></div>'; return '<div class="invdup"><div><b>Це замовлення вже записане: '+esc(o.no)+'</b> · '+esc(o.when)+' · '+esc(o.who)+' · '+plural(o.n,'сорт','сорти','сортів')+', '+int(o.pcs)+' шт. '+
+  b.innerHTML=inv2SimBan()+S.dups.map(function(o){ if(o.again) return '<div class="invdup"><div><b>Схоже, цей файл уже записаний:</b> у '+int(o.n)+' із '+int(o.of)+' сортів у «'+o.col+'» вже стоїть рівно стільки ж. Щоб кількість не подвоїлась, галочки зняті.'+(o.diff&&o.diff.length?'<details style="margin-top:4px"><summary>Інша кількість, ніж у файлі: '+plural(o.diff.length,'сорт','сорти','сортів')+' (наприклад, потім дозамовляли)</summary><ul style="margin:4px 0 0 18px;padding:0">'+o.diff.map(function(d){ return '<li>'+esc(d[0])+': у «Розподілі» '+int(d[1])+', у файлі '+int(d[2])+'</li>'; }).join('')+'</ul></details>':'')+(o.nw&&o.nw.length?'<div style="margin-top:4px">У файлі є, а в «Розподілі» цього постачальника немає: '+o.nw.slice(0,12).map(function(d){ return esc(d[0])+' — '+int(d[1])+' шт'; }).join('; ')+(o.nw.length>12?'…':'')+'. Якщо їх треба додати, поставте галочку в рядку.</div>':'')+'</div><div class="nzbtns"><button type="button" class="btn sm ghost" data-inv2new="1">Ні, додати ще раз понад наявне</button></div></div>'; return '<div class="invdup"><div><b>Це замовлення вже записане: '+esc(o.no)+'</b> · '+esc(o.when)+' · '+esc(o.who)+' · '+plural(o.n,'сорт','сорти','сортів')+', '+int(o.pcs)+' шт. '+
       (o.old?'Але в «Замовили (хотіли)» «Розподілу» воно ще не дописане. Натисніть кнопку — кількість додасться один раз.':'У «Замовили (хотіли)» воно вже є — вдруге записувати не треба, тому галочки зняті.')+'</div>'+
       '<div class="nzbtns">'+(o.old?'<button type="button" class="btn sm" data-inv2grow="'+esc(o.no)+'">Дописати '+esc(o.no)+' в «Розподіл»</button>':'')+
       '<button type="button" class="btn sm ghost" data-inv2new="1" title="Ще одна така сама кількість понад уже записане">Ні, це ще одне, нове замовлення</button></div></div>'; }).join(''); }
@@ -6253,8 +6306,8 @@ function inv2Edited(i){ inv2Twins(); var r=ST.INV.rows[i]; if(!r||r.touched) ret
 function inv2None(){ var S=ST.INV, d=S.rows.filter(function(r){ return r.dup; }).length;
   return !S.rows.length?'Немає жодного рядка — додайте товар.':d===S.rows.length?'Цей файл уже записаний — дивіться блок над таблицею.':'Не вибрано жодного рядка — поставте галочки ліворуч (верхня галочка — усі).'; }
 function inv2Click(t){ var a;
-  if((a=t.getAttribute('data-inv2is'))!=null){ var r=ST.INV.rows[+a], L=ST.INV.ix.bs[supKeyA(ST.INV.sup.trim())], x=r&&(r.twin||invSimilar(r.name,r.size,L)); if(x){ r.was=r.was||r.name; r.name=x.nm; if(x.sz) r.size=x.sz; r.touched=false; inv2Fix(); r.on=inv2On(r); inv2Draw(); inv2Dup(); } return true; }
-  if(t.hasAttribute('data-inv2same')){ inv2Same().forEach(function(o){ o.r.was=o.r.was||o.r.name; o.r.name=o.x.nm; if(o.x.sz) o.r.size=o.x.sz; o.r.touched=false; o.r.on=true; }); inv2Twins(); inv2Draw(); inv2Dup(); return true; }
+  if((a=t.getAttribute('data-inv2is'))!=null){ var r=ST.INV.rows[+a], L=ST.INV.ix.bs[supKeyA(ST.INV.sup.trim())], x=r&&(r.twin||r.near||invSimilar(r.name,r.size,L)); if(x){ r.was=r.was||r.name; r.name=x.nm; r.near=null; r.src=null; if(x.sz) r.size=x.sz; r.touched=false; inv2Fix(); r.on=inv2On(r); inv2Draw(); inv2Dup(); } return true; }
+  if(t.hasAttribute('data-inv2same')){ inv2Same().forEach(function(o){ o.r.was=o.r.was||o.r.name; o.r.name=o.x.nm; o.r.near=null; o.r.src=null; if(o.x.sz) o.r.size=o.x.sz; o.r.touched=false; o.r.on=true; }); inv2Twins(); inv2Draw(); inv2Dup(); return true; }
   if(t.hasAttribute('data-inv2swap')){ inv2Swap(); inv2Dup(); return true; }
   if(t.hasAttribute('data-inv2new')){ var S=ST.INV; S.isNew=true; S.rows.forEach(function(r){ r.dup=''; r.touched=false; }); invDefaults(); inv2Draw(); inv2Ban(); return true; }
   if((a=t.getAttribute('data-inv2grow'))){ ST.INV.dupNo=a; ST.RO=null; rdGrowOld(a); return true; }
@@ -6285,9 +6338,76 @@ function inv3Fill(){ var S=ST.INV, R=ST.GV.R, ua=supUA(S.sup), G={};
     r.mixf=nt.join(', ');
     if(!r.cat&&S.sup.trim()&&invStatus(r).st==='new'){ if(ua) r.cat='Тільки сайт'; else { var c=G[String(r.name).trim().split(/\s+/)[0].toLowerCase()]; r.cat=c?Object.keys(c).sort(function(a,b){ return c[b]-c[a]; })[0]:''; } } }); }
 
+/* ===== «Прихід»: бланк-прайс постачальника → рядки «Розподілу» (23.12.2026) ===== */
+function inv4Gen(){ var S=ST.INV; if(!S.gen){ var g=S.gen={}, R=ST.GV.R; ST.GV.rows.forEach(function(x){ var w=String(x[R.name+1]==null?'':x[R.name+1]).replace(/^'/,'').trim().split(/\s+/)[0].toLowerCase(); if(w.length>=4&&/^[a-z]/.test(w)) g[w]=1; }); } return function(w){ return !!S.gen[w]; }; }
+/* слова сорту без роду; кольори й «мікс» голландською та англійською — одне й те саме */
+var INV4C={wit:'white',rood:'red',roze:'pink',geel:'yellow',blauw:'blue',paars:'purple',oranje:'orange',zalm:'salmon',gemengd:'mix',mixture:'mix',mixed:'mix',enkelbloemig:'enkel',dubbelbloemig:'dubbel',single:'enkel',double:'dubbel'};
+function inv4W(n, par){ var s=String(n==null?'':n).replace(/^'/,''); if(!par) s=s.replace(/\([^)]*\)/g,' '); return s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’‘`´]/g,'').split(/[^a-z0-9а-яіїєґ]+/).filter(function(w){ return w.length>=2&&!/^(?:ssp|var|syn|grp|cites|the|grootbloemig|kleinbloemig|fijnbollig|grofbollig|galaxy)$/.test(w); }).map(function(w){ return INV4C[w]||w; }); }
+function inv4Near(a,b){ return a===b||(a[0]===b[0]&&a.length>=4&&b.length>=4&&a.length+b.length>=9&&invLev(a,b,1)<=1); }
+/* 0 — різні калібри, 1 — той самий початок («5/+» ~ «5/6», «14/+» ~ «14/16»), 2 — однакові */
+function inv4Sz(a,b){ a=invSz(String(a).replace(/\([^)]*\)/g,'')); b=invSz(String(b).replace(/\([^)]*\)/g,'')); if(a===b) return 2; var x=a.match(/^\d+/), y=b.match(/^\d+/); return !a||!b||(x&&y&&x[0]===y[0])?1:0; }
+/* оцінка пари «рядок файлу — рядок Grow»: рід той самий, далі слова сорту, розмір, ціна, кількість */
+function inv4Score(r, x){ if(!r._w) r._w=inv4W(r.src.name); if(!x.w4){ x.w4=inv4W(x.nm); x.w5=inv4W(x.nm,1); } var A=r._w, X=x.w4; if(!A.length||!X.length||!inv4Near(A[0],X[0])) return null; var a=A.slice(1), b=X.slice(1);
+  var miss=a.filter(function(w){ return !x.w5.some(function(v){ return inv4Near(w,v); }); }).length, left=b.filter(function(w){ return !A.some(function(v){ return inv4Near(w,v); }); }).length, ov=a.length-miss;
+  var z=inv4Sz(r.src.size,x.sz), p=+String(r.p).replace(',','.'), pr=p>0&&prNums(x.pr).indexOf(p)>=0, q=+r.q||0, qe=q>0&&(q===x.ord||q===x.conf);
+  if(a.length&&!ov) return null; return {s:ov*10-miss*6-left*3+(z===2?5:z?3:-6)+(pr?4:0)+(qe?3:0), sure:!miss&&!left?(z>0||pr):(z>0&&(pr||!(p>0))&&qe&&(ov>=1||!a.length)&&miss+left<=2), z:z, miss:miss}; }
+/* рядки цього постачальника з ціною */
+function inv4List(sup){ var S=ST.INV, R=ST.GV.R, k=supKeyA(sup); S.l4=S.l4||{}; if(!S.l4[k]) S.l4[k]=ST.GV.rows.filter(function(x){ return supKeyA(roSupOf(x))===k; }).map(function(x){ return {nm:String(x[R.name+1]==null?'':x[R.name+1]).replace(/^'/,''), sz:R.size<0?'':String(x[R.size+1]==null?'':x[R.size+1]).replace(/^'/,''), pr:R.price<0?'':x[R.price+1], ord:R.ord<0?0:gN(x[R.ord+1]), conf:R.conf<0?0:gN(x[R.conf+1])}; }); return S.l4[k]; }
+function inv4Match(){ var S=ST.INV, F=S.rows.filter(function(r){ return r.src&&(r.name===r.src.name||r.name===r.auto); }); if(!F.length) return; F.forEach(function(r){ r.name=r.src.name; r.size=r.src.size; r.auto=''; r.near=null; r.was=''; }); if(!S.sup.trim()) return;
+  var L=inv4List(S.sup.trim()), P=[]; F.forEach(function(r,i){ L.forEach(function(x,j){ var o=inv4Score(r,x); if(o&&o.s>0) P.push([o.s+(o.sure?100:0),i,j,o]); }); }); P.sort(function(a,b){ return b[0]-a[0]; }); var ui={}, uj={};
+  P.forEach(function(t){ if(ui[t[1]]||uj[t[2]]) return; var r=F[t[1]], x=L[t[2]]; if(!t[3].sure&&t[3].s<8) return; ui[t[1]]=uj[t[2]]=1; if(t[3].sure){ r.was=r.src.name; r.name=r.auto=x.nm; r.size=x.sz; } else r.near={nm:x.nm, sz:x.sz}; }); }
+/* постачальника не вказано: чиї рядки «Розподілу» збігаються з файлом (сорт, ціна, розмір)? */
+function inv4Sup(){ var S=ST.INV; if(S.sup.trim()||S.rows.length<3) return; var best=[], done={}; Object.keys(S.ix.sups).sort(function(a,b){ return S.ix.sups[b]-S.ix.sups[a]; }).forEach(function(n){ var sk=supKeyA(n); if(done[sk]) return; done[sk]=1;   /* «Назва» і «Назва 2026» — один постачальник */
+    var L=inv4List(n), c=0; S.rows.forEach(function(r){ if(!r.src) r={src:{name:r.name,size:r.size}, p:r.p, q:r.q}; if(L.some(function(x){ var o=inv4Score(r,x); return o&&o.sure; })) c++; }); if(c) best.push([c,n]); });
+  best.sort(function(a,b){ return b[0]-a[0]; }); if(best.length&&best[0][0]>=Math.max(3,S.rows.length*0.3)&&(!best[1]||best[0][0]>=best[1][0]*2)) { S.sup=best[0][1]; S.supAuto=best[0][0]; } }
+/* рядок «Колонки файлу»: що програма зрозуміла і де можна поправити */
+function inv4Cols(){ var S=ST.INV; if(!S.labels||S.labels.length<3) return ''; var C=S.cols||S.fcols||{}, sel=function(k,t){ return '<label class="sub">'+t+' <select class="inp" data-invcol="'+k+'"><option value="">—</option>'+S.labels.map(function(l){ return '<option value="'+l[0]+'"'+(C[k]===l[0]?' selected':'')+'>'+esc(l[1])+'</option>'; }).join('')+'</select></label>'; };
+  return '<div class="invcols'+(S.unsure?' warn':'')+'"><b>'+(S.unsure?'Не зрозуміла, де у файлі замовлена кількість. Виберіть колонки:':'Колонки файлу:')+'</b>'+sel('n','Сорт')+sel('s','Розмір')+sel('p','Ціна')+sel('q','Кількість')+
+    (S.form&&S.rows.length?'<span class="sub">Узято лише рядки, де вписана кількість: <b>'+int(S.rows.length)+'</b>'+(S.noq?', решту прайсу пропущено ('+int(S.noq)+')':'')+'.</span>':'')+(S.supAuto?'<span class="sub">Постачальника впізнано за сортами: '+int(S.supAuto)+' збігів.</span>':'')+'</div>'; }
+document.addEventListener('change', function(ev){ var e=ev.target, S=ST.INV, k=e&&e.getAttribute&&e.getAttribute('data-invcol'); if(!k||!S) return; var C=Object.assign({n:null,s:null,p:null,q:null}, S.cols||S.fcols||{}); C[k]=e.value===''?null:+e.value; S.cols=C; if(C.n!=null&&C.q!=null) invParseNow(); });
+
+/* ===== «Розібрати з Claude» (23.12.2026, 14:55). Два шляхи: свій Claude — запит копіюється, відповідь-таблиця вставляється назад (без доплати);
+   або тут, автоматично — ключ ANTHROPIC_KEY, який вписує власник (платно). Далі та сама перевірка й та сама кнопка «Записати». ===== */
+function inv4AiText(){ var S=ST.INV, r=null; if(!String(S.text||'').trim()) return ''; try{ r=invParse(S.text,{cols:S.cols, gen:inv4Gen()}); }catch(e){}
+  if(!r||!r.form||!r.rows.length) return S.text;   /* бланк-прайс: лише рядки із замовленою кількістю, а не весь прайс */
+  return 'Назва\tРозмір\tЦіна\tКількість, шт\n'+r.rows.map(function(x){ return [x.name,x.size,x.p,x.q].join('\t'); }).join('\n'); }
+/* Grow показує «10/12» датою 10.12.2026 — для людини й Claude пишемо «10/12» */
+function inv4SzTxt(z){ var m=String(z||'').match(/^(\d{1,2})\.(\d{1,2})\.20\d{2}$/); return m?(+m[1])+'/'+(+m[2]):String(z||''); }
+function inv4Prompt(){ var S=ST.INV, T=inv4AiText(), cut=T.length>120000, sup=S.sup.trim(), L=sup?inv4List(sup).slice(0,500):[];
+  return 'Допоможи перенести '+(S.kind==='conf'?'підтвердження від постачальника':'замовлення постачальнику')+' в таблицю закупівлі рослин і цибулин.\n'+
+    (T?'Документ — нижче'+(cut?' (початок; повний файл я додам до повідомлення)':'')+'.':'Документ я додаю до цього повідомлення файлом.')+' Випиши всі товарні рядки, де є замовлена кількість.\n\nПравила:\n'+
+    '— одна позиція — один рядок; нічого не вигадуй, не пропускай і не об’єднуй;\n— кількість — замовлені штуки, а не вміст ящика чи упаковки; рядки без замовленої кількості не бери;\n'+
+    '— назва повна, з родом: якщо рід стоїть заголовком розділу, додай його; «–» на початку означає той самий вид, що вище; порожня назва — той самий сорт іншого розміру;\n'+
+    (L.length?'— якщо сорт є у списку «Як записано в нас», пиши назву й розмір точно так, як там;\n':'')+
+    '— розмір як у документі, лише «8/op» чи «8/up» пиши «8/+»;\n— ціна — число, як у документі, без валюти; немає — лиши порожньо;\n— сумнів (кілька кольорів в одному рядку, нечітке число) — напиши коротко в «Примітка», сам не вирішуй.\n\n'+
+    'Відповідай лише таблицею в блоці коду, колонки через табуляцію, перший рядок — шапка:\nНазва\tРозмір\tЦіна\tКількість\tПримітка\n'+
+    (L.length?'\nЯк записано в нас (назва | розмір):\n'+L.map(function(x){ return x.nm+' | '+inv4SzTxt(x.sz); }).join('\n')+'\n':'')+(T?'\nДокумент:\n'+T.slice(0,120000):''); }
+function inv4AskHtml(){ var S=ST.INV, has=!!String(S.text||'').trim();
+  return '<h3>Розібрати з Claude</h3><p class="sub" style="margin:0 0 10px">Для складних файлів, фото та сканів. Після розбору все одно буде таблиця для перевірки — у «Розподіл» нічого не потрапить, поки не натиснете «Записати».</p>'+invKindHtml()+
+    '<div class="invask"><section><h4>У вашому Claude — без доплати</h4><ol><li><button type="button" class="btn sm" data-invcopy="1">Скопіювати запит</button> <a class="btn sm ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Відкрити Claude</a></li>'+
+    '<li>Вставте запит у Claude (Ctrl+V)'+(has?' і надішліть.':'. <b>Додайте туди сам файл або фото</b> — тексту в кабінеті немає.')+'</li><li>Скопіюйте таблицю з відповіді й вставте сюди:</li></ol>'+
+    '<textarea class="inp" id="invans" placeholder="Назва   Розмір   Ціна   Кількість   Примітка" style="width:100%;min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px"></textarea><div class="mrow"><button type="button" class="btn" data-invans="1">Показати для перевірки</button></div></section>'+
+    '<section><h4>Тут, автоматично — платно</h4><p class="sub">Claude розбере документ сам, без копіювання. Потрібен ключ Anthropic, який один раз вписує власник; оплата йде окремо від підписки Claude.</p><button type="button" class="btn ghost" data-invai="1"'+(has||S.pdf?'':' disabled')+'>Розібрати тут</button></section></div>'+
+    '<div class="mrow"><button type="button" class="btn ghost" data-invaskback="1">Назад</button><button type="button" class="btn ghost" data-m="close">Закрити</button></div>'; }
+/* відповідь Claude: таблиця через табуляцію або | */
+function inv4Answer(t){ var H=null, out=[]; String(t||'').replace(/\r/g,'').split('\n').forEach(function(l){ if(!l.trim()||/^\s*```/.test(l)||/^[\s|:–—-]+$/.test(l)) return; var c=l.indexOf('\t')>=0?l.split('\t'):l.indexOf('|')>=0?l.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|'):null; if(!c) return; c=c.map(function(x){ return x.trim().replace(/^\*\*|\*\*$/g,''); });
+    var h=invColOf(c); if(!H&&h.n!=null&&h.q!=null){ H=h; H.t=-1; c.forEach(function(x,i){ if(/^(?:приміт|note|remark)/i.test(x)) H.t=i; }); return; } if(!H) H={n:0,s:1,p:2,q:3,t:4};
+    var q=invNum(c[H.q]||''), p=H.p==null?NaN:invNum(c[H.p]||''), n=c[H.n]||''; if(!INVLET.test(n)||!(q>=1)||q!==Math.round(q)) return; out.push({name:n, size:H.s==null?'':invSizeN(c[H.s]||''), q:q, p:isNaN(p)?'':p, note:H.t>=0?String(c[H.t]||'').slice(0,300):'', raw:l}); }); return out; }
+function inv4Use(){ if(!invKindOk()) return; var S=ST.INV, A=inv4Answer(($('invans')||{}).value); if(!A.length){ toast('Не бачу таблиці. Скопіюйте з відповіді Claude рядки разом із шапкою «Назва, Розмір, Ціна, Кількість».', true); return; }
+  var F=null, sum=function(L){ return L.reduce(function(a,r){ return a+(+r.q||0); },0); }; if(String(S.text||'').trim()) try{ F=invParse(S.text,{cols:S.cols, gen:inv4Gen()}); }catch(e){}
+  S.warn=[]; if(F&&F.form&&F.rows.length&&(F.rows.length!==A.length||sum(F.rows)!==sum(A))) S.warn.push('У Claude '+int(A.length)+' рядків і '+int(sum(A))+' шт, а у файлі з кількістю — '+int(F.rows.length)+' рядків і '+int(sum(F.rows))+' шт. Перевірте, чого бракує.');
+  A.filter(function(r){ return r.note; }).slice(0,10).forEach(function(r){ S.warn.push(r.name+': '+r.note); });
+  S.rows=A.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:0, how:'ai', raw:r.raw, cat:'', note:'', on:true, src:{name:r.name,size:r.size}}; }); S.bad=[]; S.noq=0; S.form=false; S.labels=null; S.unsure=0; S.l4=null; S.supAuto=0; S.step='review'; S.isNew=false; S.dups=null;
+  inv3Sup(); inv4Sup(); inv2Fix(); inv3Fill(); invDefaults(); invRender(); invSum(); inv2Dup(); }
+document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-invask],[data-invcopy],[data-invans],[data-invaskback]'), S=ST.INV; if(!t||!S) return;
+  if(t.hasAttribute('data-invask')){ var x=$('invtext'); if(x) S.text=x.value; S.askFrom=S.step; S.step='ask'; invRender(); return; }
+  if(t.hasAttribute('data-invaskback')){ S.step=S.askFrom==='review'&&S.rows.length?'review':'paste'; invRender(); if(S.step==='review'){ invSum(); inv2Dup(); } return; }
+  if(t.hasAttribute('data-invans')){ inv4Use(); return; }
+  var s=inv4Prompt(), ok=function(){ toast('Запит скопійовано. Відкрийте Claude і натисніть Ctrl+V.'); }, bad=function(){ toast('Браузер не дав скопіювати — дозвольте доступ до буфера обміну.', true); }; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok,bad); else bad(); });
+
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='125', VERN='', VERT=0;
+var APPV='126', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
