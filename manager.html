@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2bbOTSV8iRZrKbtiMG+sml1wMnAs19zEhW5HUI2KwoA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JQYQWkKE9FJCiC43GEUuG489qyxXll8Ic8YmNNvh51Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5082,11 +5082,27 @@ function nzFit(){ var app=$('app'); if(!app) return; try{ nzcGrips(); }catch(e){
   app.querySelectorAll('.nzlay.nzfit').forEach(function(L){ var sec=L.querySelector(':scope > .nzmain'), sl=sec&&sec.querySelector('.nzscr'), side=L.querySelector(':scope > .nzside'); if(!sl) return;
     var r=sec.getBoundingClientRect(), wide=!side||Math.abs(side.getBoundingClientRect().top-r.top)<4;
     if(!wide||H<420){ sl.style.maxHeight=''; if(side) side.style.maxHeight=''; L.classList.remove('fitted'); return; }
-    L.classList.add('fitted'); sl.style.maxHeight='none';
+    L.classList.add('fitted'); var y0=sl.scrollTop, x0=sl.scrollLeft; sl.style.maxHeight='none';
     var extra=sec.getBoundingClientRect().bottom-sl.getBoundingClientRect().bottom, top=sl.getBoundingClientRect().top+sy;
-    sl.style.maxHeight=Math.max(240, Math.floor(H-top-extra-14))+'px';
+    sl.style.maxHeight=Math.max(240, Math.floor(H-top-extra-14))+'px'; if(y0) sl.scrollTop=y0; if(x0) sl.scrollLeft=x0;   /* вимірювання не збиває прокрутку */
     if(side) side.style.maxHeight=Math.max(280, Math.floor(H-(side.getBoundingClientRect().top+sy)-14))+'px'; }); }
 window.addEventListener('resize', function(){ if(ST.token&&tzOn()) try{ nzFit(); }catch(e){} });
+/* Увесь список одразу (рішення власника 24.12.2026, 15:48), без «Показати ще»: перші 200 рядків видно миттєво, решта домальовується сама, поки менеджер працює.
+   ST.nzlim — скільки рядків треба намалювати зразу після дії, щоб список лишився там, де його прокрутили */
+function nzFillPlan(list, st, n){ var tok=ST.nzTok=(ST.nzTok||0)+1; ST.nzRest={list:list, st:st, n:n}; setTimeout(function(){ nzFillGo(tok, true); }, 0); }
+function nzFillAdd(k){ var R=ST.nzRest, sl=$('nzsl'), tb=sl&&sl.querySelector('tbody'); if(!R||!tb||R.n>=R.list.length) return false;
+  tb.insertAdjacentHTML('beforeend', R.list.slice(R.n, R.n+k).map(function(v){ return nzTr(v, R.st[v.k]||nzStat(v)); }).join('')); R.n+=k; return R.n<R.list.length; }
+function nzFillGo(tok, first){ var sl=$('nzsl'); if(tok!==ST.nzTok||!sl) return;
+  if(first) sl.addEventListener('scroll', function(){ if(tok!==ST.nzTok) return; if(sl.scrollTop+sl.clientHeight>sl.scrollHeight-1200) nzFillAdd(100);
+      var r=sl.querySelectorAll('tbody tr'), y=sl.scrollTop+sl.clientHeight, a=0, b=r.length; while(a<b){ var m=(a+b)>>1; if(r[m].offsetTop<y) a=m+1; else b=m; } ST.nzlim=Math.max(200, a+40); }, {passive:true});
+  else if(!nzFillAdd(100)) return;
+  if(ST.nzRest&&ST.nzRest.n<ST.nzRest.list.length){ var go=function(){ nzFillGo(tok); }; if(window.requestIdleCallback) requestIdleCallback(go, {timeout:400}); else setTimeout(go, 40); } }
+/* вибрали інший сорт — міняємо лише панель, список не перемальовуємо */
+function nzPick(k){ var sl=$('nzsl'), v=ST.GV&&ST.GV.by[k], side=sl&&sl.closest('.nzlay')&&sl.closest('.nzlay').querySelector(':scope > .nzside'), old=ST.nzSel;
+  ST.nzSel=k; if(!v||!side){ render(); return; }
+  var row=function(x){ return Array.prototype.filter.call(sl.querySelectorAll('tbody tr'), function(r){ return r.getAttribute('data-nzsel')===x; })[0]; }, o=row(old), n=row(k); if(!n){ render(); return; }
+  if(o&&old!==k&&ST.GV.by[old]){ if((ST.nzDraft||{})[old]) o.outerHTML=nzTr(ST.GV.by[old], nzStat(ST.GV.by[old])); else o.classList.remove('on'); }
+  n.classList.add('on'); side.outerHTML=nzSide(v); try{ hlpMount(); }catch(e){} try{ nzFit(); }catch(e){ console.error('nzFit', e); } }
 function viewNzS(){
   var base=nzBase(), f=ST.nzv||'all', cur=NZV.filter(function(x){ return x[0]===f; })[0]||NZV[0];
   var st={}; base.forEach(function(v){ st[v.k]=nzStat(v); });
@@ -5102,11 +5118,11 @@ function viewNzS(){
   h+=nzResetBar(cur);
   var lim=ST.nzlim||200;
   if(ST.nzKeep&&ST.nzSel){ var ix=-1; list.some(function(v,i){ if(v.k===ST.nzSel){ ix=i; return true; } }); if(ix>=lim){ lim=Math.ceil((ix+1)/200)*200; ST.nzlim=lim; } }   /* вибраний сорт лишається видимим */
-  var more=list.length>lim, show=list.slice(0,lim);
+  var show=list.slice(0,lim); nzFillPlan(list, st, show.length);
   h+='<div class="nzlay nzfit"><section class="nzmain tt-no" aria-label="Сорти"><div class="scroll nzscr" id="nzsl"><table class="nzt nzst2"><thead><tr>'+NZCOL.map(nzTh).join('')+'</tr></thead><tbody>'+
     show.map(function(v){ return nzTr(v, st[v.k]); }).join('')+
     '</tbody></table></div>'+(list.length?'':'<p class="nzempty">Тут порожньо — змініть пошук чи фільтр.</p>')+
-    (more?'<div class="nzmore"><span class="sub">Показано '+int(lim)+' з '+int(list.length)+'</span><button type="button" class="btn sm ghost" data-nzmore="1">Показати ще 200</button></div>':'')+'</section>'+
+    '</section>'+
     (ST.nzSel?nzSide(ST.GV.by[ST.nzSel]):'')+'</div>';
   return h;
 }
@@ -5529,12 +5545,11 @@ function nzClick(t){
   if(rdClick(t)) return true;
   if(nzcClick(t)) return true;
   if((a=t.getAttribute('data-nzv'))){ ST.nzv=a; ST.nzlim=0; render(); return true; }
-  if((a=t.getAttribute('data-nzsel'))){ ST.nzSel=a; render(); return true; }
+  if((a=t.getAttribute('data-nzsel'))){ nzPick(a); return true; }
   if(t.hasAttribute('data-nzunsort')){ ST.nzsort=null; ST.nzlim=0; ST.nzKeep=true; render(); nzShowSel(); return true; }
   if(t.hasAttribute('data-nzunfilter')){ ST.nzv='all'; ST.nzq=''; ST.nzcat=''; ST.nzsup=''; ST.nzlim=0; ST.nzKeep=true; render(); nzShowSel(); return true; }
   if((a=t.getAttribute('data-nzsort'))){ var c0=NZCOL.filter(function(x){ return x[0]===a; })[0], S0=ST.nzsort, dd=c0&&c0[3]==='t'?1:-1;
     ST.nzsort=S0&&S0.k===a?(S0.d===dd?{k:a, d:-dd}:null):{k:a, d:dd}; ST.nzlim=0; render(); return true; }
-  if(t.hasAttribute('data-nzmore')){ ST.nzlim=(ST.nzlim||200)+200; render(); return true; }
   if(t.hasAttribute('data-nzsv')){ ST.tzsv=t.getAttribute('data-nzsv'); render(); return true; }
   if((a=t.getAttribute('data-nzsave'))){ nzSave(a); return true; }
   if((a=t.getAttribute('data-nzreset'))){ if(ST.nzDraft) delete ST.nzDraft[a]; ST.nzDirty=false; render(); return true; }
@@ -5571,7 +5586,7 @@ function nzClick(t){
 function nzRowClick(ev){   /* клік по рядку таблиці (не по кнопці) */
   var tr=ev.target.closest&&ev.target.closest('tr[data-nzsel],tr[data-nzgo],tr[data-nzhs]'); if(!tr||ev.target.closest('button,a,input,select')) return false;
   var a;
-  if((a=tr.getAttribute('data-nzsel'))){ ST.nzSel=a; render(); return true; }
+  if((a=tr.getAttribute('data-nzsel'))){ nzPick(a); return true; }
   if((a=tr.getAttribute('data-nzgo'))){ var v=ST.GV&&ST.GV.by[a]; ST.nzSel=a; ST.nzv='all'; ST.nzsup=''; ST.nzcat=''; ST.nzq=v?v.name:''; ST.tzsv=''; go('tzs'); return true; }
   if((a=tr.getAttribute('data-nzhs'))){ ST.nzhSel=a; render(); return true; }
   return false;
@@ -6186,6 +6201,9 @@ var WN=[
  {id:'inv13', r:'tzb', t:'[data-rdconf]', m:'[data-rdconf]', h:'Підтвердити замовлення вручну',
   w:'Постачальник підтвердив листом чи по телефону — виберіть партію, праворуч у «Що зробити» натисніть «Підтвердити вручну». Відкриється список замовленого з кількістю: виправте, де дали інакше, і запишіть.',
   q:['«Партії» → картка в «Замовили».','«Підтвердити вручну» → звірте кількість.','Для тесту закрийте вікно без запису.']},
+ {id:'full', r:'tzs', t:'#nzsl', m:'[data-nzv="all"]', h:'Увесь список сортів одразу',
+  w:'Кнопки «Показати ще 200» більше немає. Список відкривається повністю: просто гортайте до кінця.',
+  q:['«Сорти» → «Усі» і прогорніть список донизу.']},
  {id:'pk', r:'tzs', t:'.nzpks', m:'.nzf label:first-child > span', h:'Florium — ще й пакетами',
   w:'В адмінці florium.ua кількість рахується пакетами, а в «Розподілі» — цибулинами. Тепер під кожною кількістю Florium видно, скільки це пакетів. Якщо кабінет не знає, скільки цибулин у пакеті, він пише «уп — ?».',
   q:['Подивіться стовпець Florium: під штуками — пакети.','Відкрийте сорт і змініть Florium: пакети під полем порахуються одразу.']},
@@ -6706,7 +6724,7 @@ document.addEventListener('change',function(ev){ var S=ST.INV; if(!ev.target||ev
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='137', VERN='', VERT=0;
+var APPV='138', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
