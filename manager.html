@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+L26curcEJxkGrEwCQk1n8Za5Pw2VClZQ1sHimUNtuI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-NhxyKGI003+9/y2tvvG+Fz7wN32hUn87WxsXY8E3u/E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4439,7 +4439,7 @@ function invRender(){ var mb=$('modal').querySelector('.mbox'); if(!mb) return; 
 function invHtml(){ var S=ST.INV, ix=S.ix, sups=Object.keys(ix.sups).sort(function(a,b){ return a.localeCompare(b,'uk'); }), cats=Object.keys(ix.cats).sort(function(a,b){ return ix.cats[b]-ix.cats[a]; });
   var dl='<datalist id="invsups">'+sups.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist><datalist id="invcats">'+cats.map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist>';
   var top=invKindHtml()+'<div class="mrow" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin:0 0 8px"><label class="sub" style="display:flex;gap:6px;align-items:center">Постачальник <input class="inp" id="invsup" list="invsups" maxlength="100" autocomplete="off" value="'+esc(S.sup)+'" placeholder="виберіть або впишіть нового" style="width:260px"></label>'+
-    '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label></div>';
+    '<label class="sub" style="display:flex;gap:6px;align-items:center">Рахунок <input class="inp" id="invdoc" maxlength="80" autocomplete="off" value="'+esc(S.doc)+'" placeholder="№ і дата (необов’язково)" style="width:220px"></label>'+inv8Vit()+'</div>';
   if(S.step==='done') return '<h3>Прихід записано: '+esc(S.res.no||'')+'</h3>'+S.resHtml+'<div class="mrow">'+(S.res.no?'<button type="button" class="btn ghost" data-unno="'+esc(S.res.no)+'" style="margin-right:auto">Записали випадково? Видалити…</button>':'')+'<button type="button" class="btn ghost" data-invnoart="1">Показати в таблиці сорти без артикула</button><button type="button" class="btn" data-m="close">Закрити</button></div>';
   if(S.step==='wait') return '<h3>Claude розбирає документ…</h3><p class="sub">Зазвичай це до хвилини, великий PDF — до двох. Вікно можна не закривати; нічого не записується, поки ви не перевірите і не натиснете «Записати».</p><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>';
   if(S.step==='ask') return inv4AskHtml();
@@ -4503,13 +4503,13 @@ function invSend(){ if(!invKindOk()) return; var S=ST.INV, sup=S.sup.trim(); if(
   var pcs=rows.reduce(function(t,x){ return t+(+x.qty); },0), keep=S;
   var nPlus=P.filter(function(r){ return invStatus(r).st==='plus'; }).length, nNew=rows.length-nPlus;
   ST.invAsk=1; confirmBox('Записати в «Розподіл»?', esc(sup)+': '+(nNew?plural(nNew,'новий сорт','нові сорти','нових сортів')+' — новими рядками в кінці «Розподілу»':'нових сортів немає')+(nPlus?'; '+plural(nPlus,'сорт уже є','сорти вже є','сортів уже є')+' від цього постачальника — кількість додасться в «'+(S.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'» їхніх рядків'+(S.kind==='order'?'':' (інша ціна — у «Ціна за 1000» через слеш, у «Примітці» — скільки по якій)')+'':'')+'. Разом '+int(pcs)+' шт.'+(S.isNew&&S.rep&&S.kind==='order'?' <b>Увага:</b> у '+int(S.rep.n)+' сортів уже замовлено рівно стільки ж — після запису буде вдвічі більше.':'')+(S.kind==='order'?' Це <b>нове замовлення</b>: кількість — у «Замовили (хотіли)», «Підтвердили» не змінюється — його допише підтвердження. Мікси — лише з підтвердження.':' Це <b>підтвердження</b>: кількість — у «Підтвердили». '+inv8ObTxt(P))+' Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль).', 'Так, записати', function(){
-    api('m.inv',{supplier:sup, doc:S.doc, kind:S.kind, file:S.fileName||'', rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
+    api('m.inv',{supplier:sup, doc:S.doc, kind:S.kind, vit:S.vit&&S.kind==='conf'&&!S.byOrd?1:0, file:S.fileName||'', rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
       var sk=(j.skipped||[]).length;
       var na=j.noArt||[], da=j.dupArt||[];
-      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.oNow!==''&&x.oNow!=null?', замовили '+int(x.oWas)+' → <b>'+int(x.oNow)+'</b>':'')+(x.price!==''?(x.newPrice?' · ціна тепер <b>'+esc(x.newPrice)+'</b>, скільки по якій — у «Примітці»':' · ціна у файлі '+fx(x.price,2)+', у рядку '+(x.rowPrice?fx(x.rowPrice,2):'кілька цін')+(x.col==='ord'?' (збережено в «Дозамовлення постачальникам»)':' (дописано в «Примітку»)')):'')+'</li>'; }).join('')+'</ul>':'';
+      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.price!==''?(x.newPrice?' · ціна тепер <b>'+esc(x.newPrice)+'</b>, скільки по якій — у «Примітці»':' · ціна у файлі '+fx(x.price,2)+', у рядку '+(x.rowPrice?fx(x.rowPrice,2):'кілька цін')+(x.col==='ord'?' (збережено в «Дозамовлення постачальникам»)':' (дописано в «Примітку»)')):'')+'</li>'; }).join('')+'</ul>':'';
       if(j.rc) plH+=rdConfHtml(j.rc);
       if(ST.GW) ST.GW.rord=null;
-      keep.resHtml=!j.n&&pl.length?plH+'<p class="sub">Нових рядків не було. Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.</p>':j.n?plH+'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — рядки '+int(j.from)+'–'+int(j.to)+' «Розподілу».'+(j.ob&&j.kind!=='order'?' Замовлення на них не було, тому «Замовили» = «Підтвердили».':'')+' Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.'+(j.bookErr?' <b>У «Накладні постачальників» не дописалося</b> — допишіть самі або скажіть мені.':'')+(sk?' Не записано: '+sk+'.':'')+'</p>'+
+      keep.resHtml=!j.n&&pl.length?plH+'<p class="sub">Нових рядків не було. Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.</p>':j.n?plH+'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — рядки '+int(j.from)+'–'+int(j.to)+' «Розподілу».'+(j.kind!=='order'&&j.n?' Замовлення на них не було, тому в «Замовили» стоїть 0.':'')+' Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.'+(j.bookErr?' <b>У «Накладні постачальників» не дописалося</b> — допишіть самі або скажіть мені.':'')+(sk?' Не записано: '+sk+'.':'')+'</p>'+
         (da.length?'<p class="sub">Артикул не поставлено — він уже стоїть в іншому рядку (дубль, артикул лише в одному рядку):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+da.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — арт. '+x.art+(x.row?' (рядок '+x.row+')':' (двічі в цьому приході)'))+'</li>'; }).join('')+'</ul>':'')+
         (na.length?'<p class="sub">Без артикула Флоріум — заведіть у номенклатуру або впишіть артикул у стовпець «Флоріум»:</p><ul class="sub" style="max-height:220px;overflow:auto;margin:0 0 8px">'+na.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — '+x.qty+' шт')+'</li>'; }).join('')+'</ul>':'')
         :'<p>'+esc(j.message||'Нічого не дописано.')+'</p>';
@@ -5948,7 +5948,7 @@ function invKindHtml(){ var k=ST.INV&&ST.INV.kind||'';
   return '<div class="invkind'+(k?'':' need')+'" role="group" aria-label="Що це за файл"><span class="invkl">Що це:</span>'+
     '<button type="button" class="chip'+(k==='order'?' on':'')+'" data-invkind="order" aria-pressed="'+(k==='order')+'">Замовлення постачальнику</button>'+
     '<button type="button" class="chip'+(k==='conf'?' on':'')+'" data-invkind="conf" aria-pressed="'+(k==='conf')+'">Підтвердження від постачальника</button>'+
-    '<span class="sub">'+(k==='order'?'кількість піде в «Замовили (хотіли)»; той самий сорт у того самого постачальника — додасться до його рядка':k==='conf'?'кількість піде в «Підтвердили»; якщо замовлення на сорт не було — у «Замовили» стане стільки ж':'спершу виберіть — від цього залежить, у яку колонку піде кількість')+'</span></div>'; }
+    '<span class="sub">'+(k==='order'?'кількість піде в «Замовили (хотіли)»; той самий сорт у того самого постачальника — додасться до його рядка':k==='conf'?'кількість піде в «Підтвердили»; «Замовили» не змінюється, у нового сорту — 0':'спершу виберіть — від цього залежить, у яку колонку піде кількість')+'</span></div>'; }
 function invKindOk(){ if(ST.INV&&(ST.INV.kind==='order'||ST.INV.kind==='conf')) return true; toast('Спершу виберіть угорі: це замовлення постачальнику чи підтвердження від постачальника.', true); var b=document.querySelector('.invkind'); if(b){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } return false; }
 
 /* =====================================================================
@@ -6157,9 +6157,9 @@ var WN=[
  {id:'inv13', r:'tzb', t:'[data-rdconf]', m:'[data-rdconf]', h:'Підтвердити замовлення вручну',
   w:'Постачальник підтвердив листом чи по телефону — виберіть партію, праворуч у «Що зробити» натисніть «Підтвердити вручну». Відкриється список замовленого з кількістю: виправте, де дали інакше, і запишіть.',
   q:['«Партії» → картка в «Замовили».','«Підтвердити вручну» → звірте кількість.','Для тесту закрийте вікно без запису.']},
- {id:'inv12', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Підтвердження без замовлення: «Замовили» = «Підтвердили»',
-  w:'Якщо файла замовлення не було, а одразу прийшла фактура, програма ставить у «Замовили» стільки ж, скільки підтвердили. Якщо на сорт є непідтверджене замовлення, «Замовили» не змінюється. Видалили запис — віднімається в обох колонках.',
-  q:['«Прихід» → додайте фактуру на сорт, якого не замовляли → «Записати».','У вікні має бути «Замовлення на ці сорти не було».','Для тесту натисніть «Ні».']},
+ {id:'inv14', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Підтвердження без замовлення і галочка «Замовив Віталій»',
+  w:'Якщо замовлення не було, програма записує лише «Підтвердили»: у «Замовили» нового сорту стоїть 0, а якщо сорт уже є — лишається цифра, яка була. Товар замовив Віталій — поставте галочку: позначка лишиться в журналі, а ваші відкриті замовлення не закриються.',
+  q:['«Прихід» → додайте фактуру → «Розібрати».','Поставте галочку «Замовив Віталій» поруч із рахунком і натисніть «Записати».','У вікні має бути «Замовив Віталій» і 0. Для тесту натисніть «Ні».']},
  {id:'inv11', r:'tzs', t:'[data-invopen]', m:'[data-invopen]', v:'wn-inv', h:'Нова вкладка Grow «Накладні постачальників»',
   w:'Там зібрано все, що вже підтвердили постачальники: документ, сорт, кількість, ціна, файл. Кожне нове підтвердження програма дописує туди сама. Якщо додати документ, номер якого там уже є, вона про це скаже і зніме галочки.',
   q:['Відкрийте в Grow вкладку «Накладні постачальників».','«Прихід» → додайте фактуру, яку вже записували раніше → «Розібрати».','Має з’явитися «Документ № … уже записано».','Закрийте вікно без запису.']},
@@ -6345,7 +6345,7 @@ function rdClick(t){ var a;
 function rdV(nm, sz){ var L=ST.GV?ST.GV.list:[], a=String(nm||'').trim().toLowerCase(), b=String(sz||'').replace(/^'/,'').trim(); for(var i=0;i<L.length;i++){ if(String(L[i].name).trim().toLowerCase()===a&&String(L[i].size).trim()===b) return L[i]; } return null; }
 function rdInvNote(ko, mine, q){ var v=mine&&rdV(mine.nm, mine.sz), b=rdBuy(v);
   if(ko) return b>0?' · УВАГА: уже дозамовлено '+int(b)+' шт і ще не підтверджено — якщо це те саме замовлення, зніміть галочку':'';
-  return (b>0?' · закриє дозамовлене: '+int(Math.min(b,q))+' з '+int(b):'')+' · стане «чекає розподілу»'; }
+  return (b>0&&!inv8VitOn()?' · закриє дозамовлене: '+int(Math.min(b,q))+' з '+int(b):'')+' · стане «чекає розподілу»'; }
 
 /* ціна рядка Grow; якщо їх дві («84/90») — та, що збігається з ціною чи кількістю в рахунку */
 function inv2P(c, r){ var P=prNums(c), a=+String(r&&r.p||'').replace(',','.'), b=+(r&&r.q||0); return P.indexOf(a)>=0?a:P.indexOf(b)>=0?b:(P[0]||0); }
@@ -6662,13 +6662,16 @@ document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.clos
   if(S.rows.some(function(x){ return x!==r&&String(x.art||'')===r.artH.a; })){ toast('Цей артикул уже стоїть в іншому рядку файлу.', true); return; } r.art=r.artH.a; r.artA=0; r.artName=r.artH.n; r.artH=null; inv2Draw(); inv6Line(); });
 
 document.addEventListener('change',function(ev){ if(ev.target&&ev.target.id==='invdoc'&&ST.INV&&ST.INV.step==='review') setTimeout(inv8Same,0); });
-/* підтвердження без замовлення (рішення власника 24.12.2026, 13:11): «Замовили» стане стільки ж, скільки підтвердили; є відкрите замовлення — не чіпаємо */
-function inv8ObTxt(P){ var R=ST.GV.R, a=0, b=0; P.forEach(function(r){ if(invStatus(r).st!=='plus'){ a++; return; } var mi=inv6Mine(r); if(ST.INV.byOrd||rdBuy(mi&&rdV(mi.nm, mi.sz))>0){ b++; return; } var g=inv2Row(r), v=g&&R.ord>=0?g[R.ord+1]:'x'; if((typeof v==='number'||v===''||v==null)&&gN(v)<=gN(g[R.conf+1])) a++; else b++; });
-  return (a?(b?'На '+plural(a,'сорт','сорти','сортів')+' замовлення не було':'Замовлення на '+(P.length===1?'цей сорт':'ці сорти')+' не було')+' — «Замовили (хотіли)» програма поставить <b>стільки ж</b>.':'')+(b?(a?' ':'')+(a?'На решту ('+int(b)+') замовлення вже є':'Замовлення на них є')+' — «Замовили (хотіли)» не змінюється.':''); }
+/* підтвердження без замовлення (рішення власника 24.12.2026, 14:12): пишемо лише «Підтвердили»; у «Замовили» нового сорту — 0, у наявного — як було */
+function inv8ObTxt(P){ var n=P.filter(function(r){ return invStatus(r).st!=='plus'; }).length, v=inv8VitOn(); return (v?'<b>Замовив Віталій</b>: ':'')+'«Замовили (хотіли)» '+(n?(n<P.length?'не змінюється, а в нових сортів буде 0':'буде 0'+(v?'':', бо замовлення не було')):'не змінюється')+'.'; }
+/* галочка «Замовив Віталій» (рішення власника 24.12.2026, 14:13): товар замовили не через нас — у «Замовили» 0, позначка в журналі, наші відкриті дозамовлення не закриваються */
+function inv8VitOn(){ var S=ST.INV; return !!(S&&S.vit&&S.kind==='conf'&&!S.byOrd); }
+function inv8Vit(){ var S=ST.INV; return S&&S.kind==='conf'&&!S.byOrd?'<label class="sub" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="У «Замовили» стане 0; відкриті дозамовлення не закриються"><input type="checkbox" class="ckb" id="invvit"'+(S.vit?' checked':'')+'> Замовив Віталій</label>':''; }
+document.addEventListener('change',function(ev){ var S=ST.INV; if(!ev.target||ev.target.id!=='invvit'||!S) return; S.vit=ev.target.checked?1:0; if(S.step==='review'){ inv2Draw(); inv2Ban(); } });
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='134', VERN='', VERT=0;
+var APPV='135', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
