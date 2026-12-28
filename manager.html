@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4l17lDKcVnWoRUXizjYEGqn/0qDMWNl+VJ2OyDnaM8M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EmtUEOzEdVvSF0GELxMj13mOL0wvKHZZb1v8PpJafqQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5659,6 +5659,12 @@ function mxPrevFill(k, soft){
   if(!soft){ toast(d?'Заповнила з «'+f.src+'» — перевірте кількості на цей сезон.':'Нічого не змінилося.'); }
   return !!d;
 }
+/* вікно з таблицею саме розширюється, щоб не гортати вбік (власник, 28.12.2026, 09:05): скільки не влазить — стільки й додаємо, але не ширше за екран */
+function mbFit(){ var m=$('modal'), b=m&&!m.hidden&&m.querySelector('.mbox'); if(!b) return; var max=document.documentElement.clientWidth-24;
+  for(var k=0;k<3;k++){ var d=0; b.querySelectorAll('table').forEach(function(t){ var p=t.parentElement; if(p&&p!==b&&p.clientWidth) d=Math.max(d, p.scrollWidth-p.clientWidth); });
+    var w=b.offsetWidth; if(d<2||w>=max) return; b.style.width=Math.min(max, w+d+2)+'px'; } }
+(function(){ var raf=0, go=function(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; try{ mbFit(); }catch(e){ console.error('mbFit', e); } }); }; new MutationObserver(go).observe($('modal'), {childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class']});
+  window.addEventListener('resize', function(){ var b=$('modal').querySelector('.mbox'); if(b) b.style.width=''; go(); }); })();
 
 /* ---------- Під замовлення (21.12.2026): що клієнти замовили під замовлення, сорт + розмір разом; менеджер вирішує й позначає «Замовлено» ---------- */
 var POF=[['todo','Вирішити'],['can','Можна замовити'],['ordered','Замовлено'],['more','Дозамовити'],['no','Не можна'],['all','Усі']];
@@ -6734,7 +6740,7 @@ document.addEventListener('change',function(ev){ var S=ST.INV; if(!ev.target||ev
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='139', VERN='', VERT=0;
+var APPV='140', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
