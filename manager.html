@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-S6yVG/U2E3xUVw9mUjgH8I2xzquosG08INxql3NvzMw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XRd1BNDFFbp9bk4skalWL7BS9dMPs+18LVpunPQVaow='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1000,8 +1000,14 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 /* зміни в замовленні таблицею */
 .chgt{min-width:0!important}.chgt td{vertical-align:middle}.chgt td.chr{display:table-cell;background:none;padding:6px 4px 6px 12px;width:40px}.chgt td .sub{display:block;font-size:11.5px}.chgt td .cxs{display:none}.chgt .chq{white-space:nowrap;font-size:14px;background:#EEF3FF}.chgt .chq span{color:var(--muted)}.chgt .chq b{color:#1E3A8A;font-size:17px}
 .chgt tr.chgg td{background:#F7F9F5;font-size:12.5px;color:var(--ink2);padding:8px 12px}.chgt tr.chgg td b{color:var(--ink)}.chgt tr.chgg td span{margin-left:10px;color:var(--muted)}.chgt .r{color:var(--no,#B42318)}.chgt .legend{margin:0}.chgm{margin:10px 14px 14px}.chgb .scroll{border-top:1px solid var(--line)}
-.chgi{color:var(--ink2)!important}.lnsum b{display:inline!important;font-weight:700;color:var(--ink)}
+.chgi{color:var(--ink2)!important}
 @media (max-width:1100px){.chgt .cx{display:none}.chgt td .cxs{display:block}.chgt .nm{min-width:150px}}@media (max-width:640px){.chgt .cy{display:none}.chgt .nm{min-width:0}.chgt tr.chgg td span{display:block;margin:2px 0 0}}
+
+/* загальний список замовлення */
+.ordh{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.ordh .ordb{margin-left:auto;display:flex;gap:8px}.ordt tr.off td.nm b{text-decoration:line-through}.ordt tfoot td{background:#F7F9F5;border-top:2px solid var(--line);font-size:14px}.ordt .edit{margin-top:8px;border-radius:12px}.ordt tr.edn td{background:#FFFDF3}.ordt .nm .sub.gmk{margin-top:2px}
+@media (max-width:1100px){.ordt td.acts .lb{padding:6px 8px}}
+@media (max-width:640px){.ordt thead{display:none}.ordt tbody tr,.ordt tfoot tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border-bottom:1px solid var(--line);padding:4px 0}.ordt tbody tr.tt-hide{display:none}.ordt td{border:0!important;padding:6px 8px!important}.ordt td.q{border-radius:10px;align-self:start}.ordt td.q:after{content:' уп.';font-size:12px;font-weight:600}.ordt td.num b:after{content:' €';font-weight:600}.ordt td.q b:after{content:''}.ordt td.acts{grid-column:1/-1;width:auto;display:flex;gap:6px;flex-wrap:wrap}.ordt td.acts .lb{width:auto;margin:0!important}}
+.ordt .edit b{display:inline!important}@media (max-width:1600px){.ordt .cz{display:none}.ordt.ltab .nm{min-width:150px}.ordt td.acts .lb{padding:4px 7px}.ordt.ltab td,.ordt.ltab th{padding-left:5px;padding-right:5px}}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -3360,31 +3366,8 @@ function viewOrder(){
   else if(t.picking>0) h+='<div class="act a-pick"><div class="tx"><b>У відправці: '+plural(t.picking,'упаковка','упаковки','упаковок')+'</b><span>Слідкуйте за відправкою нижче: оплата → збір → ТТН.</span></div></div>';
   else h+='<div class="act a-sent"><div class="tx"><b>Усе відправлено</b><span>Замовлення виконане.</span></div></div>';
 
+  h+=ordTab(o, t);   /* спершу загальний список, зміни й решта — нижче */
   h+=chgTab(o);
-  /* позиції */
-  h+='<div class="sec"><h2>Що замовив клієнт</h2>'+legend(t.waiting,t.ready,t.picking,t.shipped,t.cancelled)+'</div><div class="box lines">';
-  o.lines.forEach(function(l){
-    var v=lv(l), off=v.ordered-v.cancelled<=0, ed=ST.editSku===l.sku;
-    var sn=!off&&ST.G?supNums(l):null, gn=sn?'<small class="'+(sn.rest!=null&&sn.rest<0?(sn.flo+sn.rest>=0?'fl':'r'):sn.rest!=null&&sn.opt>0&&sn.rest<sn.opt*(1-OPT_LOW)?'o':'')+'">замовили OPT '+int(sn.sold)+' · лишилось OPT '+(sn.rest==null?'—':int(sn.rest))+' · Florium '+int(sn.flo)+'</small>':'';
-    h+='<div class="ln'+(off?' off':'')+'"><div class="nm"><b>'+esc(l.name)+'</b><span class="sub">'+esc([l.packing,l.size].filter(String).join(' · '))+' · '+(l.pcs?int(l.pcs)+' шт в уп. · ':'')+'арт. '+esc(l.sku)+'</span>'+(off?'':lnSum(l))+chgTag(l)+repTag(l)+(gn?'<span class="optw">'+gn+'</span>':'')+'</div>'+
-      '<div class="mid">'+bar(v.waiting,v.ready,l.inShip-l.shipped,l.shipped,v.cancelled)+legend(v.waiting,v.ready,l.inShip-l.shipped,l.shipped,v.cancelled)+'</div>'+
-      '<div class="acts">'+(v.waiting&&o.base!=='Скасоване'?'<button type="button" class="lb red" data-none="'+esc(l.sku)+'">Немає</button>':'')+
-      (v.ready>0&&o.base==='Прийняте'?'<button type="button" class="lb red" data-noner="'+esc(l.sku)+'">Не треба</button>':'')+
-      ((v.waiting||v.ready)&&o.base!=='Скасоване'?'<button type="button" class="lb bl" data-rep="'+esc(l.sku)+'">Заміна</button>':'')+
-      (l.ready>0&&o.base==='Прийняте'&&!ST.edits[l.sku]?'<button type="button" class="lb pk" data-brak="ready|'+esc(l.sku)+'">Брак</button>':'')+
-      '<button type="button" class="lb" data-ed="'+esc(l.sku)+'">'+(ed?'Сховати':'Змінити')+'</button></div>';
-    if(ed) h+='<div class="edit"><label>Замовлено<input class="inp qty'+(v.bad?' bad':'')+'" type="number" min="0" inputmode="numeric" data-f="ordered" data-sku="'+esc(l.sku)+'" value="'+v.ordered+'"></label>'+
-      '<label>Не буде<input class="inp qty" type="number" min="0" inputmode="numeric" data-f="cancelled" data-sku="'+esc(l.sku)+'" value="'+v.cancelled+'"></label>'+
-      '<label>Готово (зі складу)<input class="inp qty'+((v.ready-l.ready)>l.free||v.ready>v.maxR?' bad':'')+'" type="number" min="0" inputmode="numeric" data-f="ready" data-sku="'+esc(l.sku)+'" value="'+v.ready+'"'+(o.base==='Прийняте'?'':' disabled')+'></label>'+
-      '<span class="sub">На складі вільно: <b>'+int(l.free)+'</b>. Уже у відправках: '+int(l.inShip)+'.</span></div>';
-    h+='</div>';
-  });
-  ST.add.forEach(function(n,i){
-    var rl=n.replaces?o.lines.filter(function(x){ return x.sku===n.replaces; })[0]:null;
-    h+='<div class="ln"><div class="nm"><b>'+esc(n.name)+'<span class="tag new">нова</span></b>'+(n.replaces?'<span class="rtag">⇄ замість «'+esc(rl?rl.name:'арт. '+n.replaces)+'»</span>':'')+'<span class="sub">'+esc([n.packing,n.size].filter(String).join(' · '))+' · '+int(n.qty)+' уп.</span></div><div class="mid"><span class="sub">з’явиться після збереження</span></div><div class="acts"><button type="button" class="lb red" data-unadd="'+i+'">Прибрати</button></div></div>';
-  });
-  h+='<div class="ln"><div class="nm"><button type="button" class="lb bl" data-act="add">+ Додати позицію</button></div></div></div>';
-
   h+='<div class="grid2" style="margin-top:16px"><details class="box"><summary>Клієнт і доставка</summary><dl class="info">'+
     [['Клієнт', esc(hd.login||'—')+' · <a href="#client='+esc(hd.phone)+'">усі його замовлення</a>'], ['Телефон', '<a href="tel:+38'+esc(hd.phone)+'">'+esc(hd.phone)+'</a>'],
      ['Отримувач', esc(hd.name||'—')+(hd.rphone?' · '+esc(hd.rphone):'')], ['Доставка', esc([hd.delivery,hd.city,hd.point].filter(String).join(', ')||'—')],
@@ -6293,7 +6276,21 @@ function chgTr(r){ var x=r.x, l=r.l||{}, nm=r.l?r.l.name:x.t==='rep'?x.to:x.name
     '<td class="cy">'+(v&&!off?legend(v.waiting,v.ready,l.inShip-l.shipped,l.shipped,0):'<span class="sub">'+(r.l?'не відправляємо':'—')+'</span>')+'</td></tr>'; }
 /* рядок даних про товар — для бокової панелі клієнта і списку «Що замовив клієнт» */
 function chgInfo(l){ return l?esc([l.packing, l.size, l.pcs?int(l.pcs)+' шт в уп.':'', 'арт. '+l.sku, l.price?fmt(l.price)+' € за уп.':''].filter(Boolean).join(' · ')):''; }
-function lnSum(l){ var q=oeEff(l), p=Number(l.price)||0, n=Number(l.pcs)||0; return '<span class="sub lnsum">'+int(q)+' уп.'+(n?' = <b>'+int(q*n)+' шт</b>':'')+' · '+fmt(p)+' € за уп.'+(n?' ('+fmt(p/n)+' за шт)':'')+' · разом <b>'+fmt(q*p)+' €</b></span>'; }
+/* «Що замовив клієнт» — загальним списком-таблицею, першим на сторінці замовлення (власник, 28.12.2026, 11:32: «загальний список, а зміни і все решту пізніше») */
+function ordTab(o, t){ var T=[0,0,0,0], base=o.base, n=0;
+  var rows=o.lines.map(function(l){ var v=lv(l), q=Math.max(0,v.ordered-v.cancelled), off=q<=0, ed=ST.editSku===l.sku, p=Number(l.price)||0, k=Number(l.pcs)||0, lc=lineCats(l.sku), z='<span class="zz">—</span>'; if(!off){ n++; T[0]+=q; T[1]+=q*k; T[2]+=q*p; }
+    var st=v.waiting>0?'чекає':v.ready>0?'готово':l.inShip>l.shipped?'у відправці':l.shipped>0?'відправлено':'не буде', fx=[lc[1]?'Категорія:'+lc[1]:'', ST.G?'Гурт (OPT):'+supCat(l):'', l.po?'Позначка:під замовлення':'', l.hold?'Позначка:разом з рештою':'', l.repName||(l.repTo&&l.repTo.length)?'Позначка:заміна':'', l.chg?'Позначка:змінено':''].filter(String).join('|');
+    var act=(v.waiting&&base!=='Скасоване'?'<button type="button" class="lb red" data-none="'+esc(l.sku)+'">Немає</button>':'')+(v.ready>0&&base==='Прийняте'?'<button type="button" class="lb red" data-noner="'+esc(l.sku)+'">Не треба</button>':'')+((v.waiting||v.ready)&&base!=='Скасоване'?'<button type="button" class="lb bl" data-rep="'+esc(l.sku)+'">Заміна</button>':'')+(l.ready>0&&base==='Прийняте'&&!ST.edits[l.sku]?'<button type="button" class="lb pk" data-brak="ready|'+esc(l.sku)+'">Брак</button>':'')+'<button type="button" class="lb" data-ed="'+esc(l.sku)+'">'+(ed?'Сховати':'Змінити')+'</button>';
+    var edit=ed?'<div class="edit"><label>Замовлено<input class="inp qty'+(v.bad?' bad':'')+'" type="number" min="0" inputmode="numeric" data-f="ordered" data-sku="'+esc(l.sku)+'" value="'+v.ordered+'"></label><label>Не буде<input class="inp qty" type="number" min="0" inputmode="numeric" data-f="cancelled" data-sku="'+esc(l.sku)+'" value="'+v.cancelled+'"></label>'+
+      '<label>Готово (зі складу)<input class="inp qty'+((v.ready-l.ready)>l.free||v.ready>v.maxR?' bad':'')+'" type="number" min="0" inputmode="numeric" data-f="ready" data-sku="'+esc(l.sku)+'" value="'+v.ready+'"'+(base==='Прийняте'?'':' disabled')+'></label><span class="sub">На складі вільно: <b>'+int(l.free)+'</b>. Уже у відправках: '+int(l.inShip)+'.</span></div>':'';
+    return '<tr class="'+(off&&!ed?'off':'')+(ed?' edn':'')+'" data-fx="'+esc(fx)+'"><td class="sku cx">'+esc(l.sku)+'</td><td class="nm"><b>'+esc(l.name)+'</b>'+(l.po?'<span class="pill c-po potag">'+(l.npo?'немає в «Розподілі»':'під замовлення')+'</span>':'')+'<span class="sub cxs">'+chgInfo(l)+'</span>'+chgTag(l)+repTag(l)+gMarks(l)+edit+'</td><td class="pk cx">'+(l.packing?esc(l.packing):z)+'</td><td class="cx">'+(l.size?esc(l.size):z)+'</td><td class="num cx">'+(k?int(k):z)+'</td><td class="num cx cz">'+(k?fmt(p/k):z)+'</td><td class="num cx"><b>'+fmt(p)+'</b></td>'+
+      '<td class="num q">'+int(q)+'</td><td class="num cx">'+(k?int(q*k):z)+'</td><td class="num"><b>'+fmt(q*p)+'</b></td>'+supTds(l).replace(/<td class="/g,'<td class="cx ')+'<td class="cy" data-fv="'+st+'">'+legend(v.waiting,v.ready,l.inShip-l.shipped,l.shipped,v.cancelled)+'</td><td class="acts">'+act+'</td></tr>'; }).join('');
+  rows+=ST.add.map(function(a,i){ var rl=a.replaces?o.lines.filter(function(x){ return x.sku===a.replaces; })[0]:null, p=Number(a.price)||0, k=Number(a.pcs)||0; return '<tr><td class="sku cx">'+esc(a.sku||'')+'</td><td class="nm"><b>'+esc(a.name)+'<span class="tag new">нова</span></b>'+(a.replaces?'<span class="rtag">⇄ замість «'+esc(rl?rl.name:'арт. '+a.replaces)+'»</span>':'')+'<span class="sub">з’явиться після збереження</span></td><td class="pk cx">'+esc(a.packing||'')+'</td><td class="cx">'+esc(a.size||'')+'</td><td class="num cx">'+(k?int(k):'')+'</td><td class="num cx cz">'+(k&&p?fmt(p/k):'')+'</td><td class="num cx">'+(p?fmt(p):'')+'</td><td class="num q">'+int(a.qty)+'</td><td class="num cx">'+(k?int(k*a.qty):'')+'</td><td class="num">'+(p?fmt(p*a.qty):'')+'</td><td class="cx"></td><td class="cx"></td><td class="cx"></td><td class="cy"></td><td class="acts"><button type="button" class="lb red" data-unadd="'+i+'">Прибрати</button></td></tr>'; }).join('');
+  return '<div class="sec ordh"><h2>Що замовив клієнт</h2><span class="sub">'+plural(n,'позиція','позиції','позицій')+'</span>'+legend(t.waiting,t.ready,t.picking,t.shipped,t.cancelled)+'<span class="ordb"><button type="button" class="lb" data-ordx="1">Excel</button><button type="button" class="lb bl" data-act="add">+ Додати позицію</button></span></div>'+
+    '<div class="box"><div class="scroll"><table class="htab ltab chgt ordt"><thead><tr><th class="cx">Арт.</th><th>Назва</th><th class="cx">Фасування</th><th class="cx">Розмір</th><th class="num cx">Шт<br>в уп.</th><th class="num cx cz">Ціна<br>за шт, €</th><th class="num cx">Ціна<br>за уп., €</th><th class="num qh">Замовив,<br>уп.</th><th class="num cx">Усього,<br>шт</th><th class="num" title="Без знижки клієнта">Сума, €</th><th class="num cx" title="Скільки цибулин цього сорту вже замовили гурт-клієнти — усі замовлення, і ще не прийняті теж">Замовили<br>OPT, шт</th><th class="num sup cx" title="Розподіл OPT у Grow мінус уже замовлене">Лишилось<br>OPT, шт</th><th class="num cx" title="Розподіл Florium у Grow — скільки можна перекинути гурту">Florium,<br>шт</th><th class="cy">Де товар зараз</th><th></th></tr></thead><tbody>'+rows+'</tbody>'+
+    '<tfoot><tr><td class="cx"></td><td><b>Разом</b></td><td class="cx" colspan="4"></td><td class="cx cz"></td><td class="num q">'+int(T[0])+'</td><td class="num cx"><b>'+int(T[1])+'</b></td><td class="num"><b>'+fmt(T[2])+'</b></td><td class="cx" colspan="3"></td><td class="cy"></td><td></td></tr></tfoot></table></div></div>'; }
+function ordCsv(o){ tzCsv('zamovlennya-'+o.head.no, [['Артикул','Назва','Фасування','Розмір','Шт в уп.','Ціна за шт, €','Ціна за уп., €','Замовив, уп.','Усього, шт','Сума без знижки, €','Чекає, уп.','Готово, уп.','Відправлено, уп.','Не буде, уп.']].concat(o.lines.map(function(l){ var v=lv(l), q=Math.max(0,v.ordered-v.cancelled), k=Number(l.pcs)||0, p=Number(l.price)||0; return [l.sku,bkCsvS(l.name),l.packing||'',bkCsvS(l.size||''),k||'',k?bkCsvN(Math.round(p/k*10000)/10000):'',bkCsvN(p),q,k?q*k:'',bkCsvN(Math.round(q*p*100)/100),v.waiting||'',v.ready||'',l.shipped||'',v.cancelled||'']; }))); }
+document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ordx]'); if(t&&ST.order) ordCsv(ST.order); });
 document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-chgm]'), a; if(!t) return; a=t.getAttribute('data-chgm').split('|'); ST.chgA=ST.chgA||{}; ST.chgA[a[0]]=!!a[1]; render(); });
 document.addEventListener('toggle', function(ev){ var t=ev.target; if(t&&t.hasAttribute&&t.hasAttribute('data-chgd')){ ST.chgX=ST.chgX||{}; ST.chgX[t.getAttribute('data-chgd')]=!t.open; } }, true);
 
@@ -6303,9 +6300,9 @@ document.addEventListener('toggle', function(ev){ var t=ev.target; if(t&&t.hasAt
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
- {id:'chg', d:'2026-12-28', r:'clients', any:1, t:'.chgt', alt:'.search', m:'.chgb>summary', v:'wn-chg', h:'Зміни в замовленні: повна інформація про товар',
-  w:'У картці замовлення «Заміни і зміни» тепер таблиця: артикул, фасування, розмір, скільки штук в упаковці, ціна, було → стало, на скільки змінилась сума, скільки гурту лишилось і де товар зараз. Хто й коли змінив — одним рядком над позиціями. У «Що замовив клієнт» видно штуки, ціну за штуку і суму.',
-  q:['«Клієнти» → відкрийте замовлення, яке змінювали.','Довгий список показує 8 рядків: натисніть «Показати всі».','Порівняйте «Зміна суми» з тим, що домовились із клієнтом.']},
+ {id:'chg', d:'2026-12-28', r:'clients', any:1, t:'.ordt', alt:'.search', m:'[data-ordx],.chgb>summary', v:'wn-chg', h:'Замовлення: загальний список, а зміни — нижче',
+  w:'У замовленні першим іде весь список: артикул, фасування, розмір, штук в упаковці, ціна, скільки замовив, сума, скільки гурту лишилось і де товар зараз. Є фільтр, сортування й Excel. «Заміни і зміни» — під списком, такою самою таблицею: було → стало і на скільки змінилась сума.',
+  q:['«Клієнти» → відкрийте замовлення.','Натисніть «Сума, €» у заголовку — список відсортується.','Прогорніть нижче: там «Заміни і зміни в цьому замовленні».']},
  {id:'whos', d:'2026-12-28', r:'tzs', t:'.nzchain .whs', alt:'span.whs', m:'.nzchain .whs', v:'wn-whos', h:'«Гурт продав»: наведіть — і видно, хто скільки замовив',
   w:'Наведіть мишку на «Гурт продав» у панелі сорту або на число в колонці «Гурт прод.». Побачите клієнтів, скільки хто замовив і номер замовлення. Кнопка з номером відкриває замовлення в новій вкладці, а «Сорти» лишаються як були.',
   q:['«Сорти» → виберіть сорт → наведіть на «Гурт продав».','Натисніть № замовлення: відкриється нова вкладка.','У списку те саме працює на числі «Гурт прод.».']},
@@ -7161,7 +7158,7 @@ document.addEventListener('change',function(ev){ var S=ST.INV; if(!ev.target||ev
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='146', VERN='', VERT=0;
+var APPV='147', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
