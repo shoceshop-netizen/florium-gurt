@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1c++2v+VoGmlaopbOIXlY56kbkz73ldbi6GlH+qswdo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JsZ2tLLc++pVC0X1F9MDjM+oVzl8Ec4X4cVS66kMEPA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4288,7 +4288,7 @@ function tzOversold(v){ var e=v.e, d=gN(e.d), m=gN(e.m), p=gN(e.p), cap=(v.furyA
   return Math.max(0, (v.sold||0)+d+m+p-cap); }   /* лише справді продане гуртом (18.12.2026); розподілене на OPT, але не продане, — це «Переробити розподіл» */
 /* ===== Дозамовлення постачальнику (рішення власника 18.12.2026) =====
    Вибираєте постачальника — усі його сорти з «Розподілу»; де бракує, кількість уже вписана. «Записати» — дозамовлення йде в окрему
-   вкладку Grow «Дозамовлення постачальникам» (номер, хто, коли, що), а «Дозамовити» сорту = скільки всього дозамовили (Florium це враховує).
+   вкладку Grow «Замовлення постачальникам» (номер, хто, коли, що), а «Дозамовити» сорту = скільки всього дозамовили (Florium це враховує).
    Текст для постачальника — копіюється, щоб вставити в лист чи месенджер. */
 function roSupOf(r){ var R=ST.GV.R; return R.sup<0?'':String(r[R.sup+1]==null?'':r[R.sup+1]).replace(/^'/,'').trim(); }
 function roSupList(){ var m={}; ST.GV.rows.forEach(function(r){ var s=roSupOf(r); if(!s) return; var o=m[s]||(m[s]={n:s, c:0, os:0, ks:{}}); if(o.ks[r[0]]) return; o.ks[r[0]]=1; o.c++; var v=ST.GV.by[r[0]], Q=v&&optNeed(v); if(v&&(tzOversold(v)>0||(Q&&Q.need>0))) o.os++; });
@@ -4617,13 +4617,13 @@ function invSend(){ if(!invKindOk()) return; var S=ST.INV, sup=S.sup.trim(); if(
   var rows=P.map(function(r){ return {name:String(r.name).trim(), size:String(r.size||'').trim(), qty:String(r.q).replace(/[\s\u00a0]/g,''), price:String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.'), cat:String(invStatus(r).st==='plus'?(inv6Mine(r)||{}).cat||'':r.cat||S.cat||'').trim(), sizeF:String(r.sizeF||'').trim(), art:String(r.art||''), note:String(r.note||'').trim()}; });
   var pcs=rows.reduce(function(t,x){ return t+(+x.qty); },0), keep=S;
   var nPlus=P.filter(function(r){ return invStatus(r).st==='plus'; }).length, nNew=rows.length-nPlus;
-  ST.invAsk=1; confirmBox('Записати в «Розподіл»?', esc(sup)+': '+(nNew?plural(nNew,'новий сорт','нові сорти','нових сортів')+(function(){ var z=P.filter(function(r){ return invStatus(r).st==='size'; }).length; return z&&SRV96?' — новими рядками, '+(z===nNew?'':'з них '+int(z)+' ')+'поруч з іншим розміром того самого сорту':' — новими рядками в кінці «Розподілу»'; })():'нових сортів немає')+(nPlus?'; '+plural(nPlus,'сорт уже є','сорти вже є','сортів уже є')+' від цього постачальника — кількість додасться в «'+(S.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'» їхніх рядків'+(S.kind==='order'?'':' (інша ціна — у «Ціна за 1000» через слеш, у «Примітці» — скільки по якій)')+'':'')+'. Разом '+int(pcs)+' шт.'+(S.isNew&&S.rep&&S.kind==='order'?' <b>Увага:</b> у '+int(S.rep.n)+' сортів уже замовлено рівно стільки ж — після запису буде вдвічі більше.':'')+(S.kind==='order'?' Це <b>нове замовлення</b>: кількість — у «Замовили (хотіли)», «Підтвердили» не змінюється — його допише підтвердження. Мікси — лише з підтвердження.':' Це <b>підтвердження</b>: кількість — у «Підтвердили». '+inv8ObTxt(P))+' Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль).', 'Так, записати', function(){
-    api('m.inv',{supplier:sup, doc:S.doc, kind:S.kind, vit:S.vit&&S.kind==='conf'&&!S.byOrd?1:0, file:S.fileName||'', rows:rows}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
+  ST.invAsk=1; confirmBox('Записати в «Розподіл»?', (S.poMark?'<b>Разом із записом поставиться позначка «Замовлено»</b> — '+plural(S.poMark.items.length,'сорт','сорти','сортів')+'. ':'')+esc(sup)+': '+(nNew?plural(nNew,'новий сорт','нові сорти','нових сортів')+(function(){ var z=P.filter(function(r){ return invStatus(r).st==='size'; }).length; return z&&SRV96?' — новими рядками, '+(z===nNew?'':'з них '+int(z)+' ')+'поруч з іншим розміром того самого сорту':' — новими рядками в кінці «Розподілу»'; })():'нових сортів немає')+(nPlus?'; '+plural(nPlus,'сорт уже є','сорти вже є','сортів уже є')+' від цього постачальника — кількість додасться в «'+(S.kind==='order'?'Замовили (хотіли)':'Підтвердили')+'» їхніх рядків'+(S.kind==='order'?'':' (інша ціна — у «Ціна за 1000» через слеш, у «Примітці» — скільки по якій)')+'':'')+'. Разом '+int(pcs)+' шт.'+(S.isNew&&S.rep&&S.kind==='order'?' <b>Увага:</b> у '+int(S.rep.n)+' сортів уже замовлено рівно стільки ж — після запису буде вдвічі більше.':'')+(S.kind==='order'?' Це <b>нове замовлення</b>: кількість — у «Замовили (хотіли)», «Підтвердили» не змінюється — його допише підтвердження. Мікси — лише з підтвердження.':' Це <b>підтвердження</b>: кількість — у «Підтвердили». '+inv8ObTxt(P))+' Артикул Флоріум ставиться, лише якщо його ще немає в іншому рядку (дубль).', 'Так, записати', function(){
+    api('m.inv',{supplier:sup, doc:S.doc, kind:S.kind, vit:S.vit&&S.kind==='conf'&&!S.byOrd?1:0, file:S.fileName||'', rows:rows, po:S.poMark||undefined}).then(function(j){ ST.INV=keep; keep.sent=true; keep.res=j; keep.step='done';
       var sk=(j.skipped||[]).length;
       var na=keep.byPo?[]:j.noArt||[], da=j.dupArt||[];
-      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.price!==''?(x.newPrice?' · ціна тепер <b>'+esc(x.newPrice)+'</b>, скільки по якій — у «Примітці»':' · ціна у файлі '+fx(x.price,2)+', у рядку '+(x.rowPrice?fx(x.rowPrice,2):'кілька цін')+(x.col==='ord'?' (збережено в «Дозамовлення постачальникам»)':' (дописано в «Примітку»)')):'')+'</li>'; }).join('')+'</ul>':'';
+      var pl=j.plus||[], plH=pl.length?'<p>Додано до наявних рядків ('+pl.length+'):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+pl.map(function(x){ return '<li>'+esc(x.name+(x.size?' '+x.size:''))+' — рядок '+int(x.row)+': '+(x.col==='ord'?'замовили':'підтвердили')+' '+int(x.was)+' → <b>'+int(x.now)+'</b>'+(x.price!==''?(x.newPrice?' · ціна тепер <b>'+esc(x.newPrice)+'</b>, скільки по якій — у «Примітці»':' · ціна у файлі '+fx(x.price,2)+', у рядку '+(x.rowPrice?fx(x.rowPrice,2):'кілька цін')+(x.col==='ord'?' (збережено в «Замовлення постачальникам»)':' (дописано в «Примітку»)')):'')+'</li>'; }).join('')+'</ul>':'';
       if(j.rc) plH+=rdConfHtml(j.rc);
-      if(ST.GW) ST.GW.rord=null; if(ST.D.po) ST.D.po.got=0; if(keep.byPo&&poOn()) poReload().catch(function(){});
+      if(j.poErr) setTimeout(function(){ toast('У «Розподіл» записано, але позначку «Замовлено» поставити не вдалося: '+j.poErr+' Поставте її ще раз.', true); },600); else if(j.po) setTimeout(function(){ toast('Позначено «Замовлено»: '+plural(j.po,'сорт','сорти','сортів')+'.'); },600); if(ST.GW) ST.GW.rord=null; if(ST.D.po) ST.D.po.got=0; if(keep.byPo&&poOn()) poReload().catch(function(){});
       keep.resHtml=!j.n&&pl.length?plH+'<p class="sub">Нових рядків не було. Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.</p>':j.n?plH+'<p>Дописано <b>'+plural(j.n,'сорт','сорти','сортів')+'</b>, '+int(j.pcs)+' шт — '+fxWhere(j)+'.'+(j.kind!=='order'&&j.n?' Замовлення на них не було, тому в «Замовили» стоїть 0.':'')+' Журнал — вкладка Grow «Прихід від постачальників»'+(j.book?', документ — «Накладні постачальників»':'')+'.'+(j.bookErr?' <b>У «Накладні постачальників» не дописалося</b> — допишіть самі або скажіть мені.':'')+(sk?' Не записано: '+sk+'.':'')+'</p>'+
         (da.length?'<p class="sub">Артикул не поставлено — він уже стоїть в іншому рядку (дубль, артикул лише в одному рядку):</p><ul class="sub" style="max-height:160px;overflow:auto;margin:0 0 8px">'+da.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — арт. '+x.art+(x.row?' (рядок '+x.row+')':' (двічі в цьому приході)'))+'</li>'; }).join('')+'</ul>':'')+
         (na.length?'<p class="sub">Без артикула Флоріум — заведіть у номенклатуру або впишіть артикул у стовпець «Флоріум»:</p><ul class="sub" style="max-height:220px;overflow:auto;margin:0 0 8px">'+na.map(function(x){ return '<li>'+esc(x.name+(x.size?' — '+x.size:'')+' — '+x.qty+' шт')+'</li>'; }).join('')+'</ul>':'')
@@ -5821,7 +5821,7 @@ function poBy(r){
 function viewPo(){
   var R=poRows(), f=ST.pof||'todo', L=poList(), S=poSelM(), sel=poSelList(L), byo=ST.poby||{};
   var sups=uniqS(R.map(poSup).filter(String)).sort(function(a,b){ return a.localeCompare(b,'uk'); });
-  var h='<div class="poh"><div><h1 class="poh1">Під замовлення</h1><p class="sub">Що клієнти замовили з товару, якого немає в «Розподілі» Grow (сорт чи розмір), позначеного «під замовлення» вручну, і клематиси. Сорт і розмір разом, від усіх клієнтів. Ви вирішуєте, чи можна замовити й у кого, і позначаєте «Замовлено» — це пишеться в Grow, вкладка «Під замовлення — постачальникам». У «Розподіл» замовлення йде окремою кнопкою «Записати в «Розподіл»». «?» біля клієнтів — хто саме замовив і скільки; галочками можна вибрати кілька сортів або всі й позначити їх разом.</p></div></div>';
+  var h='<div class="poh"><div><h1 class="poh1">Під замовлення</h1><p class="sub">Що клієнти замовили з товару, якого немає в «Розподілі» Grow (сорт чи розмір), позначеного «під замовлення» вручну, і клематиси. Сорт і розмір разом, від усіх клієнтів. Ви вирішуєте, чи можна замовити й у кого, і натискаєте «Замовлено»'+(SRV98?': програма покаже перевірку і одним записом поставить кількість у «Розподіл», у вкладку «Замовлення постачальникам» і позначку.':' — це пишеться в Grow, вкладка «Під замовлення — постачальникам». У «Розподіл» замовлення йде окремою кнопкою «Записати в «Розподіл»».')+' «?» біля клієнтів — хто саме замовив і скільки; галочками можна вибрати кілька сортів або всі й позначити їх разом.</p></div></div>';
   h+='<div class="nzv pof" role="tablist" aria-label="Стан">'+POF.map(function(x){ var n=R.filter(function(r){ return poIn(r,x[0]); }).length;
     return '<button type="button" class="'+(f===x[0]?'on':'')+'" data-pof="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+esc(x[1])+' <i>'+int(n)+'</i></button>'; }).join('')+'</div>';
   h+='<div class="nztool"><label class="nzsrch"><input id="nzpoq" type="search" placeholder="Сорт, артикул, постачальник" value="'+esc(ST.nzpoq||'')+'" aria-label="Пошук"></label>'+
@@ -5862,8 +5862,8 @@ function poDlg(act, r){
   modal('<h3>'+(ord?'Замовлено в постачальника':'Можна замовити')+'</h3><p><b>'+esc(r.name)+'</b> · '+esc(r.size||'')+'<br><span class="sub">Клієнти замовили '+int(r.pcs)+' шт ('+esc(poPacks(r))+'), чекають '+int(r.wait)+' шт.</span></p>'+
     '<label class="pof2"><span>Постачальник</span><input id="nzposp" list="nzposl" maxlength="120" value="'+esc(r.sup||r.hint||'')+'"><datalist id="nzposl">'+sups.map(function(s){ return '<option value="'+esc(s)+'">'; }).join('')+'</datalist></label>'+
     (ord?'<label class="pof2"><span>Скільки замовили, шт</span><input id="nzpoqt" inputmode="numeric" maxlength="7" value="'+esc(String(r.st==='ordered'&&r.qty?r.qty:poNeed(r)))+'"></label>':'')+
-    '<label class="pof2"><span>Примітка</span><input id="nzpont" maxlength="300" value="'+esc(r.note||'')+'"></label>'+(ord?'<p class="sub">Це лише позначка. Щоб кількість стала в «Розподіл», після неї натисніть вгорі сторінки «Записати в «Розподіл»».</p>':'')+
-    '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-pook="'+act+'|'+r.i+'">'+(ord?'Позначити «Замовлено»':'Записати позначку')+'</button></div>');
+    '<label class="pof2"><span>Примітка</span><input id="nzpont" maxlength="300" value="'+esc(r.note||'')+'"></label>'+(ord?'<p class="sub">'+(SRV98?'Далі відкриється перевірка: кількість запишеться в «Розподіл» і в «Замовлення постачальникам», і тоді ж поставиться позначка. Закриєте без запису — нічого не зміниться.':'Це лише позначка. Щоб кількість стала в «Розподіл», після неї натисніть вгорі сторінки «Записати в «Розподіл»».')+'</p>':'')+
+    '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-pook="'+act+'|'+r.i+'">'+(ord?(SRV98?'Далі: записати в «Розподіл»':'Позначити «Замовлено»'):'Записати позначку')+'</button></div>');
 }
 /* Разом для вибраних: що зміниться, а що лишиться як є */
 function poBulkPlan(act){
@@ -5893,8 +5893,8 @@ function poBulkDlg(act){
     '<p class="sub">Разом клієнти замовили '+int(pcs)+' шт.'+(ord?' Кількість для кожного сорту — скільки замовили клієнти; іншу ставте поштучно.':'')+'</p>'+poBulkNote(P, act)+
     '<label class="pof2"><span>Постачальник для всіх</span><input id="nzposp" list="nzposl" maxlength="120" placeholder="порожньо — для кожного свій, з номенклатури"><datalist id="nzposl">'+sups.map(function(s){ return '<option value="'+esc(s)+'">'; }).join('')+'</datalist></label>'+
     (noSup?'<p class="sub pobad">У '+int(noSup)+' з вибраних немає постачальника в номенклатурі — впишіть його вгорі.</p>':'')+
-    '<label class="pof2"><span>Примітка</span><input id="nzpont" maxlength="300"></label>'+(ord?'<p class="sub">Це лише позначка. Щоб кількість стала в «Розподіл», після неї натисніть вгорі сторінки «Записати в «Розподіл»».</p>':'')+
-    '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-pobulkok="'+act+'">'+(ord?'Позначити «Замовлено»':'Записати позначку')+' ('+int(P.go.length)+')</button></div>');
+    '<label class="pof2"><span>Примітка</span><input id="nzpont" maxlength="300"></label>'+(ord?'<p class="sub">'+(SRV98?'Далі відкриється перевірка: кількість запишеться в «Розподіл» і в «Замовлення постачальникам», і тоді ж поставиться позначка. Закриєте без запису — нічого не зміниться.':'Це лише позначка. Щоб кількість стала в «Розподіл», після неї натисніть вгорі сторінки «Записати в «Розподіл»».')+'</p>':'')+
+    '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-pobulkok="'+act+'">'+(ord?(SRV98?'Далі: записати в «Розподіл»':'Позначити «Замовлено»'):'Записати позначку')+' ('+int(P.go.length)+')</button></div>');
 }
 /* 29.12.2026: «Замовлено» — лише позначка. Кількість у «Розподіл» записує те саме вікно, що й файл замовлення («Прихід» → «Замовлення постачальнику»):
    воно перевіряє повтори, показує нові й наявні сорти і пише «Замовили (хотіли)» лише після натискання менеджера. */
@@ -5911,7 +5911,7 @@ function poGName(name, sup){
   var G=Object.keys(C).filter(function(x){ return /^[A-Za-z]/.test(x); }).sort(function(a,b){ return C[b]-C[a]; })[0];
   return G?G+' '+lat:base;
 }
-/* скільки з позначеного вже в «Розподілі»: журнал «Дозамовлення постачальникам» — той самий постачальник, сорт і розмір, з дня позначки, не скасоване */
+/* скільки з позначеного вже в «Розподілі»: журнал «Замовлення постачальникам» — той самий постачальник, сорт і розмір, з дня позначки, не скасоване */
 function poRd(){ var c=ST.GW&&ST.GW.rord; if(c) return c.rows||[];
   if(!ST.rdBusy&&!(ST.poRdF&&Date.now()-ST.poRdF<30000)&&poRows().some(function(r){ return r.st==='ordered'; })) setTimeout(function(){ rdLoad(function(R){ ST.poRdF=R?0:Date.now(); if(!poOn()) poHintPut(); else if(!(document.activeElement&&document.activeElement.id==='nzpoq')) render(); }); },0);
   return null; }
@@ -5936,11 +5936,26 @@ function poGrow(L){
   if(S&&!S.sent&&!S.byOrd&&!S.byPo&&(S.rows.length||S.text||S.pdf)){ confirmBox('У «Приході» є незаписаний файл','Якщо продовжити, його буде прибрано з вікна'+(S.fileName?' ('+esc(S.fileName)+')':'')+'. У Grow нічого не зміниться.','Так, прибрати',go); return; }
   go();
 }
+/* 29.12.2026, 14:34 (рішення власника: «дозамовлення і під замовлення — одне й те саме»): «Замовлено» більше не окрема позначка.
+   Менеджер вказує постачальника й кількість → відкривається та сама перевірка, що й для файла замовлення → після «Так, записати» сервер одним запитом
+   пише «Розподіл», журнал «Замовлення постачальникам» і позначку. Закрили без запису — позначки немає, тож «позначено, але не записано» більше не буває.
+   L: [{r, sup, qty}] */
+function poOrd(L, nt){
+  var run=function(R){ var rows=[], items=[];
+    L.forEach(function(x){ var r=x.r, done=r.st==='ordered'&&r.sup&&supSame(r.sup,x.sup)?poDone(r,R||[]):0, d=x.qty-done;
+      items.push({name:r.name, size:r.size, skus:r.skus, was:r.st||'', sup:x.sup, qty:String(x.qty)}); if(d>0) rows.push(Object.assign({}, r, {sup:x.sup, qty:d})); });
+    if(!rows.length){ api('m.posetmany',{items:items, st:'ordered', note:nt||''}).then(function(){ ST.posel={}; toast('«Замовлено»: ця кількість уже є в «Розподілі» — нічого дописувати.'); return poReload(); }).catch(function(e){ fail(e); poReload().catch(function(){}); }); return; }
+    var gs=poBySup(rows); if(gs.length>1){ toast('Вибрано сорти від кількох постачальників ('+gs.map(function(x){ return x.sup; }).join(', ')+') — замовляйте по одному постачальнику.', true); return; }
+    ST.poMarkNext={items:items, note:nt||''}; poGrow(rows); };
+  if((ST.GW&&ST.GW.rord)||!L.some(function(x){ return x.r.st==='ordered'; })) run(ST.GW&&ST.GW.rord?ST.GW.rord.rows||[]:[]);
+  else rdLoad(function(R){ if(!R){ toast('Не вдалося прочитати журнал замовлень — спробуйте ще раз.', true); return; } run(R); });
+}
 function poGrowOpen(L){
   var sup=L[0].sup, by={}, rows=[];
   L.forEach(function(r){ var nm=poGName(r.name, sup), k=invKey(nm, r.size), x=by[k]; if(x){ x.q+=r.qty; return; }
     x=by[k]={name:nm, size:r.size, q:r.qty, p:'', per:0, how:'form', raw:'', cat:'', on:true, src:{name:'', size:''}}; rows.push(x); });   /* назва й розмір уже точні — схожих не підбираємо */
   var S=ST.INV={sup:sup, doc:'', cat:'', text:'', pdf:'', fileName:'зі сторінки «Під замовлення»', rows:[], bad:[], warn:[], step:'paste', kind:'order', byPo:1};
+  if(ST.poMarkNext){ S.poMark=ST.poMarkNext; ST.poMarkNext=null; }
   prxOpen(); S.rows=rows; S.step='review'; S.isNew=false; S.dups=null; inv2Twins(); inv3Fill(); invDefaults(); invRender(); invSum(); inv2Dup();
 }
 function poReload(){ return api('m.po').then(function(j){ poGot(j); render(); }); }
@@ -5971,7 +5986,7 @@ function poClick(t){
   if(t.hasAttribute('data-poreload')){ if(ST.GW) ST.GW.rord=null; ST.poRdF=0; ST.D.po=null; render(); poReload().catch(fail); return true; }
   if((a=t.getAttribute('data-poby'))!=null&&t.hasAttribute('data-poby')){ var rb=R[+a]; if(rb){ ST.poby=ST.poby||{}; ST.poby[rb.key]=!ST.poby[rb.key]; render(); } return true; }
   if(t.hasAttribute('data-poselnone')){ ST.posel={}; render(); return true; }
-  if(t.hasAttribute('data-pogrow')){ a=t.getAttribute('data-pogrow');
+  if(t.hasAttribute('data-pogrow')){ a=t.getAttribute('data-pogrow'); ST.poMarkNext=null;
     var S0=poSelM(), gl=poNotIn().filter(function(r){ return a?supKeyA(r.sup)===a:S0[r.key]; }), gs=poBySup(gl);
     if(!gl.length){ toast(ST.rdBusy?'Ще читаю журнал дозамовлень — спробуйте за кілька секунд.':'Ці замовлення вже записані в «Розподіл».', true); return true; }
     if(gs.length>1){ toast('Вибрано сорти від кількох постачальників ('+gs.map(function(x){ return x.sup; }).join(', ')+') — записуйте по одному.', true); return true; }
@@ -5981,7 +5996,7 @@ function poClick(t){
     var P=poBulkPlan(a), sp=(($('nzposp')||{}).value||'').replace(/\s+/g,' ').trim(), nt=(($('nzpont')||{}).value||'').replace(/\s+/g,' ').trim();
     var miss=P.go.filter(function(r){ return !sp&&!poSup(r); });
     if(miss.length){ toast('У '+int(miss.length)+' сорт. немає постачальника — впишіть його.', true); return true; }
-    closeModal(); poSaveMany(P.go, a, sp, nt); return true; }
+    closeModal(); if(a==='ordered'&&SRV98) poOrd(P.go.map(function(r){ return {r:r, sup:sp||poSup(r), qty:poNeed(r)}; }), nt); else poSaveMany(P.go, a, sp, nt); return true; }
   if((a=t.getAttribute('data-poact'))){ var p=a.split('|'), r=R[+p[1]]; if(!r) return true;
     if(p[0]==='can'||p[0]==='ordered'){ poDlg(p[0], r); return true; }
     if(p[0]==='no'){ confirmBox('Не можна замовити?', '<b>'+esc(r.name)+'</b> · '+esc(r.size||'')+'<br>Клієнти чекають '+int(r.wait)+' шт. Позначка запишеться в Grow; що сказати клієнтам — вирішуєте ви в їхніх картках («Немає» чи «Заміна»).', 'Записати', function(){ poSave(r, 'no'); }); return true; }
@@ -5991,7 +6006,7 @@ function poClick(t){
     var sp2=(($('nzposp')||{}).value||'').replace(/\s+/g,' ').trim(), nt2=(($('nzpont')||{}).value||'').replace(/\s+/g,' ').trim(), qt=(($('nzpoqt')||{}).value||'').replace(/\s/g,'');
     if(!sp2){ toast('Вкажіть постачальника.', true); return true; }
     if(p2[0]==='ordered'&&(!/^\d{1,7}$/.test(qt)||qt==='0')){ toast('Скільки замовили — ціле число штук, більше 0.', true); return true; }
-    closeModal(); poSave(r2, p2[0], {sup:sp2, note:nt2, qty:p2[0]==='ordered'?qt:''}); return true; }
+    closeModal(); if(p2[0]==='ordered'&&SRV98) poOrd([{r:r2, sup:sp2, qty:+qt}], nt2); else poSave(r2, p2[0], {sup:sp2, note:nt2, qty:p2[0]==='ordered'?qt:''}); return true; }
   return false;
 }
 function poInput(t){ if(t.id==='nzpoq'){ ST.nzpoq=t.value; render(); return true; } return false; }
@@ -6249,7 +6264,7 @@ var HLP={
   pop:{t:'Під замовлення',
     what:'Усе, що клієнти замовили з товару, якого немає в «Розподілі» Grow, позначеного «під замовлення» вручну, і клематиси — сорт і розмір разом, від усіх клієнтів.',
     act:['«?» біля клієнтів — хто замовив, у якому замовленні і скільки (упаковки «по N шт»).','«Можна замовити» (у кого) / «Не можна» / «Замовлено» (скільки, у кого).','Галочки — вибрати кілька сортів чи всі й позначити разом. «Замовлено» разом ставить кожному кількість, яку замовили клієнти.','«Записати в «Розподіл»…» — замовлене піде в «Замовили (хотіли)»: перевірка перед записом, повтори видно. Після запису сорти зникають звідси — вони вже в «Сортах».','CSV — список для постачальника (без імен клієнтів).'],
-    where:['Позначки — Grow → «Під замовлення — постачальникам» і «Склад і закупівля — історія». Лише після вашого натискання.','Сама позначка «Замовлено» «Розподіл» не змінює — лише кнопка «Записати в «Розподіл»…» (журнал — «Дозамовлення постачальникам»). Замовлення клієнтів не змінюються.'], next:''},
+    where:['Позначки — Grow → «Під замовлення — постачальникам» і «Склад і закупівля — історія». Лише після вашого натискання.','Сама позначка «Замовлено» «Розподіл» не змінює — лише кнопка «Записати в «Розподіл»…» (журнал — «Замовлення постачальникам»). Замовлення клієнтів не змінюються.'], next:''},
   stock:{t:'Склад',
     what:'Що приїхало, що треба відкласти клієнтам і що ще треба замовити.',
     act:['«Товар не з Grow» — запишіть, скільки приїхало і брак, — кабінет сам відкладе клієнтам.','Товар з Grow тут не записується: його прихід — колонка «ФУРИ» в «Розподілі».'],
@@ -6339,8 +6354,9 @@ function prMixAvg(items, byArt){ var E=[], U=[]; (items||[]).forEach(function(x)
 function prAvgTxt(A){ return [A.eur?fx(A.eur,0)+' €/1000':'', A.uah?fx(A.uah,2)+' грн/шт':''].filter(String).join(' · '); }
 /* той самий постачальник для «Приходу» (21.12.2026, 17:45): як на сервері (invSupKey_) — без регістру, лапок, року; однакові написання — із сервера */
 var SUP_ALIAS={};
+var SRV98=false;   /* сервер 98+: «Замовлено» в «Під замовлення» пишеться разом із «Розподілом» */
 var SRV96=false;   /* сервер 96+: інший розмір поруч, «Виправити…» у записах приходу */
-function uaFromServer(j){ if(!j) return; if(j.near===1) SRV96=true; if(Array.isArray(j.ua)&&j.ua.length){ UA_SUP=j.ua.map(String); UA_SET=null; } if(j.supAlias&&typeof j.supAlias==='object'){ var a={}; Object.keys(j.supAlias).forEach(function(k){ a[String(k)]=String(j.supAlias[k]); }); SUP_ALIAS=a; } }
+function uaFromServer(j){ if(!j) return; if(j.near===1) SRV96=true; if(j.po1===1) SRV98=true; if(Array.isArray(j.ua)&&j.ua.length){ UA_SUP=j.ua.map(String); UA_SET=null; } if(j.supAlias&&typeof j.supAlias==='object'){ var a={}; Object.keys(j.supAlias).forEach(function(k){ a[String(k)]=String(j.supAlias[k]); }); SUP_ALIAS=a; } }
 function supKeyA(s){ var k=supKey(s); return SUP_ALIAS[k]||k; }
 function supSame(a,b){ return supKeyA(a)===supKeyA(b); }
 /* «Прихід»: це замовлення постачальнику чи підтвердження від постачальника (рішення власника 21.12.2026, 18:02).
@@ -6828,11 +6844,14 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'ord1', d:'2026-12-29', r:'po', t:'[data-pobulk="ordered"]', m:'.potbl', v:'wn-ord1', h:'«Замовлено» одразу пише в «Розподіл»',
+  w:'Раніше «Замовлено» було лише позначкою, а в «Розподіл» треба було записувати окремою кнопкою — і про неї забували. Тепер це одна дія: вказуєте постачальника, програма показує перевірку, і після «Так, записати» кількість стає в «Розподіл», а позначка ставиться сама. Закрили вікно без запису — нічого не змінилось. Усі замовлення постачальникам тепер в одній вкладці Grow — «Замовлення постачальникам» (раніше вона звалась «Замовлення постачальникам»).',
+  q:['«Під замовлення» → позначте сорти одного постачальника → «Замовлено…».','Перевірте кількість і ціну у вікні й натисніть «Записати в «Розподіл»».','Сорти зникли зі списку «Вирішити» і з’явились у «Партіях» → «Замовили».','Старі позначки без запису лишились із жовтою плашкою — їх записує кнопка на ній.']},
  {id:'take2', d:'2026-12-29', r:'tzs', t:'.nzopt', m:'[data-nzv="optq"]', v:'wn-flo', h:'Дозамовили, але гурт уже продав більше? Можна взяти з Florium одразу',
   w:'Якщо дозамовлення вже записане, а гурт продав більше, ніж стоїть на OPT, у панелі сорту тепер є кнопка «Взяти N з Florium»: OPT підніметься до проданого, а Florium зменшиться — сорт піде в «Змінити в адмінці». Чекати підтвердження постачальника не обов’язково.',
   q:['«Сорти» → фільтр «Гурт продав більше, ніж OPT» → відкрийте сорт.','У жовтому блоці натисніть «Взяти … з Florium» і перевірте «було → стане».','Після запису зменшіть Florium в адмінці й поставте ✓ у «Змінити в адмінці».']},
  {id:'arts', d:'2026-12-29', r:'tzb', t:'.nzcmp', m:'[data-nzb]', v:'wn-arts', h:'Артикули — всюди, і за ними можна шукати',
-  w:'Під кожним сортом у партії, у «Дозамовити», «Записах» та «Історії» тепер видно його артикули: Ящик, ДГ і Флоріум. В «Історії» і «Дозамовити» пошук працює і за артикулом. У Grow артикули — в останньому стовпчику вкладок «Дозамовлення постачальникам», «Прихід від постачальників», «Накладні постачальників», «Склад і закупівля» та її історії. А в «Розподілі» є новий стовпчик «Чекає підтвердження, шт»: він жовтий, поки постачальник не підтвердив, і порожніє сам.',
+  w:'Під кожним сортом у партії, у «Дозамовити», «Записах» та «Історії» тепер видно його артикули: Ящик, ДГ і Флоріум. В «Історії» і «Дозамовити» пошук працює і за артикулом. У Grow артикули — в останньому стовпчику вкладок «Замовлення постачальникам», «Прихід від постачальників», «Накладні постачальників», «Склад і закупівля» та її історії. А в «Розподілі» є новий стовпчик «Чекає підтвердження, шт»: він жовтий, поки постачальник не підтвердив, і порожніє сам.',
   q:['«Історія» → впишіть артикул у пошук: лишаться тільки зміни цього сорту.','У Grow відкрийте потрібну вкладку, натисніть Ctrl+F і впишіть артикул.','У «Розподілі» відфільтруйте «Чекає підтвердження, шт» — побачите все, що замовили через програму й ще чекаєте.']},
  {id:'fix', d:'2026-12-29', r:'tzb', t:'.nzcol', m:'[data-invopen]', v:'wn-fix', h:'Записали замовлення як підтвердження? «Виправити…»',
   w:'Файл постачальника може бути і новим замовленням, і підтвердженням — тепер програма питає, а не вирішує сама. Якщо вже записали не туди, у «Записах» є «Виправити…»: кількість перейде з «Підтвердили» в «Замовили», а партія з’явиться в колонці «Замовили». Новий розмір того самого сорту стає в «Розподілі» поруч, з приміткою «є інший розмір».',
@@ -6935,7 +6954,7 @@ var WN_ALL=[
   q:['«Прихід» → «Замовлення постачальнику» → вставте рядки → «Розібрати».','Перевірте ціну й кількість; якщо навпаки — «⇄ Поміняти ціну й кількість».','Верхня галочка в таблиці — вибрати чи зняти всі рядки.','Для тесту закрийте вікно без запису.']},
  {id:'rord', d:'2026-12-22', r:'tzs', t:'[data-nzv="rord"]', m:'[data-nzv="rord"]', v:'wn-rord', h:'Дозамовлення — одразу в «Розподілі»',
   w:'«Записати: надіслано постачальнику» додає кількість у «Замовили (хотіли)» рядка цього постачальника, а сорт стає «Дозамовлено N — чекає підтвердження». Постачальник підтвердив («Прихід» → «Підтвердження») — сорт «Підтверджено N — розподілити»: розподіліть (OPT, DUTCH, Florium) і «Зберегти», позначка зникне. Florium і OPT програма сама не змінює.',
-  q:['Фільтр «Замовили, не розподілили» → сорт → праворуч блок «Дозамовлено…».','«Дозамовити» → постачальник → «Раніше надіслано»: у старих — «Дописати в «Замовили (хотіли)»».','Після підтвердження: «Підтверджено N — розподілити» → змініть OPT чи DUTCH → «Зберегти».','У Grow: «Замовили (хотіли)» рядка, вкладка «Дозамовлення постачальникам».']},
+  q:['Фільтр «Замовили, не розподілили» → сорт → праворуч блок «Дозамовлено…».','«Дозамовити» → постачальник → «Раніше надіслано»: у старих — «Дописати в «Замовили (хотіли)»».','Після підтвердження: «Підтверджено N — розподілити» → змініть OPT чи DUTCH → «Зберегти».','У Grow: «Замовили (хотіли)» рядка, вкладка «Замовлення постачальникам».']},
  {id:'sorty', d:'2026-12-21', r:'tzs', t:'[data-nzsort="conf"]', m:'[data-nzsort="conf"]', v:'wn-sorty', h:'Сорти: розподіл прямо в списку',
   w:'У кожному рядку тепер видно Florium, OPT, DUTCH, Мікси, Преміум, «Гурт продав» і смужку «Розподіл». Натисніть заголовок колонки — список відсортується. Вгорі з’являються «✕ Зняти сортування» і «✕ Зняти фільтри», а вибраний сорт лишається.',
   q:['Натисніть «Підтв.» двічі: спершу більші, потім менші.','«✕ Зняти сортування» — знову порядок як у Grow.','Впишіть сорт у пошук, потім «✕ Зняти фільтри».','Гортайте список — верх сторінки стоїть на місці.']},
@@ -7027,7 +7046,7 @@ function rdN(x){ if(typeof x==='number') return x; var t=String(x==null?'':x).re
 function rdWait(v){ return gN(v&&v.e&&v.e.r); }
 function rdBuy(v){ return gN(v&&v.e&&v.e.b); }
 function rdSame(r, v){ return String(r[4]||'').trim().toLowerCase()===String(v.name||'').trim().toLowerCase()&&String(r[5]||'').replace(/^'/,'').trim()===String(v.size||'').trim(); }
-/* рядки вкладки «Дозамовлення постачальникам» (новіші зверху); кеш — хвилина */
+/* рядки вкладки «Замовлення постачальникам» (новіші зверху); кеш — хвилина */
 function rdLoad(cb){ var c=ST.GW&&ST.GW.rord; if(c&&Date.now()-c.got<60000){ cb(c.rows||[]); return; }
   ST.rdQ=ST.rdQ||[]; ST.rdQ.push(cb); if(ST.rdBusy) return; ST.rdBusy=true;
   var done=function(rows){ ST.rdBusy=false; var q=ST.rdQ||[]; ST.rdQ=[]; q.forEach(function(f){ try{ f(rows); }catch(e){ console.error('rdLoad', e); } }); };
@@ -8102,7 +8121,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='166', VERN='', VERT=0;
+var APPV='167', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
