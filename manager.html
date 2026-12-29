@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-upieVW6Xw/2Ao0MV0jf3wTbIryw4tKagvKM6PW9Nl/g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WOd8ynyXq1X+4Bply2emFzjkXlcO2i+Jz+ebJzCTHaY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6477,12 +6477,15 @@ function optLine(Q){ return Q.over>0?'Гурт продав <b>'+int(Q.sold)+'</
 function optPanel(v){ var Q=optNeed(v); if(!Q) return '';
   var n=Q.need, sup=optSupOf(v), S=optSrc(Q), at=sup?' у '+esc(sup):' у постачальника', ord=Q.over>0&&S.rest?S.rest:n;
   var h='<div class="nzopt"><div>'+optLine(Q)+'.</div>';
-  if(!n) return h+'<div class="sub">'+(Q.w?'Постачальник уже підтвердив '+int(Q.w)+' — розподіліть їх (блок вище).':'Уже дозамовлено '+int(Q.b)+' — вистачає, чекаємо підтвердження.')+' Якщо гурт ще продаватиме — дозамовте ще.</div></div>';
+  if(!n) return h+'<div class="sub">'+(Q.w?'Постачальник уже підтвердив '+int(Q.w)+' — розподіліть їх (блок вище).':'Уже дозамовлено '+int(Q.b)+' — вистачає, чекаємо підтвердження.')+' Якщо гурт ще продаватиме — дозамовте ще.</div>'+optNow(v, Q)+'</div>';
   if(Q.over>0) h+='<div>'+(S.fl>=n?'На Florium є <b>'+int(Q.fl)+'</b> — беріть звідти.':S.fl?'На Florium лише <b>'+int(S.fl)+'</b>'+(S.du?', решту <b>'+int(S.du)+'</b> — з DUTCH (там '+int(Q.d)+')':'')+'.':S.du?'На Florium нічого немає. На DUTCH — <b>'+int(Q.d)+'</b>.':'Ні на Florium, ні на DUTCH немає.')+(S.rest?' '+(S.fl||S.du?'Ще <b>'+int(S.rest)+'</b> дозамовте':'Дозамовте <b>'+int(S.rest)+'</b>')+at+'.':'')+'</div>';
   else h+='<div>Щоб гурт продав не більше 80 % від OPT, дозамовте <b>'+int(n)+'</b>'+at+(S.fl||S.du?' або візьміть '+(S.fl?'з Florium — там <b>'+int(Q.fl)+'</b>':'з DUTCH — там <b>'+int(Q.d)+'</b>'):'')+'.</div>';
   var tk=Q.over>0&&(S.fl||S.du), ob='<button type="button" class="btn sm'+(tk?' ghost':'')+'" data-optord="'+esc(v.k)+'|'+ord+'"'+(sup?'':' disabled title="У сорту не вписаний постачальник"')+'>Замовити '+int(ord)+' шт</button>', tb=optTakeBtn(v.k, S, 'btn sm'+(tk?'':' ghost'));
   h+='<div class="nzbtns">'+(tk?tb+ob:ob+tb)+'</div></div>';
   return h; }
+/* дозамовлене ще їде, а гурт уже продав більше, ніж OPT (власник, 29.12.2026, 14:58): можна не чекати — взяти зараз із Florium (потім із DUTCH) */
+function optNow(v, Q){ if(!(Q.over>0)) return ''; var fl=Math.min(Q.over, Q.fl), du=Math.min(Q.over-fl, Q.d); if(!fl&&!du) return '';
+  return '<div>Не чекати підтвердження: '+(fl?'на Florium є <b>'+int(Q.fl)+'</b>':'на DUTCH є <b>'+int(Q.d)+'</b>')+' — OPT стане <b>'+int(Q.ob+fl+du)+'</b>'+(fl+du<Q.over?', ще бракуватиме '+int(Q.over-fl-du):'')+'.</div><div class="nzbtns">'+optTakeBtn(v.k, {fl:fl, du:du}, 'btn sm')+'</div>'; }
 function optOrder(k, n){ var v=ST.GV&&ST.GV.by[k]; if(!v) return; var sup=optSupOf(v); if(!sup){ toast('У сорту не вписаний постачальник — допишіть його в «Партіях».', true); return; }
   ST.RO=null; roOpen(sup); if(!ST.RO) return; ST.RO.qty[k]=String(n); ST.RO.only=true; ST.RO.q=''; roRender();
   var inp=document.querySelector('[data-rok="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]'); if(inp){ inp.scrollIntoView({block:'center'}); inp.focus(); } }
@@ -6823,6 +6826,9 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'take2', d:'2026-12-29', r:'tzs', t:'.nzopt', m:'[data-nzv="optq"]', v:'wn-flo', h:'Дозамовили, але гурт уже продав більше? Можна взяти з Florium одразу',
+  w:'Якщо дозамовлення вже записане, а гурт продав більше, ніж стоїть на OPT, у панелі сорту тепер є кнопка «Взяти N з Florium»: OPT підніметься до проданого, а Florium зменшиться — сорт піде в «Змінити в адмінці». Чекати підтвердження постачальника не обов’язково.',
+  q:['«Сорти» → фільтр «Гурт продав більше, ніж OPT» → відкрийте сорт.','У жовтому блоці натисніть «Взяти … з Florium» і перевірте «було → стане».','Після запису зменшіть Florium в адмінці й поставте ✓ у «Змінити в адмінці».']},
  {id:'arts', d:'2026-12-29', r:'tzb', t:'.nzcmp', m:'[data-nzb]', v:'wn-arts', h:'Артикули — всюди, і за ними можна шукати',
   w:'Під кожним сортом у партії, у «Дозамовити», «Записах» та «Історії» тепер видно його артикули: Ящик, ДГ і Флоріум. В «Історії» і «Дозамовити» пошук працює і за артикулом. У Grow артикули — в останньому стовпчику вкладок «Дозамовлення постачальникам», «Прихід від постачальників», «Накладні постачальників», «Склад і закупівля» та її історії. А в «Розподілі» є новий стовпчик «Чекає підтвердження, шт»: він жовтий, поки постачальник не підтвердив, і порожніє сам.',
   q:['«Історія» → впишіть артикул у пошук: лишаться тільки зміни цього сорту.','У Grow відкрийте потрібну вкладку, натисніть Ctrl+F і впишіть артикул.','У «Розподілі» відфільтруйте «Чекає підтвердження, шт» — побачите все, що замовили через програму й ще чекаєте.']},
@@ -8094,7 +8100,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='164', VERN='', VERT=0;
+var APPV='165', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
