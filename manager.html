@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PNZLvxqQSCVQxX75HNvsXdPBy+lwjh46XkgwCNOWI/E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-8DO9Y8bIpZuhtVOLEUNJ9lPrfI0F/MRJfWGA+96tjLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1129,6 +1129,7 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 @media (max-width:640px){.hq-t{top:6px;right:6px}}
 .empt .hq-e{width:18px;height:18px;font-size:11px;margin-left:5px;border-width:1.5px}
 
+.an-tiles .ft em.anu{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--muted);margin:1px 0 2px}
 .smsw{margin-left:8px}.smsw button{padding:7px 10px}
 body.sm #nav{overflow:visible}
 .smback{opacity:.85}
@@ -3773,7 +3774,7 @@ function anEndList(A){ var f=ST.aef||'low'; return (A.ending||[]).filter(functio
 function anSk(x){ return (x[2]||'уп.')+' '+int(x[0])+' шт'; }
 function viewAn(){
   var A=ST.D.an, M=A.money, F=A.fill, p=ST.anp||'all';
-  var h='<div class="ohead"><div><h1 class="h1">Аналітика</h1><p class="lead" style="margin:0">Гурт, сезон весна 2027. Гроші — в євро, зі знижками клієнтів. Період рахується за датою замовлення (оплати — за датою оплати); залишки, борг і воронка сайту — на зараз.</p></div></div>';
+  var h='<div class="ohead"><div><h1 class="h1">Аналітика</h1><p class="lead" style="margin:0">Гурт, сезон весна 2027. Гроші — в євро, зі знижками клієнтів; гривня — приблизно, за сьогоднішнім курсом '+String(RATE).replace('.',',')+' грн за євро. Період рахується за датою замовлення (оплати — за датою оплати); залишки, борг і воронка сайту — на зараз.</p></div></div>';
   h+='<div class="toolbar an-tb"><div class="chips">'+AN_P.map(function(x){ return '<button type="button" class="chip'+(p===x[0]?' on':'')+'" data-anp="'+x[0]+'">'+x[1]+'</button>'; }).join('')+
     '<button type="button" class="chip'+(p==='custom'?' on':'')+'" data-anp="custom">Свій період</button></div>'+
     (p==='custom'?'<label class="an-dt">з <input type="date" id="anf" value="'+esc(ST.anf||'')+'"></label><label class="an-dt">по <input type="date" id="ant" value="'+esc(ST.ant||'')+'"></label><button type="button" class="lb" data-anp="apply">Показати</button>':'')+
@@ -3781,18 +3782,18 @@ function viewAn(){
   h+='<div class="an-wrap'+(ST.anBusy?' dim':'')+'">';
   /* гроші */
   h+='<div class="ftiles an-tiles">'+
-    '<div class="ft"><span>Замовлено</span><b>'+eur(M.sum)+'</b><small>'+plural(M.orders,'замовлення','замовлення','замовлень')+' · '+int(M.packs)+' уп.</small></div>'+
-    '<div class="ft g"><span>Оплачено за період</span><b>'+eur(M.paid)+'</b><small>'+plural(M.pays,'оплата','оплати','оплат')+(M.sum>0?' · '+anPct(M.paid,M.sum)+'% від замовленого':'')+'</small></div>'+
-    '<div class="ft p"><span>Чекаємо оплату</span><b>'+eur(M.waitPay+M.formed)+'</b><small>надіслано '+int(M.waitPayN)+(M.formedN?' · сформовано '+int(M.formedN):'')+'</small></div>'+
-    '<div class="ft r"><span>Борг клієнтів (зараз)</span><b>'+eur(M.debt)+'</b><small>замовлено мінус сплачено</small></div>'+
-    '<div class="ft"><span>Середній чек</span><b>'+eur(M.avg)+'</b><small>'+String(M.avgPacks).replace('.',',')+' уп. у замовленні</small></div>'+
+    '<div class="ft"><span>Замовлено</span><b>'+eur(M.sum)+'</b><em class="anu">'+uah(M.sum, RATE)+'</em><small>'+plural(M.orders,'замовлення','замовлення','замовлень')+' · '+int(M.packs)+' уп.</small></div>'+
+    '<div class="ft g"><span>Оплачено за період</span><b>'+eur(M.paid)+'</b><em class="anu">'+uah(M.paid, RATE)+'</em><small>'+plural(M.pays,'оплата','оплати','оплат')+(M.sum>0?' · '+anPct(M.paid,M.sum)+'% від замовленого':'')+'</small></div>'+
+    '<div class="ft p"><span>Чекаємо оплату</span><b>'+eur(M.waitPay+M.formed)+'</b><em class="anu">'+uah(M.waitPay+M.formed, RATE)+'</em><small>надіслано '+int(M.waitPayN)+(M.formedN?' · сформовано '+int(M.formedN):'')+'</small></div>'+
+    '<div class="ft r"><span>Борг клієнтів (зараз)</span><b>'+eur(M.debt)+'</b><em class="anu">'+uah(M.debt, RATE)+'</em><small>замовлено мінус сплачено</small></div>'+
+    '<div class="ft"><span>Середній чек</span><b>'+eur(M.avg)+'</b><em class="anu">'+uah(M.avg, RATE)+'</em><small>'+String(M.avgPacks).replace('.',',')+' уп. у замовленні</small></div>'+
     '<div class="ft q"><span>Клієнтів</span><b>'+int(M.clients)+'</b><small>нових '+int(M.newClients)+' · повторно '+int(M.repeat)+'</small></div>'+
-    '<div class="ft o"><span>Знижки клієнтам</span><b>'+eur(M.disc)+'</b><small>'+(M.gross>0?(Math.round(M.disc/M.gross*1000)/10+'').replace('.',',')+'% від суми без знижок':'—')+'</small></div>'+
-    '<div class="ft"><span>Нові (не прийняті)</span><b>'+eur(M.freshSum)+'</b><small>'+plural(M.fresh,'замовлення','замовлення','замовлень')+'</small></div>'+
-    '<div class="ft g"><span>Відвантажено</span><b>'+eur(M.shipped)+'</b><small>'+int(F.shipped)+' уп.</small></div>'+
-    '<div class="ft g"><span>Готово до відправки</span><b>'+eur(M.ready)+'</b><small>'+int(F.ready)+' уп.</small></div>'+
-    '<div class="ft o"><span>Чекає поставки</span><b>'+eur(M.wait)+'</b><small>'+int(F.waiting)+' уп. у прийнятих</small></div>'+
-    '<div class="ft r"><span>Скасовано / «не буде»</span><b>'+eur(M.cancSum+M.nbSum)+'</b><small>'+plural(M.canc,'замовлення','замовлення','замовлень')+' · '+int(M.nb)+' уп. «не буде»</small></div></div>';
+    '<div class="ft o"><span>Знижки клієнтам</span><b>'+eur(M.disc)+'</b><em class="anu">'+uah(M.disc, RATE)+'</em><small>'+(M.gross>0?(Math.round(M.disc/M.gross*1000)/10+'').replace('.',',')+'% від суми без знижок':'—')+'</small></div>'+
+    '<div class="ft"><span>Нові (не прийняті)</span><b>'+eur(M.freshSum)+'</b><em class="anu">'+uah(M.freshSum, RATE)+'</em><small>'+plural(M.fresh,'замовлення','замовлення','замовлень')+'</small></div>'+
+    '<div class="ft g"><span>Відвантажено</span><b>'+eur(M.shipped)+'</b><em class="anu">'+uah(M.shipped, RATE)+'</em><small>'+int(F.shipped)+' уп.</small></div>'+
+    '<div class="ft g"><span>Готово до відправки</span><b>'+eur(M.ready)+'</b><em class="anu">'+uah(M.ready, RATE)+'</em><small>'+int(F.ready)+' уп.</small></div>'+
+    '<div class="ft o"><span>Чекає поставки</span><b>'+eur(M.wait)+'</b><em class="anu">'+uah(M.wait, RATE)+'</em><small>'+int(F.waiting)+' уп. у прийнятих</small></div>'+
+    '<div class="ft r"><span>Скасовано / «не буде»</span><b>'+eur(M.cancSum+M.nbSum)+'</b><em class="anu">'+uah(M.cancSum+M.nbSum, RATE)+'</em><small>'+plural(M.canc,'замовлення','замовлення','замовлень')+' · '+int(M.nb)+' уп. «не буде»</small></div></div>';
   /* динаміка */
   var m=ST.anm||'sum';
   h+=anCard('Динаміка', '<div class="chips an-mch">'+AN_M.map(function(x){ return '<button type="button" class="chip'+(m===x[0]?' on':'')+'" data-anm="'+x[0]+'">'+x[1]+'</button>'; }).join('')+'</div><div class="an-chart" id="anch"></div>',
@@ -8204,7 +8205,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='169', VERN='', VERT=0;
+var APPV='170', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
