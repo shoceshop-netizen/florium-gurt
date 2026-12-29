@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EVc7FyD3AVFGkqquGVNgSEcPki9CRMzKZrKNBGrdOYI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-PNZLvxqQSCVQxX75HNvsXdPBy+lwjh46XkgwCNOWI/E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1128,6 +1128,26 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 .hlp ul{margin:0;padding-left:20px}.hlp li{margin:0 0 6px}.hlp .sub{margin-top:14px}
 @media (max-width:640px){.hq-t{top:6px;right:6px}}
 .empt .hq-e{width:18px;height:18px;font-size:11px;margin-left:5px;border-width:1.5px}
+
+.smsw{margin-left:8px}.smsw button{padding:7px 10px}
+body.sm #nav{overflow:visible}
+.smback{opacity:.85}
+.smmore{position:relative;display:inline-block}
+.smmore summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.smmore summary::-webkit-details-marker{display:none}.smmore summary::after{content:'▾';font-size:11px}
+.smmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+#nav .smmenu a{color:#17251C;background:none;padding:11px 12px;border-radius:10px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+#nav .smmenu a:hover,#nav .smmenu a.on{background:#F1F8F2;color:#155C2D}
+.smt{max-width:980px;margin:18px auto 40px}.smd{margin:4px 0 14px}
+.smj{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.smr{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.smn{flex:none;min-width:48px;text-align:center;font-size:26px;font-weight:800;color:#155C2D}.smr.hot .smn{color:#8A1B42}
+.smx{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:2px}.smx b{font-size:16px}.smx span{font-size:14px;color:var(--muted)}
+.smmore summary{padding:9px 14px;border-radius:12px;font-weight:700;color:#CFE3D5;white-space:nowrap}
+.smmore summary:hover{background:rgba(255,255,255,.08);color:#fff}.smmore summary.on{background:#fff;color:var(--forest)}
+@media (max-width:760px){.smsw button{padding:7px 8px;font-size:13px}.smr .btn{flex:1 1 100%}}
+body.sm #mode,.smsw[hidden]{display:none}
+body.smtoday #dtiles{display:none}
 </style>
 </head>
 <body>
@@ -6844,6 +6864,9 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'simple', d:'2026-12-29', r:'clients', t:'#smsw', m:'#smsw', v:'wn-simple', h:'Простий вигляд кабінету — і кнопка «Повний», щоб повернути все',
+  w:'Угорі з’явився перемикач «Простий / Повний». Повний — кабінет такий, як був: усі вкладки, фільтри й кнопки на місці. Простий показує лише головне: екран «Сьогодні» зі списком справ (нові замовлення, рахунки, оплати, товар приїхав, готово до відправки, сорти, де є що зробити) і п’ять розділів — решта під «Ще». Кожен вибирає для себе: вибір запам’ятовується в цьому браузері окремо для кожного менеджера. Дані й правила однакові в обох виглядах.',
+  q:['Натисніть «Простий» угорі — відкриється «Сьогодні».','«Відкрити» біля справи веде одразу в потрібний список.','«Ще» — усі інші розділи; у «Товарі» вкладки ті самі, попереду «← Сьогодні».','Натисніть «Повний» — усе, як раніше.']},
  {id:'old', d:'2026-12-29', r:'nis', t:'[data-ni="v|old"]', m:'[data-ni="v|old"]', v:'wn-old', h:'«Давно не купуємо» — окремий список, у «Треба замовити» їх більше немає',
   w:'Є товари, які давно закінчились і яких ми більше не возимо, а програма щоразу радила їх замовити. Тепер вона сама збирає їх в окремий список «Давно не купуємо»: немає ні на складі, ні на сайті, понад рік не було поставки (цього року не привозили ні навесні, ні восени) і за осінь нічого не продалось. У «Треба замовити» і «Вже немає» вони не потрапляють. Товари зі списку «завжди має бути» сюди не йдуть.',
   q:['«Насіння та інвентар» → у рядку «Перевірити» натисніть «Давно не купуємо».','Під статусом видно дату останньої поставки і продажі за весну й осінь.','Відкрийте «Треба замовити» — цих позицій там немає.','Хочете знову взяти товар — впишіть йому кількість у списку «Давно не купуємо»: після замовлення він повернеться у звичайні.']},
@@ -7038,6 +7061,56 @@ document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.clos
   if(t.hasAttribute('data-wnx')){ ev.preventDefault(); ev.stopPropagation(); wnClose(); return; }
   if(t.hasAttribute('data-wngo')){ ev.preventDefault(); ev.stopPropagation(); var k=+t.getAttribute('data-wngo'); wnOpen(k<-1?-1:k); } }, true);
 document.addEventListener('change', function(ev){ var t=ev.target, a=t&&t.getAttribute&&t.getAttribute('data-wnok'); if(!a) return; var d=wnDone(); if(t.checked) d[a]=1; else delete d[a]; wnPut('fgwnt:', d); wnTick(); });
+
+/* ===== «Простий / Повний» вигляд кабінету (рішення власника 29.12.2026, 19:12) =====
+   Повний — кабінет як був: нічого не забрано. Простий — п'ять розділів, решта під «Ще», і екран «Сьогодні» зі списком справ.
+   Вибір зберігається в цьому браузері окремо для кожного менеджера. Дані, сервер і Grow ті самі: змінюється лише те, що видно.
+   Усередині «Товар і закупівля» та «Для складу» вкладки розділу лишаються, попереду додається «← Сьогодні». */
+function smKey(){ return 'fgsimple:'+(ST.phone||ST.name||''); }
+function smOn(){ if(!ST.token) return false; var k=smKey(); if(ST.smK!==k){ ST.smK=k; try{ ST.sm=localStorage.getItem(k)==='1'; }catch(e){ ST.sm=false; } } return !!ST.sm; }
+function smSet(v){ ST.smK=smKey(); ST.sm=!!v; try{ localStorage.setItem(ST.smK, v?'1':'0'); }catch(e){} if(v) go('today'); else if(ST.route==='today') go('clients'); else render(); }
+var SM_TABS=[['today','Сьогодні'],['clients','Клієнти'],['pay','Оплати'],['ships','Відправки'],['tzs','Товар']];
+var SM_MORE=[['calls','Зареєстровані'],['grow','Залишки гурту'],['po','Під замовлення'],['stock','Склад'],['an','Аналітика'],['deleted','Видалені і чорний список'],['nis','Насіння та інвентар'],['bkm','Для складу']];
+/* справи на сьогодні — з того, що кабінет уже вміє рахувати; нічого не пише */
+function smJobs(){ var D=dockData(), A=D?clientAgg(D):null, J=[], n, c=function(f){ return A.filter(function(x){ return cfilt(x,f); }); };
+  if(A){ var L=c('new'); if(L.length) J.push({n:L.length, h:'Нові замовлення', s:'Подзвонити клієнту й прийняти: '+plural(L.reduce(function(a,x){ return a+x.fresh; },0),'замовлення','замовлення','замовлень')+'.', cf:'new', hot:1});
+    L=c('pay'); if(L.length) J.push({n:L.length, h:'Надіслати рахунок', s:'Замовлення прийнято, клієнт чекає реквізити.', cf:'pay', hot:1});
+    L=c('reqs'); if(L.length) J.push({n:L.length, h:'Перевірити оплату', s:'Реквізити надіслано — подивитись, чи прийшли гроші.', cf:'reqs'});
+    L=c('ready'); if(L.length) J.push({n:L.length, h:'Товар приїхав — взяти в роботу', s:'Передати замовлення складу на збір.', cf:'ready', hot:1});
+    L=c('packed'); if(L.length) J.push({n:L.length, h:'Готово до відправки', s:'Зібрано — оформити відправку.', cf:'packed'}); }
+  if(ST.GV){ try{ n=nzAll().filter(function(v){ return NZV[1][2](v, nzStat(v)); }).length; if(n) J.push({n:n, h:'Сорти, де є що зробити', s:'Взяти з Florium чи DUTCH, дозамовити або переробити розподіл.', sm:'sorts', hot:1}); }catch(e){ console.error('smJobs sorts', e); } }
+  if(ST.D.po){ try{ n=poTodo().n; if(n) J.push({n:n, h:'Під замовлення — вирішити', s:'Клієнти замовили те, чого немає в «Розподілі».', sm:'po'}); }catch(e){ console.error('smJobs po', e); } }
+  return {J:J, wait:!A, grid:!!ST.GV}; }
+function viewToday(){ var T=smJobs(), d=new Date(), wd=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'][d.getDay()];
+  var h='<div class="smt"><h1 class="h1">Сьогодні</h1><p class="sub smd">'+wd.charAt(0).toUpperCase()+wd.slice(1)+', '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+(T.wait?' · рахую справи…':' · '+(T.J.length?plural(T.J.length,'справа','справи','справ')+'. Зверху найтерміновіше.':'справ немає.'))+'</p>';
+  if(T.wait) return h+'<div class="empty">Завантаження…</div></div>';
+  h+=T.J.length?'<div class="smj">'+T.J.map(function(j){ return '<div class="smr'+(j.hot?' hot':'')+'"><b class="smn">'+int(j.n)+'</b><div class="smx"><b>'+esc(j.h)+'</b><span>'+esc(j.s)+'</span></div><button type="button" class="btn" '+(j.cf?'data-smcf="'+j.cf+'"':'data-sm="'+j.sm+'"')+'>Відкрити</button></div>'; }).join('')+'</div>':'<div class="empty">Усе зроблено. Нові справи з’являться тут самі.</div>';
+  return h+(T.grid?'':'<p class="sub smd">Сорти ще рахуються — з’являться за кілька секунд.</p>')+'<p class="sub smd">Це простий вигляд. Усі вкладки й фільтри, як раніше, — кнопка «Повний» угорі.</p></div>'; }
+/* фонове завантаження для «Сьогодні»: ті самі запити, що й у звичайних вкладках */
+function smLoad(){ dockLoad(true); try{ poBg(); }catch(e){}
+  if(!ST.smG||Date.now()-ST.smG>120000){ ST.smG=Date.now(); try{ gwLoad('tzs').then(function(){ if(ST.route==='today') render(); }, function(e){ console.error('today grid', e); }); }catch(e){ console.error('today grid', e); } } }
+(function(){
+  var route0=route, render0=render, nav0=navPaint;
+  route=function(){ var h=decodeURIComponent((location.hash||'').slice(1));
+    if(h==='today'){ ST.route='today'; ST.arg=''; ST.lastG='today'; if(ST.token) smLoad(); render(); return; }
+    if(ST.token&&smOn()&&(h===''||h==='clients')&&!ST.smHome){ ST.smHome=1; location.replace('#today'); return; }   /* простий вигляд відкривається з «Сьогодні» — раз за вхід */
+    ST.smHome=1; route0(); };
+  render=function(){ render0(); var td=!!ST.token&&ST.route==='today'&&!qOn(); document.body.classList.toggle('smtoday', td); if(td) $('app').innerHTML=viewToday(); };
+  navPaint=function(){ nav0(); var on=!!ST.token, sw=$('smsw');
+    if(!sw){ sw=document.createElement('div'); sw.className='mode smsw'; sw.id='smsw'; sw.setAttribute('role','group'); sw.setAttribute('aria-label','Вигляд кабінету'); var me=document.querySelector('.top .me'); if(me) me.parentNode.insertBefore(sw, me); }
+    sw.hidden=!on; if(!on) return; var s=smOn();
+    sw.innerHTML='<button type="button" data-smv="1" class="'+(s?'on':'')+'" aria-pressed="'+s+'" title="Лише головне: справи на сьогодні і п’ять розділів">Простий</button><button type="button" data-smv="0" class="'+(s?'':'on')+'" aria-pressed="'+!s+'" title="Усі вкладки й фільтри, як раніше">Повний</button>';
+    $('mode').hidden=s; document.body.classList.toggle('sm', s); if(!s) return;
+    if(tzOn()||niOn()||bkOn()){ $('nav').insertAdjacentHTML('afterbegin','<a href="#today" class="smback">← Сьогодні</a>'); return; }
+    var r=ST.route, cur=qOn()?'':r==='order'||r==='client'||r==='oedit'||r==='import'?'clients':r, more=SM_MORE.some(function(t){ return t[0]===cur; });
+    $('nav').innerHTML=SM_TABS.map(function(t){ var bn=t[0]==='clients'?needN():0; return '<a href="#'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+esc(t[1])+(bn?'<i>'+bn+'</i>':'')+'</a>'; }).join('')+
+      '<details class="smmore"><summary class="'+(more?'on':'')+'">Ще</summary><div class="smmenu">'+SM_MORE.map(function(t){ return '<a href="#'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+esc(t[1])+'</a>'; }).join('')+'</div></details>'; };
+  document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('[data-smv],[data-smcf],[data-sm]'):null, a;
+    if(!t){ var d=document.querySelector('.smmore[open]'); if(d&&!(ev.target.closest&&ev.target.closest('.smmore summary'))) d.open=false; return; }
+    if((a=t.getAttribute('data-smv'))!=null){ smSet(a==='1'); return; }
+    if((a=t.getAttribute('data-smcf'))){ ST.cf=a; ST.cmode='cl'; qallSet(''); go('clients'); return; }
+    a=t.getAttribute('data-sm'); if(a==='sorts'){ ST.nzv='todo'; ST.nzq=''; ST.nzcat=''; ST.nzsup=''; ST.nzlim=0; go('tzs'); } else if(a==='po') go('tzo'); });
+})();
 
 /* ===== Дозамовлення → «Розподіл» і «Чекає розподілу» (рішення власника 22.12.2026, 11:40) =====
    «Записати: надіслано постачальнику» — кількість плюсується в «Замовили (хотіли)» рядка цього сорту від цього постачальника,
@@ -8131,7 +8204,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='168', VERN='', VERT=0;
+var APPV='169', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
