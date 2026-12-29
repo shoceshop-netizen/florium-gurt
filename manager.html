@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jN46ZqKJeIxwR+2C1E8ITQkluX4GHEShbWjgQHBalds='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9+M6rP3py2EQhRm4WaalBhUcoZhHS3ylEfFDFB4Y290='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1070,6 +1070,10 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 /* 29.12.2026: нагадування «Гурт чекає під замовлення» в «Партіях» і «Сортах» — один рядок */
 #pohint .invdup{padding:5px 6px 5px 12px;flex-wrap:nowrap}#pohint .btn{min-height:32px;padding:4px 12px}@media (max-width:640px){#pohint .invdup{flex-wrap:wrap}}
 .pogw+.box,.pogw+.pobar{margin-top:2px}
+/* 29.12.2026: товар, якого немає на сайті (off.js) */
+.offb{margin:8px 0}.offtag{display:inline-block;font-style:normal;font-size:11px;font-weight:700;color:#6D28D9;background:#F1EBFE;border-radius:999px;padding:1px 7px;vertical-align:1px}
+.offres{margin-top:8px;max-height:52vh;overflow:auto}.offres button[disabled]{opacity:.55;cursor:default}.offh{font-size:12px;font-weight:700;color:#5C6961;padding:10px 4px 4px}.offw{padding:8px 4px}
+.offf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}.offf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5C6961;margin:0}.offf .w2{grid-column:1/-1}.offf .inp{width:100%;color:#111}.offf .inp[readonly]{background:#F3F5F2}@media (max-width:560px){.offf{grid-template-columns:1fr 1fr}}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -2647,7 +2651,7 @@ function viewImport(){
     '<div><label for="in">Прізвище та ім’я клієнта</label><input class="inp" id="in" maxlength="80" autocomplete="off" value="'+esc(I.name)+'"></div>'+
     '<div><label for="ie">E-mail (необов’язково)</label><input class="inp" id="ie" type="email" maxlength="120" autocomplete="off" value="'+esc(I.email)+'"></div></div>'+
     (I.note?'<p class="sub inote">'+esc(I.note)+'</p>':'')+
-    (man?'<label for="mq">Товари з прайсу</label>'+mCatHTML(I)
+    (man?'<label for="mq">Товари з прайсу</label><button type="button" class="btn sm ghost offb" data-off="new">+ Товар, якого немає на сайті…</button>'+mCatHTML(I)
       :'<label for="if">Файл замовлення (.xlsx)</label><label class="drop" id="idrop" for="if"><input id="if" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">'+
         '<b>'+(I.busy?'Читаю файл…':I.file?'Файл: '+esc(I.file):'Перетягніть сюди файл Excel')+'</b><span>'+(I.file?'перетягніть інший або натисніть, щоб вибрати':'або натисніть, щоб вибрати на комп’ютері (.xlsx)')+'</span></label>')+
 
@@ -3024,7 +3028,7 @@ function parseSkus(txt, defQ){
   var re=/(\d{8})(?:\s*[x×*:=\-]?\s*(\d{1,4})(?!\d))?/g, m, by={}, out=[], bad=[];
   while((m=re.exec(String(txt||'')))){ var q=m[2]?parseInt(m[2],10):defQ; if(!(q>0)) continue;
     if(by[m[1]]) by[m[1]].qty+=q; else { by[m[1]]={sku:m[1], qty:q}; out.push(by[m[1]]); } }
-  out.forEach(function(x){ x.c=(ST.catalog||[]).filter(function(c){ return c.sku===x.sku; })[0]||null; if(!x.c) bad.push(x.sku); });
+  out.forEach(function(x){ x.c=catAll().filter(function(c){ return c.sku===x.sku; })[0]||null; if(!x.c) bad.push(x.sku); });
   return {ok:out.filter(function(x){ return x.c; }), bad:bad};
 }
 function skusPrev(r){
@@ -3488,7 +3492,7 @@ function viewOEdit(){
   h+='<div class="ohead"><h1>Редагування замовлення '+esc(hd.no)+'</h1>'+opill(o.status)+'<span class="sub">'+esc(hd.login||hd.name||'')+' · '+esc(dt(hd.time))+'</span><a class="lb" style="margin-left:auto" href="#order='+esc(hd.no)+'">Відкрити замовлення</a></div>';
   if(o.base==='Скасоване') return h+'<div class="act a-no"><div class="tx"><b>Замовлення скасоване</b><span>Щоб змінити його, відкрийте замовлення і поверніть у роботу.</span></div></div>';
   if(E.cut) h+='<div class="oecut"><b>Відмова клієнту:</b> «'+esc(E.cut.name)+'» '+int(E.cut.from)+' → <b>'+int(E.cut.to)+'</b> уп. — уже вписано нижче (рядок підсвічено). Перевірте й натисніть «Зберегти зміни»; «Повернути» — скасувати.</div>';
-  h+='<div class="oeadd"><input class="search" id="oeq" type="search" autocomplete="off" spellcheck="false" placeholder="Додати товар: назва або артикул"><div class="oeres" id="oeres" hidden></div>'+
+  h+='<div class="oeadd"><input class="search" id="oeq" type="search" autocomplete="off" spellcheck="false" placeholder="Додати товар: назва або артикул"><div class="oeres" id="oeres" hidden></div><button type="button" class="btn sm ghost offb" data-off="edit" title="Гуртовий товар для окремих клієнтів, роздріб, насіння, інвентар. На сайті його не буде">+ Товар, якого немає на сайті…</button>'+
     '<div class="pmulti"><input class="inp" id="oemulti" autocomplete="off" spellcheck="false" placeholder="Кілька артикулів одразу: 93310001 3, 83310100 2 (артикул і кількість)"><button type="button" class="btn sm" data-act="oemulti">Додати всі</button></div><div class="pmprev sub" id="oemprev"></div></div>';
   h+='<div class="box tt-no"><div class="scroll"><table class="htab oet"><thead><tr><th>Арт.</th><th>Назва</th><th>Фасування</th><th class="num">Шт<br>в уп.</th><th class="num">Ціна<br>за уп., €</th><th class="num">Замовили<br>OPT, шт</th><th class="num">Лишилось<br>OPT, шт</th><th class="num">Florium,<br>шт</th><th class="num">Кількість, уп.</th><th class="num">Сума, €</th><th></th></tr></thead><tbody>';
   var GD=oeGD();
@@ -3565,13 +3569,13 @@ function oeStep(sku, d){
 function oeFind(q){
   var b=$('oeres'); if(!b) return;
   if(!q.trim()){ b.hidden=true; b.innerHTML=''; return; }
-  loadCatalog().then(function(){ var bb=$('oeres'), cur=($('oeq')||{}).value||''; if(!bb||cur!==q) return;
+  loadCatalog().then(function(){ var bb=$('oeres'), cur=($('oeq')||{}).value||''; if(!bb||cur!==q) return; offBg(function(){ var e=$('oeq'); if(e&&e.value.trim()&&$('oeres')&&!$('oeres').hidden) oeFind(e.value); });
     var r=findCat(q, 14);
-    bb.innerHTML=r.length?r.map(function(c){ var inO=!!oeLine(c.sku); return '<button type="button" data-oepick="'+esc(c.sku)+'"><b>'+esc(c.name)+'</b> <small>'+esc(c.sku)+' · '+esc([c.packing,c.size,c.pcs?c.pcs+' шт':''].filter(String).join(' · '))+' · '+fmt(c.price)+' € за уп.'+esc(supHint(c.sku))+(inO?' · уже є в замовленні':'')+'</small></button>'; }).join(''):'<div class="sub" style="padding:8px 10px">Нічого не знайдено.</div>';
+    bb.innerHTML=r.length?r.map(function(c){ var inO=!!oeLine(c.sku); return '<button type="button" data-oepick="'+esc(c.sku)+'"><b>'+esc(c.name)+'</b>'+offTag(c)+' <small>'+esc(c.sku)+' · '+esc([c.packing,c.size,c.pcs?c.pcs+' шт':''].filter(String).join(' · '))+' · '+fmt(c.price)+' € за уп.'+esc(supHint(c.sku))+(inO?' · уже є в замовленні':'')+'</small></button>'; }).join(''):'<div class="sub" style="padding:8px 10px">Нічого не знайдено.</div>';
     bb.hidden=false; }).catch(function(){ var bb=$('oeres'); if(bb){ bb.innerHTML='<div class="sub" style="padding:8px 10px">Не вдалося завантажити каталог.</div>'; bb.hidden=false; } });
 }
 function oeAdd(sku){
-  var E=ST.OE, c=(ST.catalog||[]).filter(function(x){ return x.sku===sku; })[0]; if(!E||!c) return;
+  var E=ST.OE, c=catAll().filter(function(x){ return x.sku===sku; })[0]; if(!E||!c) return;
   var l=oeLine(sku), ai=-1;
   if(l){ var v=(Number(oeQ(l))||0)+1; if(v===oeEff(l)) delete E.q[sku]; else E.q[sku]=v; toast('«'+c.name+'» уже є в замовленні — додано +1 уп.'); }
   else { E.add.forEach(function(n,i){ if(n.sku===sku) ai=i; });
@@ -6009,6 +6013,88 @@ function poFind(q){ q=String(q||'').toLowerCase().replace(/\s+/g,' ').trim(); if
   return '<p class="nzempty">У «Розподілі» немає, але гурт замовив під замовлення: '+L.slice(0,5).map(function(r){ return '<b>'+esc(r.name)+'</b> — '+int(r.pcs)+' шт'+(r.st?' ('+esc(POSTN[r.st].toLowerCase())+(r.sup?', '+esc(r.sup):'')+')':' (не вирішено)'); }).join('; ')+(L.length>5?' і ще '+int(L.length-5):'')+'. <button type="button" class="lb" data-pofindq="'+esc(q)+'">Відкрити</button></p>'; }
 document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-poopen],[data-pofindq]'); if(!t) return; var s=t.getAttribute('data-poopen'), q=t.getAttribute('data-pofindq'); ST.pof='all'; ST.nzposup=s||''; ST.nzpoq=q||''; if(!$('modal').hidden) closeModal(); go('tzo'); });
 
+/* ---------- Товар, якого немає на сайті, — клієнту (власник, 29.12.2026, 10:36) ----------
+   На сайті — лише те, що в прайсі Grow. Є товари, створені для окремих клієнтів («Артикули і номенклатура», «Розподіл»), а також роздріб, насіння й інвентар florium.ua.
+   Додає лише менеджер з кабінету: у замовлення (редагування, картка клієнта, заміна) і в нове замовлення. На сайті такого товару немає; клієнт бачить його тільки в «Мої замовлення». */
+var OFFK=['Ящик','Дрібний гурт','Роздріб'];
+function offN(x){ if(typeof x==='number') return x; var t=String(x==null?'':x).replace(/[\s\u00a0]/g,'').replace(',','.'); return /^\d+(\.\d+)?$/.test(t)?Number(t):0; }
+/* гуртові артикули з «Артикули і номенклатура», яких немає в прайсі сайту: ціна, упаковка й розмір уже є */
+function offLoad(){
+  if(ST.off&&Date.now()-ST.off.at<600000) return Promise.resolve(ST.off.L);
+  if(ST.offP) return ST.offP;
+  ST.offP=Promise.all([loadCatalog(), post({type:'m.gw', token:ST.token, part:'nom', fresh:0})]).then(function(a){ ST.offP=null; var j=a[1]; if(!j||!j.ok) throw new Error('nom');
+    var I={}, have={}; (j.cols||[]).forEach(function(c,i){ I[c]=i; }); ST.catalog.forEach(function(c){ have[c.sku]=1; }); var g=function(r,k){ return I[k]==null?'':r[I[k]]; }, L=[];
+    (j.rows||[]).forEach(function(r){ var s=String(g(r,'sku')).replace(/\D/g,''), n=String(g(r,'name')||'').replace(/^'/,'').trim(); if(!/^\d{8}$/.test(s)||have[s]||!n) return; have[s]=1; var c={sku:s, name:n, packing:String(g(r,'packing')||''), size:String(g(r,'size')||'').replace(/^'/,''), pcs:offN(g(r,'pcs')), price:Math.round(offN(g(r,'pp'))*100)/100, cat:String(g(r,'cat')||''), off:1};
+      c.key=(s+' '+n+' '+c.cat).toLowerCase(); L.push(c); });
+    ST.off={at:Date.now(), L:L}; return L; }, function(e){ ST.offP=null; throw e; });
+  return ST.offP;
+}
+function offL(){ return ST.off?ST.off.L:[]; }
+function catAll(){ return (ST.catalog||[]).concat(offL()); }
+function offTag(c){ return c&&c.off?' <i class="offtag">не на сайті</i>':''; }
+/* тихо дочитуємо, а коли прочиталось — оновлюємо видимий пошук */
+function offBg(again){ if(ST.off&&Date.now()-ST.off.at<600000) return; offLoad().then(function(L){ if(L.length&&again) try{ again(); }catch(e){} }, function(){}); }
+
+/* ---- вікно: знайти будь-який товар Grow чи florium.ua і вписати ціну ---- */
+var OFF=null;
+function offOpen(done, q){ OFF={done:done, q:q||'', L:null, sel:null, busy:0, n:0}; offDraw(); offLoad().then(function(){ if(OFF&&!OFF.sel) offRes(); }, function(){ if(OFF) offRes(); }); if(!ST.GV) gwLoad('tzs').then(function(){ if(OFF&&!OFF.sel) offRes(); }).catch(function(){}); if(OFF.q) offAsk(); }
+function offDraw(){
+  var O=OFF; if(!O) return;
+  if(O.sel){ var c=O.sel, k=c.packing||(c.sku.length===8?(c.sku.charAt(0)==='9'?'Ящик':'Дрібний гурт'):'Роздріб');
+    modal('<h3>Додати товар, якого немає на сайті</h3><p class="sub">Клієнт побачить його лише у своїх «Моїх замовленнях». На сайті він не з’явиться.</p><div class="offf">'+
+      '<label class="w2"><span>Назва (так побачить клієнт)</span><input class="inp" id="ofn" maxlength="200" value="'+esc(c.name)+'"></label>'+
+      '<label><span>Артикул</span><input class="inp" id="ofa" value="'+esc(c.sku)+'" readonly></label>'+
+      '<label><span>Фасування</span><select class="inp" id="ofk">'+(OFFK.indexOf(k)<0?[k].concat(OFFK):OFFK).map(function(x){ return '<option'+(x===k?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>'+
+      '<label><span>Розмір</span><input class="inp" id="ofz" maxlength="40" value="'+esc(c.size||'')+'"></label>'+
+      '<label><span>Штук в упаковці</span><input class="inp" id="ofp" inputmode="numeric" maxlength="6" value="'+esc(c.pcs||'')+'"></label>'+
+      '<label><span>Ціна за упаковку, €</span><input class="inp" id="ofe" inputmode="decimal" maxlength="10" value="'+esc(c.price?String(c.price).replace('.',','):'')+'"></label>'+
+      '<label><span>або в грн (курс '+esc(fx(RATE,2))+')</span><input class="inp" id="ofu" inputmode="decimal" maxlength="10" value="'+esc(c.price?String(Math.round(c.price*RATE*100)/100).replace('.',','):'')+'"></label>'+
+      '<label><span>Кількість упаковок</span><input class="inp" id="ofq" inputmode="numeric" maxlength="5" value="'+esc(O.qty||1)+'"></label></div>'+
+      (c.ret?'<p class="sub">Роздрібна ціна на florium.ua'+(c.pcs>1?' за упаковку':'')+' — остання, що є в Grow: <b>'+fx(c.ret,2)+' грн</b>. Для клієнта поставте свою, якщо треба.</p>':'')+
+      (c.src?'<p class="sub">'+esc(c.src)+'</p>':'')+'<p class="sub" id="ofs"></p>'+
+      '<div class="mrow"><button type="button" class="btn ghost" data-off="back" style="margin-right:auto">← Інший товар</button><button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn" data-off="ok">Додати</button></div>'); offSum(); return; }
+  modal('<h3>Товар, якого немає на сайті</h3><p class="sub">Гуртовий товар для окремих клієнтів, роздріб, насіння та інвентар. Шукайте за назвою або артикулом.</p>'+
+    '<input class="search" id="ofqs" type="search" autocomplete="off" placeholder="Напр.: Premium Blond, 94010644, секатор, 704011" style="max-width:none;width:100%" value="'+esc(O.q)+'"><div class="res offres" id="ofres"></div><div class="mrow"><button type="button" class="btn ghost" data-m="close">Закрити</button></div>');
+  offRes(); var i=$('ofqs'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
+}
+function offHit(key, q){ var d=qDigits(q), w=q.trim().toLowerCase().split(/\s+/).filter(String); return !w.length||(d?key.indexOf(d)>=0:w.every(function(x){ return key.indexOf(x)>=0; })); }
+function offUk(v){ var n=String(v.fname||'').replace(/^'/,'').trim(); return /^#|^$/.test(n)?'':n; }
+/* рядки «Розподілу» без артикула в прайсі сайту */
+function offGrow(q){ if(!ST.GV||!q.trim()) return []; var have={}, off={}; (ST.catalog||[]).forEach(function(c){ have[c.sku]=1; }); offL().forEach(function(c){ off[c.sku]=1; });
+  return ST.GV.list.filter(function(v){ var b=(v.bxa||[]).concat(v.dga||[]); return !b.some(function(a){ return have[String(a)]||off[String(a)]; })&&offHit((v.name+' '+offUk(v)+' '+v.size+' '+(v.fsku||[]).join(' ')+' '+b.join(' ')).toLowerCase(), q); }).slice(0,20).map(function(v){ var a=(v.bxa||[])[0]||(v.dga||[])[0]||(v.fsku||[])[0]||''; a=String(a).replace(/\D/g,'');
+    return {sku:a, name:offUk(v)||v.name, size:v.size, pcs:0, price:0, packing:'', g:1, src:'У «Розподілі»: '+v.name+(v.size?' '+v.size:'')+'. Ціни продажу там немає — впишіть.'}; }); }
+function offRow(c, i){ return '<button type="button" data-offi="'+i+'"'+(c.sku?'':' disabled')+'><b>'+esc(c.name)+'</b>'+offTag(c)+'<br><small>'+(c.sku?'арт. '+esc(c.sku):'без артикула — спершу поставте його в «Сортах»')+' · '+esc([c.cat,c.packing,c.size,c.pcs?int(c.pcs)+' шт':''].filter(Boolean).join(' · '))+(c.price?' · '+eur(c.price)+' за уп.':c.ret?' · '+fx(c.ret,2)+' грн на florium.ua':' · ціну впишете')+'</small></button>'; }
+function offRes(){ var b=$('ofres'), O=OFF; if(!b||!O) return; var q=O.q, N=offL().filter(function(c){ return offHit(c.key,q); }).slice(0,40), G=offGrow(q), seen={}; N.concat(G).forEach(function(c){ if(c.sku) seen[c.sku]=1; }); var R=(O.L||[]).filter(function(c){ return !seen[c.sku]; });
+  O.all=N.concat(G,R); var i=0, sec=function(t,L){ return L.length?'<div class="offh">'+t+'</div>'+L.map(function(c){ return offRow(c,i++); }).join(''):''; };
+  var h=sec('Гуртовий товар з Grow, якого немає на сайті',N)+sec('Є в «Розподілі»',G)+sec('florium.ua: роздріб, насіння, інвентар',R);
+  if(O.busy) h+='<div class="sub offw">Шукаю серед товарів florium.ua…</div>'; else if(!q.trim()) h+='<div class="sub offw">'+(!ST.off?'Завантажую…':'Щоб знайти роздріб, насіння чи інвентар, почніть писати назву або артикул.')+'</div>'; else if(!h) h='<div class="empty" style="border:0">Нічого не знайдено.</div>';
+  b.innerHTML=h; }
+function offAsk(){ var O=OFF, q=O.q.trim(), n=++O.n; O.L=null; if(q.length<3){ O.busy=0; offRes(); return; } O.busy=1; offRes();
+  post({type:'m.unfind', token:ST.token, q:q, name:q}).then(function(j){ if(OFF!==O||O.n!==n) return; O.busy=0; O.L=(j&&j.list||[]).map(function(x){ var pn=offN(x.p); return {sku:String(x.a), name:x.n, size:pn?'':String(x.p||''), pcs:pn||(x.p?1:0), price:0, ret:offN(x.c), packing:'Роздріб', src:x.used?'Є в «Розподілі», рядок '+x.used+(x.un?': '+x.un:''):''}; }); if(!O.sel) offRes(); }, function(){ if(OFF===O&&O.n===n){ O.busy=0; if(!O.sel) offRes(); } }); }
+function offSum(){ var e=$('ofs'); if(!e) return; var p=offN(($('ofe')||{}).value), q=offN(($('ofq')||{}).value), n=offN(($('ofp')||{}).value); e.innerHTML=p&&q?'Разом: <b>'+int(q)+' уп.</b>'+(n?' = '+int(q*n)+' шт':'')+' · <b>'+eur(p*q)+'</b> · '+uah(p*q, RATE)+' (без знижки клієнта)':''; }
+function offOk(){ var O=OFF, c=O.sel, nm=$('ofn').value.replace(/\s+/g,' ').trim(), p=Math.round(offN($('ofe').value)*100)/100, n=offN($('ofp').value), q=offN($('ofq').value);
+  if(nm.length<2){ toast('Впишіть назву.', true); return; } if(!(p>0)){ toast('Впишіть ціну за упаковку — у € або в грн.', true); $('ofe').focus(); return; } if(!(n>=1)||n%1){ toast('Скільки штук в упаковці — ціле число.', true); $('ofp').focus(); return; } if(!(q>=1)||q%1||q>99999){ toast('Кількість упаковок — ціле число від 1.', true); $('ofq').focus(); return; }
+  var it={sku:c.sku, name:nm, packing:$('ofk').value, size:$('ofz').value.replace(/\s+/g,' ').trim(), pcs:n, price:p, cat:c.cat||'', off:1}, f=O.done; OFF=null; closeModal(); f(it, q); }
+/* ---- куди додаємо ---- */
+function offToEdit(it, q){ var E=ST.OE; if(!E) return; var l=oeLine(it.sku); if(l){ var v=(Number(oeQ(l))||0)+q; if(v===oeEff(l)) delete E.q[it.sku]; else E.q[it.sku]=v; render(); toast('«'+l.name+'» уже є в замовленні — додано +'+int(q)+' уп. за його ціною.'); return; }
+  var x=E.add.filter(function(n){ return n.sku===it.sku; })[0]; if(x){ x.qty=(Number(x.qty)||0)+q; x.price=it.price; } else E.add.push({sku:it.sku, name:it.name, packing:it.packing, size:it.size, pcs:it.pcs, price:it.price, qty:q, off:1}); render(); toast('Додано: '+it.name+' — '+int(q)+' уп. Натисніть «Зберегти зміни».'); }
+function offLine(it, q){ return {sku:it.sku, orig:it.name, note:'', name:it.name, category:it.cat||'', packing:it.packing, size:it.size, pcs_in_pack:it.pcs, price_pc:it.pcs?Math.round(it.price/it.pcs*10000)/10000:it.price, price_pack:it.price, packs:q, sum:Math.round(q*it.price*100)/100}; }
+function offToNew(it, q){ var I=ST.imp; if(!I) return; impRead(); var x=I.lines.filter(function(l){ return String(l.sku)===it.sku; })[0]; if(x){ x.packs+=q; x.sum=Math.round(x.packs*x.price_pack*100)/100; } else I.lines.push(offLine(it, q)); I.err=''; render(); toast('Додано: '+it.name+' — '+int(q)+' уп.'); }
+document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-off],[data-offi]'); if(!t||t.disabled) return; var a=t.getAttribute('data-off'), i=t.getAttribute('data-offi');
+  if(a==='edit'){ offOpen(offToEdit, (($('oeq')||{}).value||'').trim()); return; }
+  if(a==='new'){ impRead(); offOpen(offToNew, ''); return; }
+  if(a==='pick'){ var P=PICK, x={pno:($('pno')||{}).value, ppo:!!($('ppo')||{}).checked}; offOpen(function(it, q){ PICK=P; P.sel=it; P.q=q; if(P.add){ P.pno=x.pno; P.ppo=x.ppo; } pickDone(); }, (($('pq')||{}).value||'').trim()); return; }
+  if(!OFF) return;
+  if(i!=null){ OFF.sel=OFF.all[+i]; if(OFF.sel&&OFF.sel.ret&&!OFF.sel.price) OFF.sel=Object.assign({}, OFF.sel, {price:Math.round(OFF.sel.ret/RATE*100)/100}); offDraw(); return; }
+  if(a==='back'){ OFF.sel=null; offDraw(); return; }
+  if(a==='ok') offOk(); });
+var OFFT=null;
+document.addEventListener('input', function(ev){ var t=ev.target; if(!OFF||!t||!t.id) return;
+  if(t.id==='ofqs'){ OFF.q=t.value; OFF.L=null; offRes(); clearTimeout(OFFT); OFFT=setTimeout(function(){ if(OFF) offAsk(); }, 450); return; }
+  if(t.id==='ofe'){ var e=offN(t.value), u=$('ofu'); if(u) u.value=e?String(Math.round(e*RATE*100)/100).replace('.',','):''; offSum(); }
+  else if(t.id==='ofu'){ var v=offN(t.value), x=$('ofe'); if(x) x.value=v?String(Math.round(v/RATE*100)/100).replace('.',','):''; offSum(); }
+  else if(t.id==='ofq'||t.id==='ofp') offSum(); });
+
 /* ---------- Підказки «?» (21.12.2026): біля кожного етапу і кожної сторінки — коротко, що тут, що робити і куди записується ----------
    ТЗ — таблиця замовлень (сайт і кабінет); Grow — таблиця «Grow Spring 2027». Лише текст: нічого не читає і не пише. */
 var HLP={
@@ -6646,6 +6732,9 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'off', d:'2026-12-29', r:'clients', any:1, t:'.offb', alt:'.search', m:'.offb', v:'wn-off', h:'Додати клієнту товар, якого немає на сайті',
+  w:'У замовлення можна додати те, чого немає в прайсі сайту: гуртовий товар із Grow, створений для окремих клієнтів, роздріб, насіння й інвентар florium.ua. Ціну за упаковку пишете в євро або в гривнях. На сайті товар не з’являється: клієнт бачить його тільки в «Мої замовлення».',
+  q:['Відкрийте замовлення → «Редагувати» → «+ Товар, якого немає на сайті…».','Виберіть товар зі списку або знайдіть за назвою чи артикулом.','Впишіть ціну й кількість → «Додати» → «Зберегти зміни».','Те саме є в «+ Замовлення» і в картці клієнта → «Додати товар».']},
  {id:'po', d:'2026-12-29', r:'tzo', t:'.poh1', m:'#nav a[href="#tzo"]', v:'wn-po', h:'«Під замовлення» — тепер і в «Товар і закупівля»',
   w:'Те, що гурт замовив, а в «Розподілі» немає, видно і в закупівлі: окрема вкладка з лічильником, рядок у «Партіях» і «Сортах», підказка у вікні «Дозамовити». «Замовлено» — це позначка; щоб кількість стала в «Замовили (хотіли)», натисніть «Записати в «Розподіл»…» — вписувати вдруге не треба, повтор програма впізнає.',
   q:['«Товар і закупівля» → «Під замовлення».','Поставте галочки → «Замовлено…» → впишіть постачальника.','«Записати в «Розподіл»…» → перевірте список → «Записати».']},
@@ -7889,7 +7978,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='158', VERN='', VERT=0;
+var APPV='159', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
@@ -8020,11 +8109,11 @@ function qDigits(q){ var d=String(q||'').replace(/[\s\-]/g,''); return /^\d{3,}$
 function skuRank(skus, d){ var best=9; (skus||[]).forEach(function(s){ s=String(s); var r=s===d?0:s.indexOf(d)===0?1:s.slice(-d.length)===d?2:s.indexOf(d)>=0?3:9; if(r<best) best=r; }); return best; }
 function nameRank(name, q){ var n=String(name||'').toLowerCase(); q=String(q||'').trim().toLowerCase(); return n.indexOf(q)===0?0:n.indexOf(' '+q)>=0?1:n.indexOf(q)>=0?2:3; }
 function findCat(q, max){ var d=qDigits(q), w=q.trim().toLowerCase().split(/\s+/).filter(String), res=[];
-  ST.catalog.forEach(function(c, i){
+  catAll().forEach(function(c, i){
     if(d){ var r=skuRank([c.sku], d); if(r<9) res.push([r, i, c]); }
     else if(w.length&&w.every(function(x){ return c.key.indexOf(x)>=0; })) res.push([nameRank(c.name, q), i, c]); });
   return res.sort(function(a,b){ return a[0]-b[0] || a[1]-b[1]; }).slice(0, max||50).map(function(x){ return x[2]; }); }
-function catBtn(c, attr, on){ return '<button type="button" '+attr+'="'+esc(c.sku)+'"'+(on?' class="on"':'')+'><b>'+esc(c.name)+'</b> <small>'+esc(c.sku)+'</small><br><small>'+esc([c.cat,c.packing,c.size,c.pcs?c.pcs+' шт':''].filter(String).join(' · '))+' · '+fmt(c.price)+' за уп.'+esc(supHint(c.sku))+'</small></button>'; }
+function catBtn(c, attr, on){ return '<button type="button" '+attr+'="'+esc(c.sku)+'"'+(on?' class="on"':'')+'><b>'+esc(c.name)+'</b>'+offTag(c)+' <small>'+esc(c.sku)+'</small><br><small>'+esc([c.cat,c.packing,c.size,c.pcs?c.pcs+' шт':''].filter(String).join(' · '))+' · '+fmt(c.price)+' за уп.'+esc(supHint(c.sku))+'</small></button>'; }
 var PICK={rep:null, sel:null};
 function openPicker(rep, ctx){
   PICK={rep:rep||null, sel:null, no:ctx?ctx.no:null, rdy:!!(ctx&&ctx.rdy)};
@@ -8032,7 +8121,7 @@ function openPicker(rep, ctx){
   if(ctx) { l={name:ctx.name}; v={waiting:ctx.waiting}; }
   else if(rep){ l=ST.order.lines.filter(function(x){ return x.sku===rep; })[0]; v=lv(l); }
   modal('<h3>'+(l?'Чим замінити «'+esc(l.name)+'»?':'Додати позицію')+'</h3>'+(l?'<p>'+(ctx&&ctx.rdy?plural(v.waiting,'упаковка','упаковки','упаковок')+' (і ті, що вже приїхали — вони повернуться на склад) стануть «не буде»':plural(v.waiting,'упаковка, що чекає,','упаковки, що чекають,','упаковок, що чекають,')+' стануть «не буде»')+', а замість них додамо вибраний сорт'+(ctx?' у замовлення '+esc(ctx.no):'')+'. Клієнт побачить у своєму кабінеті, що на що замінили.</p>':'<p>Знайдіть сорт за назвою або артикулом.</p>')+
-    '<input class="search" id="pq" type="search" placeholder="Напр.: лілія або 24010001" style="max-width:none;width:100%" autocomplete="off"><div class="res" id="pres"><div class="empty" style="border:0">Завантажую каталог…</div></div>'+
+    '<input class="search" id="pq" type="search" placeholder="Напр.: лілія або 24010001" style="max-width:none;width:100%" autocomplete="off"><button type="button" class="btn sm ghost offb" data-off="pick">+ Товар, якого немає на сайті…</button><div class="res" id="pres"><div class="empty" style="border:0">Завантажую каталог…</div></div>'+
     '<div class="mrow"><span id="psel" class="sub" style="margin-right:auto"></span><label class="sub" for="pqty" style="display:inline">Кількість</label><input class="inp qty" id="pqty" type="number" min="1" inputmode="numeric" value="'+(v&&v.waiting?v.waiting:1)+'">'+
     '<button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn blue" data-m="pok" id="pok" disabled>'+(l?'Замінити':'Додати')+'</button></div>');
   var g0=rep&&ST.G&&ST.G.bySku[rep], it0=rep&&ST.G&&ST.G.cat&&ST.G.cat.SKU[rep]&&ST.G.cat.SKU[rep].it, q0=g0&&g0.altG&&g0.altG.length&&it0?String(it0.t||'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim():'';
@@ -8048,17 +8137,17 @@ function openAddPicker(){
     '<label class="pfop">Замовлення<select class="inp" id="pno">'+os.map(function(o){ return '<option value="'+esc(o.no)+'">№ '+esc(o.no)+' · '+esc(o.status||o.base)+' · '+esc(d8(o.time))+'</option>'; }).join('')+'</select></label>'+
     '<input class="search" id="pq" type="search" placeholder="Сорт: назва або артикул, напр. лілія або 24010001" style="max-width:none;width:100%;margin-top:10px" autocomplete="off">'+
     '<div class="pmulti"><input class="inp" id="pmulti" autocomplete="off" spellcheck="false" placeholder="Кілька артикулів одразу: 93310001 3, 83310100 2 (артикул і кількість)"><button type="button" class="btn sm" data-m="pmulti" id="pmb" disabled>Додати всі</button></div><div class="pmprev sub" id="pmprev"></div>'+
-    '<div class="res" id="pres"><div class="empty" style="border:0">Завантажую каталог…</div></div>'+
+    '<button type="button" class="btn sm ghost offb" data-off="pick">+ Товар, якого немає на сайті…</button><div class="res" id="pres"><div class="empty" style="border:0">Завантажую каталог…</div></div>'+
     '<div class="mrow"><span id="psel" class="sub" style="margin-right:auto"></span><label class="chk" style="margin:0"><input type="checkbox" id="ppo"> під замовлення</label><label class="sub" for="pqty" style="display:inline">Кількість, уп.</label><input class="inp qty" id="pqty" type="number" min="1" inputmode="numeric" value="1">'+
     '<button type="button" class="btn ghost" data-m="close">Скасувати</button><button type="button" class="btn blue" data-m="pok" id="pok" disabled>Додати</button></div>');
   loadCatalog().then(function(){ pickSearch(''); pickMultiPrev(); }).catch(function(){ $('pres').innerHTML='<div class="empty">Не вдалося завантажити каталог.</div>'; });
 }
-function pickSearch(q){ var b=$('pres'); if(!b||!ST.catalog) return; var r=findCat(q,60); b.innerHTML=r.length?r.map(function(c){ return catBtn(c,'data-pk',PICK.sel&&PICK.sel.sku===c.sku); }).join(''):'<div class="empty" style="border:0">Нічого не знайдено.</div>'; }
+function pickSearch(q){ var b=$('pres'); if(!b||!ST.catalog) return; offBg(function(){ var e=$('pq'); if(e&&$('pres')) pickSearch(e.value); }); var r=findCat(q,60); b.innerHTML=r.length?r.map(function(c){ return catBtn(c,'data-pk',PICK.sel&&PICK.sel.sku===c.sku); }).join(''):'<div class="empty" style="border:0">Нічого не знайдено.</div>'; }
 function pickDone(){
-  var c=PICK.sel, q=parseInt(($('pqty')||{}).value,10)||0;
+  var c=PICK.sel, q=PICK.q||parseInt(($('pqty')||{}).value,10)||0;
   if(!c||q<=0){ toast('Виберіть сорт і кількість.', true); return; }
   if(PICK.add){
-    var no2=($('pno')||{}).value, po=!!($('ppo')||{}).checked;
+    var no2=PICK.pno||($('pno')||{}).value, po=PICK.ppo!=null?PICK.ppo:!!($('ppo')||{}).checked;
     if(!no2){ toast('Виберіть замовлення.', true); return; }
     closeModal();
     orderOp(no2, function(){ return {add:[{sku:c.sku, name:c.name, packing:c.packing, size:c.size, pcs:c.pcs, price:c.price, qty:q, po:po}]}; },
@@ -8333,8 +8422,8 @@ document.addEventListener('click', function(ev){
   if((a=t.getAttribute('data-rep'))){ openPicker(a); return; }
   if((a=t.getAttribute('data-unadd'))!=null){ ST.add.splice(+a,1); render(); return; }
   if((a=t.getAttribute('data-brak'))){ if(ST.route==='order'&&isDirty()&&a.indexOf('ready')===0){ toast('Спершу збережіть зміни.', true); return; } openBrak(a); return; }
-  if((a=t.getAttribute('data-pk'))){ PICK.sel=ST.catalog.filter(function(c){ return c.sku===a; })[0]; document.querySelectorAll('#pres button').forEach(function(b){ b.classList.toggle('on', b===t); }); pickSelPaint(); $('pok').disabled=!PICK.sel; return; }
-  if((a=t.getAttribute('data-apk'))){ ST.arrPick=ST.catalog.filter(function(c){ return c.sku===a; })[0]; ST.cq=''; render(); var q=$('aqty'); if(q) q.focus(); return; }
+  if((a=t.getAttribute('data-pk'))){ PICK.sel=catAll().filter(function(c){ return c.sku===a; })[0]; document.querySelectorAll('#pres button').forEach(function(b){ b.classList.toggle('on', b===t); }); pickSelPaint(); $('pok').disabled=!PICK.sel; return; }
+  if((a=t.getAttribute('data-apk'))){ ST.arrPick=catAll().filter(function(c){ return c.sku===a; })[0]; ST.cq=''; render(); var q=$('aqty'); if(q) q.focus(); return; }
   if((a=t.getAttribute('data-tg'))){ tgAct(a, t.getAttribute('data-tgkey')||''); return; }
   if((a=t.getAttribute('data-payok'))){ payOkAsk(a, t.getAttribute('data-pp'), true); return; }
   if((a=t.getAttribute('data-payoff'))){ payOkAsk(a, '', false); return; }
