@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-r0T2Vt3EvAHT5iPD0EcqGyZtk4CoWnh1OxRk+B5u7wk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-z+5ksvqPRff+iDqMC/mWCzFEiz21T5Eaq107FjVQytw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1076,6 +1076,7 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 .offf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0}.offf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5C6961;margin:0}.offf .w2{grid-column:1/-1}.offf .inp{width:100%;color:#111}.offf .inp[readonly]{background:#F3F5F2}@media (max-width:560px){.offf{grid-template-columns:1fr 1fr}}
 .nidis{display:inline-block}.nidis b{color:#1F7A3D}.nifs{color:#5B7DB1}.nitg>span{margin-right:8px}
 .offhs{font-weight:400}
+.crtb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}.crtbn{margin:12px 0}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -1255,7 +1256,7 @@ window.addEventListener('hashchange', function(){ ST.prevHash=ST.curHash; ST.cur
 
 /* ---------- стан картки ---------- */
 function setOrder(o){ ST.order=o; ST.edits={}; ST.add=[]; ST.editSku=null; ST.cmSel=null; }
-function setClient(c){ if(ST.client&&ST.client.phone!==c.phone){ ST.qe={}; ST.pe={}; } if(!ST.client||ST.client.phone!==c.phone||!ST.hx) ST.hx=hxDefault(); ST.client=c; ST.cship={}; c.orders.forEach(function(o){ o.lines.forEach(function(l){ if(l.ready>0&&!heldNow(l)) ST.cship[o.no+'|'+l.sku]=l.ready; }); }); }
+function setClient(c){ if(ST.client&&ST.client.phone!==c.phone){ ST.qe={}; ST.pe={}; } if(!ST.client||ST.client.phone!==c.phone||!ST.hx) ST.hx=hxDefault(); if(c.cart===undefined&&ST.client&&ST.client.phone===c.phone) c.cart=ST.client.cart; ST.client=c; ST.cship={}; c.orders.forEach(function(o){ o.lines.forEach(function(l){ if(l.ready>0&&!heldNow(l)) ST.cship[o.no+'|'+l.sku]=l.ready; }); }); }
 function lv(l){
   var e=ST.edits[l.sku]||{};
   var ord=e.ordered!=null?e.ordered:l.ordered, can=e.cancelled!=null?e.cancelled:l.cancelled, rd=e.ready!=null?e.ready:l.ready;
@@ -1624,6 +1625,7 @@ function visPanel(v){
           '<td class="num">'+int(x[1])+'</td><td class="num">'+(r?fmt(pr):'—')+'</td><td class="num">'+(r?fmt(pr*x[1]):'—')+'</td></tr>'; }).join('')+
       '</tbody><tfoot><tr><td>Разом'+(v.cartAt?' <span class="sub" style="display:inline">· кошик змінено '+esc(dt(v.cartAt))+'</span>':'')+'</td><td class="num">'+int(pk)+'</td><td></td><td class="num">'+fmt(tot)+'</td></tr></tfoot></table></div>';
   }
+  if(v.cart.length) h+=crtBtn(v.phone, v.cart);
   if(v.orders) h+=vOrdersBox(v.phone);
   h+='<form class="vcf" data-vphone="'+esc(v.phone)+'"><div class="vgrid"><label>Дзвінок<select data-vs="'+esc(v.phone)+'"><option value="">— ще не дзвонили</option>'+
     (ST.D.calls||[]).map(function(c){ return '<option'+(e.status===c?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>'+
@@ -2644,12 +2646,12 @@ function viewImport(){
     var d=I.done.docs||{};
     var acc=I.done.account==='active'?'Клієнт уже зареєстрований на сайті — замовлення одразу з’явилося в його кабінеті.':
       'Акаунт на сайті для цього номера '+(I.done.account==='new'?'створено':'вже є')+', але клієнт ще не задав пароль. Скажіть йому: на сайті натиснути «Реєстрація», ввести цей номер, код з SMS і придумати пароль — після цього він побачить своє замовлення і свої дані.';
-    h+='<div class="box imp"><h2 style="margin:0 0 8px">Записано замовлення № '+esc(I.done.number)+'</h2><p class="sub">'+esc(I.done.client)+'</p><p class="acc">'+esc(acc)+'</p><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
+    h+='<div class="box imp"><h2 style="margin:0 0 8px">Записано замовлення № '+esc(I.done.number)+'</h2><p class="sub">'+esc(I.done.client)+'</p><p class="acc">'+esc(acc)+'</p>'+(I.done.crt||'')+'<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+
       (d.folder?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.folder)+'">Папка клієнта</a>':'')+(d.orig?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.orig)+'">Оригінал</a>':'')+
       (d.conf?'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+esc(d.conf)+'">Підтвердження</a>':'')+'<a class="btn sm" href="#order='+esc(I.done.number)+'">Відкрити замовлення</a><button type="button" class="btn sm ghost" data-act="impnew">Ще одне замовлення</button></div></div>';
     return h;
   }
-  h+='<form id="impf" class="box imp"><div class="igrid"><div><label for="ip">Телефон клієнта</label><div class="phx"><span>+38</span><input id="ip" inputmode="tel" autocomplete="off" placeholder="0XX XXX XX XX" value="'+esc(I.phone)+'"></div></div>'+
+  h+=crtBan(I)+'<form id="impf" class="box imp"><div class="igrid"><div><label for="ip">Телефон клієнта</label><div class="phx"><span>+38</span><input id="ip" inputmode="tel" autocomplete="off" placeholder="0XX XXX XX XX" value="'+esc(I.phone)+'"></div></div>'+
     '<div><label for="in">Прізвище та ім’я клієнта</label><input class="inp" id="in" maxlength="80" autocomplete="off" value="'+esc(I.name)+'"></div>'+
     '<div><label for="ie">E-mail (необов’язково)</label><input class="inp" id="ie" type="email" maxlength="120" autocomplete="off" value="'+esc(I.email)+'"></div></div>'+
     (I.note?'<p class="sub inote">'+esc(I.note)+'</p>':'')+
@@ -2731,9 +2733,9 @@ function impSubmit(){
 }
 function impSend(d, em, t, man){
   var I=ST.imp; I.busy=true; render();
-  api('m.import',{src:man?'manual':'excel', phone:'+38'+d, name:I.name.trim(), email:em, lines:I.lines, totals:t, comment:I.comment.trim(), substitution_allowed:true,
-    payment:t.prepay_discount_pct?'Повна передплата (−2%)':'Передоплата 40%, решта 60% перед відправкою'}).then(function(j){
-    I.busy=false; I.done={number:j.number, docs:j.docs, account:j.account, client:I.name.trim()+' · +38'+d+(em?' · '+em:'')}; render(); toast('Замовлення № '+j.number+' записано.');
+  var crt=crtBody(I, d, man); I.crtSent=!!crt.cart; api('m.import',Object.assign(crt,{src:man?'manual':'excel', phone:'+38'+d, name:I.name.trim(), email:em, lines:I.lines, totals:t, comment:I.comment.trim(), substitution_allowed:true,
+    payment:t.prepay_discount_pct?'Повна передплата (−2%)':'Передоплата 40%, решта 60% перед відправкою'})).then(function(j){
+    I.busy=false; I.done={crt:crtDone(I, j), number:j.number, docs:j.docs, account:j.account, client:I.name.trim()+' · +38'+d+(em?' · '+em:'')}; render(); toast('Замовлення № '+j.number+' записано.');
   }).catch(function(e){ I.busy=false; I.err=e.message; render(); });
 }
 function docsBar(){
@@ -3127,7 +3129,7 @@ function viewClient(){
     ['s4','c-pick',S.pick,'в роботі'],['s4r','c-ready',S.packed,'готово до відправки'],['s5','c-sent',S.sent,'відправлено'],[(c.orders.some(function(o){ return o.chgs&&o.chgs.length; })?'schg':'s6'),'c-no',S.no,'не буде']];
   h+='<div class="stats2">'+stats.filter(function(x){ return x[2]>0; }).map(function(x){ return '<button type="button" class="st '+x[1]+'" data-go="'+x[0]+'"><b>'+int(x[2])+'</b><span>'+x[3]+'</span></button>'; }).join('')+'</div>';
   h+=bar2([['sent',S.sent],['ready',S.packed],['pick',S.pick],['arr',S.ready],['wait',S.wait],['po',S.po],['pay',S.pay],['new',S.new],['no',S.no]]);
-  h+='<!--ARR-->';   /* «Приїхало — взяти в роботу» — найперше, що треба зробити, тому на самому верху */
+  h+=crtCli(c)+'<!--ARR-->';   /* «Приїхало — взяти в роботу» — найперше, що треба зробити, тому на самому верху */
 
   /* 1. нові */
   var b1=P.fresh.map(function(o){
@@ -6097,6 +6099,37 @@ document.addEventListener('input', function(ev){ var t=ev.target; if(!OFF||!t||!
   else if(t.id==='ofu'){ var v=offN(t.value), x=$('ofe'); if(x) x.value=v?String(Math.round(v/RATE*100)/100).replace('.',','):''; offSum(); }
   else if(t.id==='ofq'||t.id==='ofp') offSum(); });
 
+/* ---------- Кошик клієнта → замовлення (власник, 29.12.2026, 11:21) ----------
+   Менеджер сам оформлює те, що клієнт поклав у кошик: відкривається «Нове замовлення» з його товарами, кількість можна змінити. Записує лише менеджер кнопкою.
+   Після запису сервер прибирає з кошика те, що пішло в замовлення (m.import, o.cart); що прибрали з форми чи клієнт додав пізніше — лишається в кошику. */
+function crtN(L){ return plural(L.length,'позиція','позиції','позицій'); }
+function crtBtn(ph, L){ return '<div class="crtb"><button type="button" class="btn sm" data-crt="'+esc(ph)+'">Оформити кошик у замовлення</button><span class="sub">Відкриється замовлення з цими товарами: перевірите, зміните кількість і запишете.</span></div>'; }
+function crtTake(ph){
+  if(BUSY){ toast('Зачекайте, попередня дія ще виконується.', true); return; }
+  var I=ST.imp, go1=function(){ crtOpen(ph); };
+  if(I&&!I.done&&I.lines&&I.lines.length&&!(I.cart&&I.cart.phone===ph)){ confirmBox('У «+ Замовлення» є незаписане', 'Там '+crtN(I.lines)+(I.name?' для «'+esc(I.name)+'»':'')+'. Якщо продовжити, цю чернетку буде прибрано.', 'Так, прибрати', go1); return; }
+  go1();
+}
+function crtOpen(ph){
+  var nm=(ST.client&&ST.client.phone===ph&&ST.client.name)||'', em='', v0=(ST.D.vis||[]).filter(function(v){ return v.phone===ph; })[0]; if(v0){ nm=v0.name||v0.cname||nm; }
+  /* кошик беремо свіжий: клієнт міг змінити його хвилину тому */
+  Promise.all([api('m.visitors'), loadCat()]).then(function(a){ var v=(a[0].visitors||[]).filter(function(x){ return x.phone===ph; })[0], D=a[1]; ST.catD=D;
+    if(v0&&v){ v0.cart=v.cart||[]; v0.cartSum=v.cartSum; v0.cartAt=v.cartAt; }
+    if(!v||!(v.cart||[]).length){ toast('Кошик цього клієнта вже порожній.', true); if(ST.client&&ST.client.phone===ph) ST.client.cart=null; render(); return; }
+    var I=impNew(), no=[]; I.pre=ph; I.phone=ph.slice(0,3)+' '+ph.slice(3,6)+' '+ph.slice(6,8)+' '+ph.slice(8); I.name=(nm&&nm!==ph?nm:v.name||'').slice(0,80); I.email=em; I.cart={phone:ph, at:v.cartAt||0, q:{}, n:v.cart.length};
+    v.cart.forEach(function(x){ var s=String(x[0]), q=Math.max(0,Math.floor(Number(x[1])||0)), l=lineFromCat(s,q); if(!q) return; if(!l){ no.push(s+' ('+q+' уп.)'); return; } I.cart.q[s]=q; I.lines.push(l); });
+    if(no.length) I.warn=['Немає в прайсі, тому не перенесено: '+no.join(', ')+'. У кошику клієнта це лишиться.'];
+    if(!I.lines.length){ toast('Товарів із кошика вже немає в прайсі: '+no.join(', '), true); return; }
+    ST.imp=I; go('import='+ph); window.scrollTo(0,0); }).catch(fail);
+}
+/* у формі «Нове замовлення» */
+function crtBan(I){ return I&&I.cart&&!I.done?'<div class="invdup ok crtbn"><div><b>З кошика клієнта: '+plural(I.cart.n,'позиція','позиції','позицій')+'</b>'+(I.cart.at?', змінено '+esc(dt(I.cart.at)):'')+'. Узгодьте з клієнтом і натисніть «Створити замовлення». Що приберете звідси, лишиться в його кошику.</div></div>':''; }
+function crtBody(I, d, man){ if(!man||!I.cart||I.cart.phone!==d) return {}; return {cart:{at:I.cart.at, q:I.cart.q}}; }
+function crtDone(I, j){ if(!I.crtSent) return ''; var n=j.cartLeft; return n==null?'<p class="acc"><b>Кошик у клієнта поки не очистився</b> — для цього потрібне оновлення сервера. Скажіть клієнту, що замовлення вже оформлене, щоб він не замовив це вдруге.</p>':n>0?'<p class="acc">Замовлене прибрано з кошика. Там лишилось: '+plural(n,'позиція','позиції','позицій')+'.</p>':'<p class="acc">Кошик клієнта очищено.</p>'; }
+/* картка клієнта: що зараз лежить у кошику */
+function crtCli(c){ var k=c&&c.cart; if(!k||!k.lines||!k.lines.length) return ''; return '<div class="invdup crtbn"><div><b>У кошику зараз: '+crtN(k.lines)+(k.sum?' на '+eur(k.sum):'')+'</b>'+(k.at?', змінено '+esc(dt(k.at)):'')+'. Клієнт це ще не замовив.</div><div class="nzbtns"><button type="button" class="btn sm" data-crt="'+esc(c.phone)+'">Оформити в замовлення</button></div></div>'; }
+document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-crt]'); if(t) crtTake(t.getAttribute('data-crt')); });
+
 /* ---------- Підказки «?» (21.12.2026): біля кожного етапу і кожної сторінки — коротко, що тут, що робити і куди записується ----------
    ТЗ — таблиця замовлень (сайт і кабінет); Grow — таблиця «Grow Spring 2027». Лише текст: нічого не читає і не пише. */
 var HLP={
@@ -6158,8 +6191,8 @@ var HLP={
     where:['ТЗ → «Оплати». ФОП — ТЗ → «ФОП для рахунків» (рахунки ФОП змінює лише власник).'], next:''},
   calls:{t:'Зареєстровані',
     what:'Хто зареєструвався на сайті і чи замовляв — щоб знати, кому подзвонити.',
-    act:['Відкрийте клієнта, щоб побачити картку і замовлення.'],
-    where:['Сторінка лише показує. Дані клієнта змінюються в його картці — ТЗ → «Картки клієнтів».'], next:''},
+    act:['Відкрийте клієнта, щоб побачити кошик, картку і замовлення.','«Оформити кошик у замовлення» — відкриє нове замовлення з товарами з кошика; запишеться після «Створити замовлення».'],
+    where:['Замовлення — ТЗ → «Замовлення»; замовлене зникає з кошика клієнта. Дані клієнта змінюються в його картці — ТЗ → «Картки клієнтів».'], next:''},
   ships:{t:'Відправки',
     what:'Усі відправки всіх клієнтів: в роботі, готові, відправлені, не оплачені, скасовані.',
     act:['Ті самі кнопки, що в картці клієнта: «На збір», «Зібрано», «Відправлено + ТТН», «Оплачено».','Деталі — накладна, друк, брак.'],
@@ -6734,6 +6767,12 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'crt', d:'2026-12-29', r:'calls', t:'.crtb', alt:'.toolbar', m:'.crtb', v:'wn-crt', h:'Кошик клієнта → замовлення, оформлює менеджер',
+  w:'Клієнт поклав товар у кошик і не замовив? Тепер ви самі можете зробити з кошика замовлення: товари й кількість уже вписані, ціни — з прайсу. Перед записом усе можна змінити. Що пішло в замовлення, зникає з кошика клієнта, а замовлення він бачить у «Мої замовлення».',
+  q:['«Зареєстровані» → «Кошик без замовлення» → натисніть на клієнта.','«Оформити кошик у замовлення» → узгодьте кількість із клієнтом.','«Створити замовлення» → «Так, створити».','У картці клієнта кошик теж видно: «Оформити в замовлення».']},
+ {id:'ni5', d:'2026-12-29', r:'niv', t:'.nivt', alt:'.nisub', m:'.nisub a[href="#nir"]', v:'wn-ni5', h:'«Насіння та інвентар»: правила постачальників, точна ревізія, ціни',
+  w:'Мінімальні суми, кратність, знижки і «раз на скільки днів» уже вписані з вашої таблиці. Видно, кому час замовляти і скільки не вистачає до більшої знижки. «Завжди має бути» показує товар, якого не можна допустити до нуля. На вкладці «Ревізія» можна скласти список, порахувати з екрана або файлом, і ця цифра стане точним залишком. Поруч із товаром — ціна продажу, закупка і націнка, продажі за осінь і весну.',
+  q:['«Постачальники»: знайдіть «час замовляти» → «Замовити».','«Що є і що замовити» → «Завжди має бути».','Позначте товари → «У список ревізії» → впишіть, скільки нарахували.','Помилка в правилах? «Постачальники» → натисніть на рядок правил під назвою.']},
  {id:'off', d:'2026-12-29', r:'clients', any:1, t:'.offb', alt:'.search', m:'.offb', v:'wn-off', h:'Додати клієнту товар, якого немає на сайті',
   w:'У замовлення можна додати те, чого немає в прайсі сайту: гуртовий товар із Grow, створений для окремих клієнтів, роздріб, насіння й інвентар florium.ua. Ціну за упаковку пишете в євро або в гривнях. На сайті товар не з’являється: клієнт бачить його тільки в «Мої замовлення».',
   q:['Відкрийте замовлення → «Редагувати» → «+ Товар, якого немає на сайті…».','Виберіть товар зі списку або знайдіть за назвою чи артикулом.','Впишіть ціну й кількість → «Додати» → «Зберегти зміни».','Те саме є в «+ Замовлення» і в картці клієнта → «Додати товар».']},
@@ -7988,7 +8027,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='160', VERN='', VERT=0;
+var APPV='161', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
