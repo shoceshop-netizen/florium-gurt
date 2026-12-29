@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JLqFXUzzqjay00NpH6kVF5PWQvkkgSyJ5TY7+sFR+8k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-tLM2D+Gg75ng/GsRf/loJIi3yP6mdfaqcg8v2xu0d84='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.novaposhta.ua; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -390,6 +390,8 @@ h1,h2,h3{text-wrap:balance}
 .receipt::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:6px;border-radius:0 0 6px 6px;background:var(--leaf)}
 .rhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .okmark{width:72px;height:72px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.okmark.wait{background:none;border:6px solid var(--line,#DDE3D8);border-top-color:var(--green);animation:okspin .9s linear infinite}
+@keyframes okspin{to{transform:rotate(360deg)}}
 .okmark path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .45s .1s var(--ease) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .rhero h1{margin:6px 0 0;font:700 clamp(24px,3vw,32px)/1.15 var(--disp);color:var(--forest)}
@@ -1124,6 +1126,18 @@ function setQty(sku,q){
    У замовлення кошик іде лише після «Замовити». CSY.sig — стан, який сервер уже має; CSY.ver — версія (час) серверного кошика. */
 var CSY={t:0, sig:null, pend:null, ver:0, pulled:false, pulling:false, pullAt:0};
 function cartSig(){ var c=[]; S.cart.forEach(function(q,k){ if(q>0) c.push([String(k),q]); }); c.sort(); return JSON.stringify([c, Array.from(FAV).map(String).sort()]); }
+/* ключ спроби замовлення: поки склад кошика той самий — ключ той самий, тож повторне надсилання не створить друге замовлення */
+var RID={sig:'',id:''};
+function orderRid(){
+  var c=[]; S.cart.forEach(function(q,k){ if(q>0) c.push([String(k),q]); }); c.sort(); var sg=JSON.stringify(c);
+  try{ var st=JSON.parse(sessionStorage.getItem('fg_rid')||'null'); if(st && st.sig===sg && st.id) RID=st; }catch(e){}
+  if(RID.sig!==sg || !RID.id){
+    var a=new Uint8Array(12), id=''; try{ crypto.getRandomValues(a); }catch(e){ for(var i=0;i<12;i++) a[i]=Math.floor(Math.random()*256); }
+    for(var j=0;j<12;j++) id+=('0'+a[j].toString(16)).slice(-2);
+    RID={sig:sg,id:id}; try{ sessionStorage.setItem('fg_rid',JSON.stringify(RID)); }catch(e){}
+  }
+  return RID.id;
+}
 function cartOn(){ return !!(ORDERS_URL && S.token && S.session && !loginExpired()); }
 function cartSync(){
   if(!cartOn() || !CSY.pulled || !D) return;
@@ -1876,7 +1890,8 @@ function submitOrder(){
   else if(Object.keys(E).length) E._summary='Перевірте позначені поля.';
   S.ferr=E;
   if(Object.keys(E).length){ render(function(){ var first=document.querySelector('.f.bad input'); if(first) first.focus(); }); return; }
-  S.lastOrder=buildOrder(false);
+  var rid=orderRid();
+  S.lastOrder=buildOrder(false); S.lastOrder.rid=rid;
   var lo=S.lastOrder; ORD.unshift({number:lo.number, created:lo.created, total:lo.totals.total, d:lo.totals.discount_pct, pp:lo.totals.prepay_discount_pct||0, lines:lo.lines.map(function(l){ return {sku:l.sku, name:l.name, packing:l.packing, size:l.size, packs:l.packs, sum:l.sum}; })}); if(ORD.length>30) ORD.length=30;
   S.cart=new Map(); CSY.sig=cartSig(); CSY.pend=null; clearTimeout(CSY.t);   /* сервер очистить кошик сам, коли прийме замовлення */
   S.form.note=''; S.form.extras=false; S.form.prepay=false; S.saveState=null; save(); go('done');
@@ -1888,7 +1903,9 @@ function viewDone(){
   var o=S.lastOrder;
   if(!o) return header('done')+'<main class="done"><div class="empty">'+POT+'<h2>Немає надісланого замовлення</h2><p>Замовлення з’явиться тут одразу після надсилання.</p><a class="btn" href="#catalog">До каталогу</a></div></main>'+footer();
   var dt=new Date(o.created);
-  var h=header('done')+'<main class="done"><section class="receipt"><div class="rhero"><span class="okmark">'+I_OK+'</span><h1>Дякуємо! Замовлення прийнято</h1><p class="mgr">Наш менеджер зв’яжеться з вами</p><p style="margin:0;color:var(--ink2)">щоб підтвердити наявність сортів, узгодити оплату та доставку.</p><span class="no">'+(ORDERS_URL&&!o.sent&&!o.failed?'Надсилаю замовлення…':'Замовлення № '+esc(o.number))+' · '+dt.toLocaleDateString('uk-UA')+', '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
+  var h=header('done')+'<main class="done"><section class="receipt"><div class="rhero">'+(ORDERS_URL&&o.failed ? '<h1>Замовлення не надіслано</h1><p class="mgr">Перевірте зв’язок і надішліть ще раз</p>'
+      : ORDERS_URL&&!o.sent ? '<span class="okmark wait" aria-hidden="true"></span><h1 role="status">Надсилаємо замовлення…</h1><p class="mgr">Зачекайте кілька секунд і не закривайте сторінку</p>'
+      : '<span class="okmark">'+I_OK+'</span><h1>Дякуємо! Замовлення прийнято</h1><p class="mgr">Наш менеджер зв’яжеться з вами</p><p style="margin:0;color:var(--ink2)">щоб підтвердити наявність сортів, узгодити оплату та доставку.</p>')+'<span class="no">'+(ORDERS_URL&&!o.sent ? (o.failed?'Не надіслано':'Ще не прийнято') : 'Замовлення № '+esc(o.number))+' · '+dt.toLocaleDateString('uk-UA')+', '+dt.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
   h+='<div class="rlines">'+o.lines.map(function(l){ return '<div class="rl"><div><b>'+esc(l.name)+'</b><small>'+esc(l.packing)+' · '+esc(l.size)+' · '+esc(l.pcs_in_pack)+' шт</small></div><div style="display:flex;gap:20px;align-items:center"><span>'+qtyUnit(l.packs,l.packing)+'</span><b class="num" style="min-width:80px;text-align:right">'+fmt(l.sum)+'</b></div></div>'; }).join('')+(o.pictures_and_boxes?'<div class="rl"><div><b>Картинки і коробки</b></div></div>':'')+'</div>';
   h+='<div class="rtot"><div class="row"><span>Сума замовлення</span><b>'+fmt(o.totals.sum)+'</b></div>'+(o.totals.discount_pct?'<div class="row"><span>Знижка за сезон −'+o.totals.discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.discount)+'</b></div>':'')+(o.totals.prepay_discount_pct?'<div class="row"><span>Повна передплата −'+o.totals.prepay_discount_pct+'%</span><b style="color:var(--pink)">−'+fmt(o.totals.prepay_discount)+'</b></div>':'')+'<div class="grand"><b style="font:700 16px/1.2 var(--body)">Разом зі знижкою</b><b>'+fmt(o.totals.total)+'</b></div><div class="hint" style="text-align:right">≈ '+fmt(o.totals.uah_estimate)+' грн за курсом '+o.totals.rate+'</div><div class="hint" style="text-align:right">Оплата: '+esc(o.payment)+'</div></div>';
   h+='<div class="actions"><a class="btn" href="#catalog">Повернутися до каталогу</a><a class="btn ghost" href="#orders">Мої замовлення</a><button type="button" class="btn ghost" data-act="xlsx-done">Завантажити замовлення (Excel)</button></div><div id="copymsg" class="hint" role="status" aria-live="polite" style="text-align:center"></div>'+(S.saveState?'<p id="savestat" class="savestat '+S.saveState.cls+'" role="status">'+esc(S.saveState.msg)+'</p>':'<p id="savestat" class="savestat" role="status" hidden></p>');
@@ -1980,9 +1997,10 @@ function downloadOrder(o,msgId){
 
 /* ---------- shared test-orders table (db: each tester writes orders/<own id>, owner and editors read all) ---------- */
 function setSave(cls,msg){ S.saveState={cls:cls,msg:msg}; var e=$('savestat'); if(e){ e.hidden=false; e.className='savestat '+cls; e.textContent=msg; } }
-function sendToSheet(o){
-  return fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(o)})
-    .then(function(r){ return r.json(); })
+function sendToSheet(o, ms){
+  var ac=ms && window.AbortController ? new AbortController() : null, tm=ac ? setTimeout(function(){ ac.abort(); }, ms) : 0;
+  return fetch(ORDERS_URL,{method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(o), signal:ac?ac.signal:undefined})
+    .then(function(r){ clearTimeout(tm); return r.json().catch(function(){ throw new Error('net'); }); }, function(e){ clearTimeout(tm); throw new Error('net'); })
     .then(function(j){ if(!j || !j.ok){ var er=new Error((j && j.error) || 'bad'); er.detail=j && j.message; er.items=j && j.items; throw er; } return j; });
 }
 
@@ -2108,13 +2126,17 @@ function viewMyServer(){
 function saveOrderToDb(o){
   if(ORDERS_URL){
     setSave('','Надсилаю замовлення…');
-    sendToSheet(o).then(function(j){
+    /* зв'язок обірвався або сервер не відповів: одна повторна спроба з тим самим ключем (якщо перша дійшла, сервер поверне її номер) */
+    var send1=function(){ return sendToSheet(o, 70000); };
+    send1().catch(function(e){ var m=e && e.message; if(m!=='net' && m!=='bad' && m!=='server_error') throw e;
+      return new Promise(function(res){ setTimeout(res, 3000); }).then(send1); }).then(function(j){
         var lo=S.lastOrder&&S.lastOrder.number===o.number?S.lastOrder:null;
         if(j && j.number && j.number!==o.number){   /* номер замовлення видає сервер: 1, 2, 3 … */
           ORD.forEach(function(x){ if(x.number===o.number) x.number=j.number; });
           if(lo) lo.number=j.number;
           save();
         }
+        RID={sig:'',id:''}; try{ sessionStorage.removeItem('fg_rid'); }catch(x){}
         if(lo){ lo.sent=true; if(location.hash==='#done') render(); }
         setSave('ok','Замовлення надіслано — воно вже в таблиці замовлень.'); loadStock(true); },
       function(e){ var m=e && e.message;
@@ -2142,8 +2164,15 @@ function saveOrderToDb(o){
           ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back2; save(); loadStock(true);
           S.ferr={_summary:'Мінімальна сума замовлень за сезон — '+MIN+'. Замовлення не надіслано, позиції повернулися в кошик — додайте ще товару.'}; S.errAt=Date.now(); go('cart'); return;
         }
-        setSave('warn', m==='too_many' ? 'Забагато замовлень за годину з цього номера. Завантажте Excel і надішліть менеджеру на plants@florium.com.ua.'
-          : 'Не вдалося надіслати замовлення. Завантажте Excel і надішліть менеджеру на plants@florium.com.ua.'); });
+        /* усе інше (немає зв'язку, збій сервера, змінився прайс): замовлення НЕ прийнято — кошик назад, клієнт бачить це в кошику */
+        var back5=new Map(); (o.lines||[]).forEach(function(l){ back5.set(Number(l.sku), Number(l.packs)||0); });
+        ORD=ORD.filter(function(x){ return x.number!==o.number; }); S.cart=back5; S.saveState=null; save();
+        if(m==='price'){
+          CATP=sendToSheet({type:'c.cat', token:S.token}).then(function(j){ catApply(j.cat); if(location.hash==='#cart') render(); return D; }).catch(function(){ CATP=null; return D; });
+          S.ferr={_summary:'Прайс оновився, поки ви оформлювали: '+(e.items||[]).slice(0,8).map(function(x){ return '«'+x.name+'» — '+(x.gone?'знято з продажу':'нова ціна '+fmt(x.now)); }).join('; ')+'. Замовлення не надіслано — перевірте кошик і надішліть ще раз.'};
+        } else if(m==='too_many') S.ferr={_summary:'Забагато замовлень за годину з цього номера, тому замовлення не надіслано. Позиції лишилися в кошику — спробуйте пізніше або зателефонуйте менеджеру: 066-148-19-02.'};
+        else S.ferr={_summary:'Замовлення не надіслано — сервер не відповів. Позиції лишилися в кошику: перевірте інтернет і натисніть «Надіслати замовлення» ще раз. Якщо перша спроба все ж дійшла, вдруге замовлення не запишеться.'};
+        S.errAt=Date.now(); go('cart'); });
     return;
   }
   if(!DB || !UID){ setSave('warn', window.claude ? 'Спільна таблиця тут недоступна (потрібен вхід у claude.ai з доступом до сторінки). Завантажте Excel і надішліть менеджеру.' : 'Замовлення поки не надсилається автоматично. Завантажте Excel і надішліть менеджеру на plants@florium.com.ua.'); return; }
