@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ix+9DeT6GitOjC4vg7KchivRBATlrlpcuN2dN2/S+Eg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AmLoUCP3t5y2n0g9ZVjICxZmv1cabW1UeNh2Y7ehlG0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5135,10 +5135,13 @@ function nzStat(v){
   if(!F) return ['none','Без розподілу','grey'];
   return ['ok','Гаразд','ok'];
 }
+/* «Гурт продав більше, ніж OPT» — звідки закрити (29.12.2026, 19:45, власник): спершу Florium, далі DUTCH, і лише тоді замовити, відмовити клієнту чи дати підміну.
+   Сорт стоїть в одній групі — за першим кроком, який для нього можливий. Уже дозамовлене чи підтверджене на всю нестачу сюди не входить: чекаємо постачальника. */
+function nzOs(v){ var F=tzFlo(v); if(!F||!(F.osale>0)) return ''; var fl=Math.min(F.osale, Math.max(0,F.t)), du=Math.min(F.osale-fl, F.d||0); return fl>0?'fl':du>0?'du':F.osale>(F.buy||0)+(F.wt||0)?'buy':'wait'; }
 var NZV=[['all','Усі',function(){ return true; }],['todo','Є що зробити',function(v,s){ return s[0]!=='ok'&&s[0]!=='none'&&s[0]!=='conf'&&s[0]!=='free'&&s[0]!=='rwait'; }],
   /* 29.12.2026, 19:42 (власник): розподіл роблять після підтвердження — замовлене, але ще не підтверджене, сюди не входить; воно в окремому фільтрі */
   ['rord','Підтвердили, не розподілили',function(v){ return rdWait(v)>0; }],['rwait','Замовили, чекаємо підтвердження',function(v){ return rdBuy(v)>0&&!(rdWait(v)>0); }],
-  ['osale','Гурт продав більше, ніж OPT',function(v){ var F=tzFlo(v); return !!(F&&F.osale>0); }],['optq','Взяти / дозамовити',function(v){ var Q=optNeed(v); return !!(Q&&Q.need>0); }],['adm','Змінити в адмінці',function(v){ var F=tzFlo(v); return !!(F&&F.need); }],
+  ['osale','Гурт продав більше, ніж OPT',function(v){ var F=tzFlo(v); return !!(F&&F.osale>0); }],['osfl','↳ взяти з Florium',function(v){ return nzOs(v)==='fl'; }],['osdu','↳ взяти з DUTCH',function(v){ return nzOs(v)==='du'; }],['osbuy','↳ замовити, відмовити або підміна',function(v){ return nzOs(v)==='buy'; }],['optq','Взяти / дозамовити',function(v){ var Q=optNeed(v); return !!(Q&&Q.need>0); }],['adm','Змінити в адмінці',function(v){ var F=tzFlo(v); return !!(F&&F.need); }],
   ['over','Переробити розподіл',function(v){ return tzDist(v).over||tzOversold(v)>0; }],['truck','Приїхало інакше',function(v){ return !!tzDist(v).truck; }],
   ['multi','Кілька партій',function(v){ return v.rs.length>1; }],['dutch','Не їде в Україну',function(v){ return v.rs.some(function(r){ return nzDu(r)&&(!ST.nzsup||r.sup===ST.nzsup); }); }],['noart','Без артикула',function(v){ return nzNeedArt(v); }]];
 function nzMatch(v,q){ return !q||(v.name+' '+v.fname+' '+v.cat+' '+v.size+' '+v.rs.map(function(x){ return x.sup; }).join(' ')+' '+v.skus.join(' ')+' '+v.fsku.join(' ')).toLowerCase().indexOf(q)>=0; }
@@ -8232,7 +8235,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='171', VERN='', VERT=0;
+var APPV='172', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
