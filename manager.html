@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uTJjbKEOLzFmueF70w13YE+5KK3FtHF7CHg2ZxU3K3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WRW/lxIde2UHJ8G2mLVg8TTPTVQk+MiB5aGAH0s0xLw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6818,6 +6818,9 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'fix', d:'2026-12-29', r:'tzb', t:'.nzcol', m:'[data-invopen]', v:'wn-fix', h:'Записали замовлення як підтвердження? «Виправити…»',
+  w:'Файл постачальника може бути і новим замовленням, і підтвердженням — тепер програма питає, а не вирішує сама. Якщо вже записали не туди, у «Записах» є «Виправити…»: кількість перейде з «Підтвердили» в «Замовили», а партія з’явиться в колонці «Замовили». Новий розмір того самого сорту стає в «Розподілі» поруч, з приміткою «є інший розмір».',
+  q:['«Партії» → «+ Файл від постачальника» → додайте файл і виберіть, що це.','«Записи: виправити чи видалити» → «Виправити…» біля запису.','Перегляньте «було → стане» і натисніть «Перенести в «Замовили»».','Колонка «Замовили»: там і записані замовлення, і позначені в «Під замовлення».']},
  {id:'flo', d:'2026-12-29', r:'tzs', t:'[data-nzv="optq"]', m:'[data-nzv="optq"]', v:'wn-flo', h:'Гурту бракує — спершу беремо з Florium',
   w:'Гурт продав більше, ніж OPT? Панель сорту підкаже взяти з Florium. З DUTCH — лише те, на що Florium не вистачило, а дозамовляти — решту. Програма міняє OPT, а сорт іде в «Змінити в адмінці».',
   q:['«Сорти» → фільтр «Взяти / дозамовити» → виберіть сорт.','У жовтому блоці — «Взяти N з Florium».','Перегляньте OPT і Florium «було → стане» і натисніть «Ні», якщо це лише тест.']},
@@ -8083,7 +8086,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='162', VERN='', VERT=0;
+var APPV='163', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
