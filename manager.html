@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-CNTHzxFBe2fTOp406ilQeEcbDM4Dk2yI5azlaNz7vWQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mg1PjeOm6y5Y5DMDqrygR61h88QG9wcMcXYHtM5kZ8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1079,6 +1079,9 @@ span.whs{cursor:help;border-bottom:1px dotted currentColor;padding:2px 0}
 .crtb{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}.crtbn{margin:12px 0}
 
 .fxl{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.fxl input{margin:3px 0 0;width:18px;height:18px;flex:none}.fxl b{display:block}.fxl small{display:block;color:var(--ink2);font-size:13px;line-height:1.35}
+.nznoart{display:flex;align-items:flex-start;gap:8px;margin-top:8px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.3}
+.nznoart input{width:18px;height:18px;margin:0;flex:none;accent-color:#1F7A3D}
+.nznoart small{display:block;font-weight:400;color:#6B7280;font-size:12px}
 
 /* Під замовлення */
 .poh{margin:0 0 14px}.poh1{margin:0 0 6px;font:800 26px/1.15 var(--disp);color:var(--forest)}.poh .sub{max-width:980px;margin:0}
@@ -4330,7 +4333,7 @@ function tzFlo(v,e){ e=e||v.e; var fSet=v.floSet||!!e.sf; if(!fSet&&!e.oset) ret
   var ob=e.so?gN(e.o):!v.optSet?Math.max(0,v.conf-d-f-wt):v.opt+v.optImp, sold=v.sold||0, oe=ob, raw=cap-d-m-p-oe, t=Math.max(0,raw), osale=Math.max(0,sold-ob);
   /* переробляємо лише Florium і OPT (18.12.2026): спершу Florium до 0, далі OPT — не нижче, ніж гурт уже продав. DUTCH, мікси, преміум не чіпаємо */
   var oT=raw<0?Math.max(Math.min(sold,ob), ob+raw):ob;
-  return {t:t, raw:raw, f:f, need:t!==f, ob:ob, oe:oe, oT:oT, sold:sold, osale:osale, buy:buy, wt:wt, d:d, m:m, p:p, arrAny:arrAny, oSet:oSet, optUp:!oSet||oT!==ob?oT:null}; }
+  var za=e.z!==''&&e.z!=null&&e.a!==''&&e.a!=null, fa=za?gN(e.a):f; return {t:t, raw:raw, f:fa, fg:f, adm:za, need:t!==fa, ob:ob, oe:oe, oT:oT, sold:sold, osale:osale, buy:buy, wt:wt, d:d, m:m, p:p, arrAny:arrAny, oSet:oSet, optUp:!oSet||oT!==ob?oT:null}; }
 function tzFloWhy(v,F){ var a=[F.arrAny?'фура '+int(v.fury):'підтвердили '+int(v.conf)]; if(v.brak) a.push('− брак '+int(v.brak)); if(v.short) a.push('− недостача '+int(v.short)); if(F.wt) a.push('− чекає розподілу '+int(F.wt)); if(!F.arrAny&&F.d) a.push('− DUTCH '+int(F.d));
   if(F.oe) a.push('− OPT '+int(F.oe)); if(F.m) a.push('− мікси '+int(F.m)); if(F.p) a.push('− преміум '+int(F.p));
   return a.join(' ')+' = '+int(F.raw)+(F.raw<0?' (менше 0 не буває — Florium 0)':''); }
@@ -4831,7 +4834,7 @@ function tzInEnd(save){
   var g=ST.GW&&ST.GW.grid; if(g){ var ov=g.ov||(g.ov={}), r=ov[S.k]||(ov[S.k]={}); r[S.fl]=S.fl==='n'?val:val===''?'':+val; r.w=ST.name||''; ST.GV=gwBuild(g); }
   var d={name:v.name, size:v.size, was:{}}, call='m.stkset'; d.was[S.fl]='fodmp'.indexOf(S.fl)>=0?S.init:S.cur; d[TZFLN[S.fl]]=val;
   /* вписали саме те число, на яке кабінет радив змінити Florium, — це «змінено в адмінці» (як ✓: історія, OPT = продане гуртом, якщо треба) */
-  if(S.fl==='f'&&S.pre!=null&&val===S.pre){ var FA=tzFlo(v); if(FA&&FA.need&&String(FA.t)===val){ var E=v.e; d={name:v.name, size:v.size, to:FA.t, was:{f:FA.f, o:E.oset?E.o:'', d:E.d, m:E.m, p:E.p}}; call='m.stkadm'; } }
+  if(S.fl==='f'&&S.pre!=null&&val===S.pre){ var FA=tzFlo(v); if(FA&&FA.need&&String(FA.t)===val){ var E=v.e; d={name:v.name, size:v.size, to:FA.t, was:{f:FA.fg, o:E.oset?E.o:'', d:E.d, m:E.m, p:E.p}}; call='m.stkadm'; } }
   ST.tzSaving=(ST.tzSaving||0)+1;
   ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api(call, Object.assign({lite:1}, d)); }).then(function(j){
     ST.tzSaving--; if(j&&j.groups&&ST.G) setGrow(j, ST.G.cat); if(ST.GW) ST.GW.hist=null; if('fodmp'.indexOf(S.fl)>=0) ST.tzNeedFresh=true; ST.tzDirty=true; if(call==='m.stkadm'){ ST.tzOverMsg=''; toast('Записано: Florium '+fx(+val,0)+' — змінено в адмінці.'); } if(ST.tzOverMsg){ toast(ST.tzOverMsg[0], ST.tzOverMsg[1]); ST.tzOverMsg=''; } tzInIdle();
@@ -5088,9 +5091,10 @@ function tzSaleApply(k){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e, F=tzFlo(v); if(!F||!(F.osale>0)){ closeModal(); toast('Уже вирішено — оновіть сторінку.', true); return; }
   var n=F.sold, d={lite:1, name:v.name, size:v.size, opt:String(n), was:{o:e.oset?e.o:''}, sale:1}, du=tzSaleDu(v), lv={o:n};
   if(du>0){ d.dutch=String(gN(e.d)-du); d.was.d=String(gN(e.d)); lv.d=gN(e.d)-du; }
+  var e3={}, q3; for(q3 in e) e3[q3]=e[q3]; e3.so=true; e3.oset=true; e3.o=n; if(du>0) e3.d=gN(e.d)-du; var cutF=tzFloCut(v, tzFlo(v,e3), d, lv);
   closeModal(); tzLocal(k, lv); render(); toast('OPT '+int(n)+(du>0?', DUTCH '+int(lv.d):'')+' — записую в «Розподіл»…');
   ST.tzSaving=(ST.tzSaving||0)+1;
-  ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: OPT '+int(n)+'. Florium — у «Змінити в адмінці».'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
+  ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: OPT '+int(n)+(cutF?', Florium '+int(lv.f):'')+'. Florium — у «Змінити в адмінці».'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
     .catch(function(e2){ ST.tzSaving--; fail(e2); ST.gwFresh=true; route(); });
 }
 function tzOptApply(k){
@@ -5102,8 +5106,8 @@ function tzOptApply(k){
 }
 function tzAdm(k){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e, F=tzFlo(v); if(!F||!F.need){ toast('Тут нічого міняти в адмінці — оновіть сторінку.', true); return; }
-  var d={lite:1, name:v.name, size:v.size, to:F.t, was:{f:F.f, o:e.oset?e.o:'', d:e.d, m:e.m, p:e.p}}, lv={f:F.t}; if(F.optUp!=null) lv.o=F.optUp;
-  tzLocal(k, lv); render(); toast('Florium '+int(F.t)+(nzPk(v,F.t)?' шт = '+nzPk(v,F.t):'')+' — записую в «Розподіл»…');
+  var d={lite:1, name:v.name, size:v.size, to:F.t, was:{f:F.fg, o:e.oset?e.o:'', d:e.d, m:e.m, p:e.p}}, lv={f:F.t}; if(F.optUp!=null) lv.o=F.optUp;
+  tzAdmMark(k, null, null); tzLocal(k, lv); render(); toast('Florium '+int(F.t)+(nzPk(v,F.t)?' шт = '+nzPk(v,F.t):'')+' — записую в «Розподіл»…');
   ST.tzSaving=(ST.tzSaving||0)+1;
   ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkadm', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null;
       toast('Записано: Florium '+int(F.t)+(nzPk(v,F.t)?' шт = '+nzPk(v,F.t):'')+(F.optUp!=null?', OPT '+int(F.optUp):'')+' — змінено в адмінці.'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
@@ -5148,7 +5152,8 @@ function nzDuN(v){ return v.rs.filter(nzDu).length; }
 function nzDuAll(v){ var c=v.rs.filter(function(r){ return r.conf>0||r.ord>0; }); return c.length>0&&c.every(nzDu); }
 function nzDuPill(v){ var L=v.rs.filter(nzDu); if(!L.length) return ''; var all=nzDuAll(v);
   return '<span class="nzp dut" title="'+esc('Увесь підтверджений товар іде на DUTCH: '+L.map(function(r){ return (r.sup||'без постачальника')+' — '+int(r.conf)+' шт'; }).join('; ')+'. В Україну не приїде.')+'">'+(all?'не їде в Україну':int(L.length)+' з '+int(v.rs.length)+' партій не їде')+'</span>'; }
-function nzNeedArt(v){ return !nzArt(v)&&nzFloOn(v); }
+function nzNoArt(v){ return !!(v&&v.ov&&v.ov.x); }   /* «артикула Флоріум не буде» — позначка менеджера (30.12.2026) */
+function nzNeedArt(v){ return !nzArt(v)&&nzFloOn(v)&&!nzNoArt(v); }
 function nzE(v){ var e=v.e, D=ST.nzDraft&&ST.nzDraft[v.k], x={f:gN(e.f), o:e.oset?gN(e.o):'', d:gN(e.d), m:gN(e.m), p:gN(e.p), b:e.b?gN(e.b):'', n:e.n||''};
   if(D) Object.keys(D).forEach(function(k){ x[k]=D[k]; }); return x; }
 function nzNum(x){ var s=String(x==null?'':x).replace(/[\s\u00a0]/g,''); return /^\d+$/.test(s)?+s:0; }
@@ -5250,7 +5255,7 @@ function nzZ(n){ return n?int(n):'<span class="nz0">–</span>'; }
 function nzTr(v, s){ var e=nzE(v), on=v.k===ST.nzSel, D=tzDistE(v, v.e), a=v.furyAny?v.fury:0, art=nzArt(v), sups=uniqS(v.rs.map(function(x){ return x.sup; })), A=prAvg(v.rs);
   var oRest=e.o===''||e.o==null, ov=nzOv(v,e);
   return '<tr class="'+(on?'on':'')+'" data-nzsel="'+esc(v.k)+'">'+
-    '<td class="nzc-name">'+nzmBox(v)+'<button type="button" class="nznm" data-nzsel="'+esc(v.k)+'">'+esc(v.name)+'</button><div class="nzart">'+(art?esc(art):nzFloOn(v)?'<span class="nzpk">без артикула</span>':'<span title="Florium 0 — артикул Флоріум не потрібен">без арт. · Florium 0</span>')+gaRow(v)+(v.cat?' · '+esc(v.cat):'')+'</div></td>'+
+    '<td class="nzc-name">'+nzmBox(v)+'<button type="button" class="nznm" data-nzsel="'+esc(v.k)+'">'+esc(v.name)+'</button><div class="nzart">'+(art?esc(art):nzNoArt(v)?'<span title="Менеджер позначив: артикула Флоріум не буде">арт. Флоріум не буде</span>':nzFloOn(v)?'<span class="nzpk">без артикула</span>':'<span title="Florium 0 — артикул Флоріум не потрібен">без арт. · Florium 0</span>')+gaRow(v)+(v.cat?' · '+esc(v.cat):'')+'</div></td>'+
     '<td class="nzc-size">'+esc(v.size||'—')+'</td>'+
     '<td class="nzc-sup"><div class="nzsupn" title="'+esc(sups.join(', '))+'">'+esc(sups.join(', ')||'—')+'</div><div class="nzart">'+(prAvgTxt(A)||'ціни немає')+(v.rs.length>1?' · <b>'+v.rs.length+' партії</b>':'')+'</div>'+nzDuPill(v)+'</td>'+
     '<td class="nzc-conf num'+(v.ord&&v.conf<v.ord?' nzam':'')+'"><b>'+int(v.conf)+'</b>'+(v.ord&&v.ord!==v.conf?'<small class="nzsm" title="Замовили">з '+int(v.ord)+'</small>':'')+'</td><td class="nzc-fury num'+(v.furyAny&&a<v.conf-gN(v.e.d)?' nzam':'')+'">'+(v.furyAny?int(a):'<span class="nz0">–</span>')+'</td>'+
@@ -5325,11 +5330,12 @@ function viewNzS(){
 function nzSide(v){
   var e=nzE(v), F=tzFlo(v), D=tzDist(v), art=nzArt(v), s=nzStat(v);
   var pr=v.rs.filter(function(r){ return r.price>0&&r.conf>0; }), q=pr.reduce(function(t,r){ return t+r.conf; },0), avg=q?pr.reduce(function(t,r){ return t+r.conf*r.price; },0)/q:0;
-  var Ed=ST.nzEd&&ST.nzEd.k===v.k?ST.nzEd:null, need=nzFloOn(v);
+  var Ed=ST.nzEd&&ST.nzEd.k===v.k?ST.nzEd:null, need=nzFloOn(v)&&!nzNoArt(v), nob=nzNoArt(v);
   var h='<aside class="nzside" data-vk="'+esc(v.k)+'" aria-label="Сорт"><div>'+(Ed&&Ed.f==='name'?nzEdName(v,Ed):'<div class="nzh2r"><h2 class="nzh2">'+esc(v.name)+'</h2><button type="button" class="nzedb" data-nzed="name" title="Змінити назву сорту в «Розподілі» Grow" aria-label="Змінити назву">✎</button></div>')+
     (v.fname&&v.fname!==v.name?'<div class="sub">'+esc(v.fname)+'</div>':'')+
-    '<div class="nzpills"><span>'+esc(v.size||'—')+'<button type="button" class="nzedb sm" data-nzed="size" title="Змінити розмір у «Розподілі» Grow" aria-label="Змінити розмір">✎</button></span><span class="'+(art||!need?'':'pink')+'">Флоріум <b>'+esc(art||(need?'немає':'не потрібен'))+'</b>'+
-      (art&&(v.fsku||[]).filter(String).length===1?'<button type="button" class="nzedb sm" data-nzedart="1" title="Змінити артикул Флоріум у «Розподілі»" aria-label="Змінити артикул">✎</button>':'')+'</span>'+gaPill(v)+(v.cat?'<span>'+esc(v.cat)+'</span>':'')+(nzDuAll(v)?'<span class="dut">не їде в Україну · лише DUTCH</span>':'')+'</div></div>'+(Ed&&Ed.f==='size'?nzEdSize(v):'');
+    '<div class="nzpills"><span>'+esc(v.size||'—')+'<button type="button" class="nzedb sm" data-nzed="size" title="Змінити розмір у «Розподілі» Grow" aria-label="Змінити розмір">✎</button></span><span class="'+(art||!need?'':'pink')+'">Флоріум <b>'+esc(art||(nob?'не буде':need?'немає':'не потрібен'))+'</b>'+
+      (!art?'<button type="button" class="nzedb sm" data-nzartgo="1" title="Вписати артикул Флоріум" aria-label="Вписати артикул Флоріум">✎</button>':'')+
+      (art&&(v.fsku||[]).filter(String).length===1?'<button type="button" class="nzedb sm" data-nzedart="1" title="Змінити артикул Флоріум у «Розподілі»" aria-label="Змінити артикул">✎</button>':'')+'</span>'+gaPill(v)+(v.cat?'<span>'+esc(v.cat)+'</span>':'')+(nzDuAll(v)?'<span class="dut">не їде в Україну · лише DUTCH</span>':'')+'</div>'+(!art?'<label class="nznoart"><input type="checkbox" data-nznoart="1"'+(nob?' checked':'')+(ST.nzNaW?' disabled':'')+'> <span>Артикула Флоріум не буде<small>'+(nob?'сорт прибрано зі списку «Без артикула»':'поставте — і сорт зникне зі списку «Без артикула»')+'</small></span></label>':'')+'</div>'+(Ed&&Ed.f==='size'?nzEdSize(v):'');
   h+='<div><div class="nzk">Партії</div><div class="nzbl">'+v.rs.map(function(r,i){ var du=nzDu(r), dot=du?'#5B74B5':r.fury>=r.conf&&r.conf?'#1F7A3D':r.conf?'#E0B25A':'#C9D2C4';
       if(Ed&&Ed.f==='price'&&Ed.i===i) return nzEdPrice(v,r,i,Ed);
       if(Ed&&Ed.f==='sup'&&Ed.i===i) return nzEdSup(v,r,i,Ed);
@@ -5346,13 +5352,17 @@ function nzSide(v){
   h+='<div id="nzsum">'+nzSumHtml(v)+'</div>'+gaBox(v);
   if(ST.nzA&&ST.nzA.k===v.k&&ST.nzA.chg) h+=nzArtBox(v);
   else if(!art&&(need||ST.nzArtAny===v.k)) h+=nzArtBox(v);
-  h+='<div class="nzadm">'+(!art&&!need?'<span style="flex:1">Florium 0 — на сайт не йде, артикул Флоріум не потрібен.</span>'+(ST.nzArtAny===v.k?'':'<button type="button" class="lb" data-nzartany="1">Поставити все одно</button>'):
+  h+='<div class="nzadm">'+(!art&&nob?'<span style="flex:1">Артикула Флоріум не буде — так позначив менеджер.</span>'+(ST.nzArtAny===v.k?'':'<button type="button" class="lb" data-nzartany="1">Поставити все одно</button>'):!art&&!need?'<span style="flex:1">Florium 0 — на сайт не йде, артикул Флоріум не потрібен.</span>'+(ST.nzArtAny===v.k?'':'<button type="button" class="lb" data-nzartany="1">Поставити все одно</button>'):
     !art?'<span>На florium.ua цього сорту немає, доки не стоїть артикул Флоріум.</span>':
     F&&F.need?'<span style="flex:1 1 210px">florium.ua: '+(v.upk>0?'<b>'+tzUp(v,F.f)+'</b> → <b>'+tzUp(v,F.t)+'</b><span class="sub" style="display:block">'+int(F.f)+' → '+int(F.t)+' шт, у пакеті '+int(v.upk)+' шт</span>':'<b>'+int(F.f)+'</b> → <b>'+int(F.t)+'</b> шт')+(v.upkNo?'<br>'+nzPkNo(v):'')+'<span class="sub" style="display:block">'+esc(tzFloWhy(v,F))+'</span></span><button type="button" class="btn sm" data-tzadm="'+esc(v.k)+'" title="Настя вже змінила в адмінці — записати в «Розподіл»">✓ Змінено в адмінці</button>':
     '<span style="flex:1">florium.ua: '+(v.upk>0&&gN(v.e.f)>0?'<b>'+tzUp(v,gN(v.e.f))+'</b><span class="sub" style="display:block">'+int(gN(v.e.f))+' шт, у пакеті '+int(v.upk)+' шт</span>':'<b>'+int(gN(v.e.f))+'</b>'+(gN(v.e.f)>0?' шт':''))+(v.upkNo&&gN(v.e.f)>0?'<br>'+nzPkNo(v):'')+'</span><span class="nzok">✓ збігається з розподілом</span>')+'</div>';
   h+='<div class="nzbtns"><button type="button" class="btn" data-nzsave="'+esc(v.k)+'">Зберегти</button><button type="button" class="btn ghost" data-nzreset="'+esc(v.k)+'">Скинути</button><button type="button" class="lb" data-nzhist="'+esc(v.k)+'">Історія сорту</button></div>';
   return h+'</aside>';
 }
+/* «Артикула Флоріум не буде» (рішення власника 30.12.2026, 17:08): галочка в картці сорту; пишеться у вкладку «Склад і закупівля», «Розподіл» не змінюється */
+function nzNoArtSet(on){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v||ST.nzNaW) return; ST.nzNaW=true; render();
+  api('m.stknoart',{name:v.name, size:v.size, on:on?1:0}).then(function(){ ST.nzNaW=false; v.ov=v.ov||{}; v.ov.x=on?1:''; if(!on) ST.nzArtAny=''; ST.gwFresh=true; toast(on?'Позначено: артикула Флоріум не буде. Сорт прибрано з «Без артикула».':'Позначку знято — сорт знову чекає на артикул Флоріум.'); render(); })
+    .catch(function(e){ ST.nzNaW=false; fail(e); render(); }); }
 /* ---------- Змінити назву сорту й ціну партії в «Розподілі» (рішення власника 21.12.2026, 16:19) ----------
    Лише за кнопкою «Зберегти» і після «Так» у вікні підтвердження. Сервер перевіряє, що менеджер бачив те, що зараз у Grow. */
 function nzNorm(x){ return String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9а-яіїєґ]/g,''); }
@@ -5497,7 +5507,7 @@ function nzSups(){
       /* дозамовлене, ще не підтверджене, — не «підтвердили менше»: воно в дорозі (22.12.2026) */
       var gap=r.ord-r.conf, pb=Math.min(Math.max(0,gap), pend); pend-=pb; gap-=pb;
       if(r.ord>0&&gap>0){ s.less++; s.lessN+=gap; } if(r.ord>0&&r.conf>r.ord) s.more++;
-      if(!s.keys[v.k]){ s.keys[v.k]=1; if(!art&&nzFloOn(v)) s.noart++; if(adm) s.adm++; if(undis) s.undis++; if(F&&F.osale>0) s.osale++; if(D.truck) s.truck++; if(rdWait(v)>0) s.rdist++; if(rdBuy(v)>0){ s.rwait++; s.rwaitPcs+=rdBuy(v); } }
+      if(!s.keys[v.k]){ s.keys[v.k]=1; if(nzNeedArt(v)) s.noart++; if(adm) s.adm++; if(undis) s.undis++; if(F&&F.osale>0) s.osale++; if(D.truck) s.truck++; if(rdWait(v)>0) s.rdist++; if(rdBuy(v)>0){ s.rwait++; s.rwaitPcs+=rdBuy(v); } }
     });
     v.rs.forEach(function(r){ var s=m[r.sup||'(без постачальника)']; if(r.fury>0) s.furyAny=true; else if(r.conf>0&&!nzDu(r)) s.waitArr++; if(nzDu(r)){ s.du++; s.duPcs+=r.conf; } else if(r.conf>0) s.nd++; });
   });
@@ -5776,7 +5786,7 @@ function nzClick(t){
   if(t.hasAttribute('data-nzedcancel')){ ST.nzEd=null; render(); return true; }
   if(t.hasAttribute('data-nzedsave')){ nzEdSave(); return true; }
   if(t.hasAttribute('data-nzedart')){ var va=ST.GV&&ST.GV.by[ST.nzSel]; if(!va) return true; ST.nzA=null; var Aa=nzArtSt(va); Aa.chg=nzArt(va); Aa.q=va.name; render(); var qa=$('nzaq'); if(qa) qa.focus(); return true; }
-  if(t.hasAttribute('data-nzartany')){ ST.nzArtAny=ST.nzSel; render(); return true; }
+  if(t.hasAttribute('data-nzartany')||t.hasAttribute('data-nzartgo')){ ST.nzArtAny=ST.nzSel; render(); var qg=$('nzaq'); if(qg){ if(qg.scrollIntoView) qg.scrollIntoView({block:'center'}); qg.focus(); } return true; }
   if(t.hasAttribute('data-nzacancel')){ ST.nzA=null; ST.nzArtAny=''; render(); return true; }
   return false;
 }
@@ -5800,7 +5810,8 @@ function nzInput(t){
   if((a=t.getAttribute('data-nzmper'))!=null&&t.hasAttribute('data-nzmper')){ var m2=nzMxCur(), dr2=m2&&nzMxDraft(m2); if(dr2&&dr2.items[+a]){ dr2.items[+a].per=t.value.replace(/[^\d]/g,''); render(); } return true; }
   return false;
 }
-function nzChange(t){ if(t.id==='nzarow'){ if(ST.nzA) ST.nzA.idx=+t.value||0; return true; }
+function nzChange(t){ if(t.hasAttribute&&t.hasAttribute('data-nznoart')){ nzNoArtSet(t.checked); return true; }
+  if(t.id==='nzarow'){ if(ST.nzA) ST.nzA.idx=+t.value||0; return true; }
   var a=t.getAttribute&&t.getAttribute('data-nzmh'); if(a==null) return false;
   if(t.type==='checkbox') nzMxHead(a, t.checked?'true':'false'); else { var v=t.value.replace(/\s/g,''); if(v!==''&&!/^\d{1,7}$/.test(v)){ toast('Ціле число.', true); return true; } nzMxHead(a, v); }
   return true; }
@@ -6730,14 +6741,17 @@ function optNow(v, Q){ if(!(Q.over>0)) return ''; var fl=Math.min(Q.over, Q.fl),
 function optOrder(k, n){ var v=ST.GV&&ST.GV.by[k]; if(!v) return; var sup=optSupOf(v); if(!sup){ toast('У сорту не вписаний постачальник — допишіть його в «Партіях».', true); return; }
   ST.RO=null; roOpen(sup); if(!ST.RO) return; ST.RO.qty[k]=String(n); ST.RO.only=true; ST.RO.q=''; roRender();
   var inp=document.querySelector('[data-rok="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]'); if(inp){ inp.scrollIntoView({block:'center'}); inp.focus(); } }
+/* «Взяти з Florium» / «Продати» (власник, 30.12.2026, 17:11): Florium у «Розподілі» зменшуємо одразу; в адмінці ще старе число — сорт у «Змінити в адмінці» */
+function tzAdmMark(k, was, to){ var g=ST.GW&&ST.GW.grid; if(!g) return; g.ov=g.ov||{}; var o=g.ov[k]=g.ov[k]||{}; if(to==null){ o.z=''; return; } if(o.z===''||o.z==null||o.a===''||o.a==null) o.a=was; o.z=to; if(Number(o.a)===Number(o.z)) o.z=''; }
+function tzFloCut(v, A, d, lv){ var f=gN(v.e.f); if(!A||!(A.t<f)) return 0; d.flo=String(A.t); d.was.f=String(f); d.floadm=1; lv.f=A.t; tzAdmMark(v.k, f, A.t); return f-A.t; }
 function optTake(k, fl, du){ var v=ST.GV&&ST.GV.by[k]; if(!v) return; var Q=optNeed(v), F=tzFlo(v), e=v.e; if(!Q||!F){ toast('Тут уже нічого переносити — оновіть сторінку.', true); return; }
   fl=Math.min(+fl||0, Q.fl); du=Math.min(+du||0, Q.d); if(!(fl+du>0)){ toast('Ні на Florium, ні на DUTCH вже немає — оновіть сторінку.', true); return; }
   var o2=Q.ob+fl+du, d2=Q.d-du, e2={}, q; for(q in e) e2[q]=e[q]; e2.so=true; e2.o=o2; e2.d=d2; var A=tzFlo(v,e2)||F;
-  confirmBox(optTakeTxt({fl:fl,du:du})+'?', '<b>'+esc(v.name+(v.size?' · '+v.size:''))+'</b><br>OPT <b>'+int(Q.ob)+' → '+int(o2)+'</b>'+(du?'<br>DUTCH <b>'+int(Q.d)+' → '+int(d2)+'</b>':'')+'<br>Florium <b>'+int(A.f)+' → '+int(A.t)+'</b>'+nzPk3(v,A.f,A.t)+(A.t!==A.f?' — сорт піде в «Змінити в адмінці»':'')+'.', 'Так, взяти', function(){
-    var d={lite:1, name:v.name, size:v.size, opt:String(o2), was:{o:e.oset?e.o:''}}, lv={o:o2}; if(du){ d.dutch=String(d2); d.was.d=String(Q.d); lv.d=d2; } if(Q.over>0) d.sale=1;
+  confirmBox(optTakeTxt({fl:fl,du:du})+'?', '<b>'+esc(v.name+(v.size?' · '+v.size:''))+'</b><br>OPT <b>'+int(Q.ob)+' → '+int(o2)+'</b>'+(du?'<br>DUTCH <b>'+int(Q.d)+' → '+int(d2)+'</b>':'')+'<br>Florium <b>'+int(gN(e.f))+' → '+int(Math.min(gN(e.f),A.t))+'</b>'+nzPk3(v,gN(e.f),Math.min(gN(e.f),A.t))+(A.t<gN(e.f)?' — у «Розподілі» зменшиться одразу, сорт піде в «Змінити в адмінці»':A.t!==A.f?' — сорт піде в «Змінити в адмінці»':'')+'.', 'Так, взяти', function(){
+    var d={lite:1, name:v.name, size:v.size, opt:String(o2), was:{o:e.oset?e.o:''}}, lv={o:o2}; if(du){ d.dutch=String(d2); d.was.d=String(Q.d); lv.d=d2; } if(Q.over>0) d.sale=1; var cut=tzFloCut(v, A, d, lv);
     closeModal(); tzLocal(k, lv); if(ST.nzDraft) delete ST.nzDraft[k]; ST.nzDirty=false; render(); toast('OPT '+int(o2)+' — записую в «Розподіл»…');
     ST.tzSaving=(ST.tzSaving||0)+1;
-    ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: OPT '+int(o2)+(du?', DUTCH '+int(d2):'')+'.'+(A.t!==A.f?' Florium — у «Змінити в адмінці».':'')); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
+    ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: OPT '+int(o2)+(du?', DUTCH '+int(d2):'')+(cut?', Florium '+int(A.t):'')+'.'+(cut||A.t!==A.f?' Florium — у «Змінити в адмінці».':'')); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
       .catch(function(x){ ST.tzSaving--; fail(x); ST.gwFresh=true; route(); }); }); }
 /* рядок у «Дозамовити»: звідки взяти замість замовлення */
 function optAlt(k, Q){ if(!Q||!(Q.need>0)) return ''; var S=optSrc(Q); if(!S.fl&&!S.du) return ''; return '<div class="rodutch"><span class="sub">'+(S.fl?'на Florium є '+int(Q.fl):'')+(S.fl&&S.du?', ':'')+(S.du?'на DUTCH '+int(Q.d):'')+'</span> '+optTakeBtn(k, S, 'lb')+'</div>'; }
@@ -8459,7 +8473,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='185', VERN='', VERT=0;
+var APPV='186', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
