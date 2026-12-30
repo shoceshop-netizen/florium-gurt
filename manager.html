@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-v94GV4nMkduBp7A1dEYbZEo1f+Dqa9AXHAXtWIuEo2I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zsmsYlz5fdyeTT+FxvTxsImcRHdIOGbQK5Du0t4PKSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4067,10 +4067,12 @@ function gwBuild(j){
   var miss=TZROLE.filter(function(c){ return ['name','size','conf','flo','opt'].indexOf(c[0])>=0&&R[c[0]]<0; }).map(function(c){ return String(c[1]).replace(/[\/^$]/g,''); });
   return {list:list, by:by, at:j.at, missing:miss, R:R, head:j.head||[], rows:j.rows};
 }
+/* скільки підтвердженого справді ще не розкладено: позначка сервера, але не більше, ніж лишилось після OPT, DUTCH, міксів, преміуму (і Florium, якщо його вписали руками) */
+function gvWaitEff(v, r, o, d, m, p, f){ r=gN(r); if(!r||v.furyAny||o==null) return r; var left=Math.max(0, gN(v.conf)-gN(v.brak)-gN(v.short)-gN(o)-gN(d)-gN(m)-gN(p)-(f==null?0:gN(f))); return Math.min(r, left); }
 function gvE(v){
   var o=v.ov||{}, has=function(k){ return o[k]!==undefined&&o[k]!==null&&o[k]!==''; };
   var f=has('f')?o.f:v.flo, d=has('d')?o.d:v.dutch, op=has('o')?o.o:(v.optSet?v.opt:Math.max(0,v.conf-d-f-(has('r')&&!v.furyAny?gN(o.r):0)));
-  return {f:f, o:op, oset:has('o')||v.optSet, d:d, m:has('m')?o.m:v.mix, p:has('p')?o.p:v.prem, b:has('b')?o.b:0, r:has('r')?o.r:0, n:o.n||'', w:o.w||'', t:o.t||'', a:has('a')?o.a:'', z:has('z')?o.z:'', y:o.y||'',
+  return {f:f, o:op, oset:has('o')||v.optSet, d:d, m:has('m')?o.m:v.mix, p:has('p')?o.p:v.prem, b:has('b')?o.b:0, r:gvWaitEff(v, has('r')?o.r:0, has('o')||v.optSet?op:null, d, has('m')?o.m:v.mix, has('p')?o.p:v.prem, has('f')?o.f:null), n:o.n||'', w:o.w||'', t:o.t||'', a:has('a')?o.a:'', z:has('z')?o.z:'', y:o.y||'',
     sf:has('f'), so:has('o'), sd:has('d'), sm:has('m'), sp:has('p')};
 }
 /* гурту не вистачає: продано більше, ніж OPT + Florium. Порожній OPT — гурту решта рядка; у дублі — окремо для кожного рядка (як на сервері) */
@@ -8419,7 +8421,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='178', VERN='', VERT=0;
+var APPV='179', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
