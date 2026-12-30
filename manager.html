@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-za4kHgVFhb9aZSSDLkmwcVymWOQFKMCNw0EYSKg/u64='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OQkvb5pB080whXzKAVG8FQWwmo2OhTA2p6IPwRJE6y8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6224,7 +6224,7 @@ function planView(){ var L=planL(), q=String(ST.nzpoq||'').toLowerCase().trim();
 function planGo(sup){ var L=planL().filter(function(x){ return x.sup===sup; }); if(!L.length||!sup) return; ST.RO=null; roOpen(sup); if(!ST.RO) return;
   var S=ST.RO, has={}, miss=[]; S.items.forEach(function(it){ has[it.k]=1; }); S.qty={}; L.forEach(function(x){ if(has[x.k]) S.qty[x.k]=String(x.q); else miss.push(x.name+(x.size?' '+x.size:'')); });
   S.only=true; S.q=''; roRender(); if(miss.length) toast('У цього постачальника в «Розподілі» не знайшов: '+miss.slice(0,3).join(', ')+(miss.length>3?' і ще '+(miss.length-3):'')+' — їх у вікні немає.', true); }
-function viewBuy(){ if(!ST.poGvE) poGvBg(); planLoad();
+function viewBuy(){ if(!ST.poGvE) poGvBg(); planLoad(); poGvRefresh();
   var src=ST.posrc||'all', B=poBuyList(), A=B?poBuyF(B.a):[], C=B?poBuyF(B.c):[], T=poTodo(), sum=function(L){ return L.reduce(function(t,x){ return t+x.n; },0); };
   var cnt={over:B?B.a.length:null, po:T.n, fc:B?B.c.length:null, plan:ST.PLAN?planL().length:null};
   var h='<div class="poh"><div><h1 class="poh1">Треба замовити</h1><p class="sub">Один список усього, що треба замовити в постачальників: що гурт продав понад OPT і взяти нізвідки, що клієнти замовили під замовлення, Те, що лише варто дозамовити за прогнозом, — окремою кнопкою «За прогнозом». «Замовити» кладе сорт із вашою кількістю у «Вирішили замовити» — постачальнику воно піде, коли ви зберете список і натиснете там «Замовити все».</p></div></div>';
@@ -6254,6 +6254,13 @@ document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.clos
 function poArtCp(L){ return (L||[]).filter(String).map(function(a){ a=String(a); return esc(a)+'<button type="button" class="cpb" data-cpy="'+esc(a)+'" title="Скопіювати артикул '+esc(a)+'" aria-label="Скопіювати артикул '+esc(a)+'">⧉</button>'; }).join(', '); }
 document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-cpy]'); if(!t) return; ev.preventDefault(); ev.stopPropagation(); var a=t.getAttribute('data-cpy'), ok=function(){ toast('Скопійовано: '+a); }, old=function(){ try{ var x=document.createElement('textarea'); x.value=a; x.style.position='fixed'; x.style.opacity='0'; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); ok(); }catch(e){ toast('Не вдалося скопіювати — виділіть артикул і натисніть Ctrl+C.', true); } };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(a).then(ok, old); else old(); }, true);
+
+/* «Треба замовити» і «Сьогодні» читають «Розподіл» наживо (власник, 30.12.2026, 16:20): що вписали прямо в Grow, з’являється тут саме, не пізніше ніж за хвилину — як у «Сортах» */
+function poGvRefresh(){ var g=ST.GW&&ST.GW.grid; if(!g||!ST.token||ST.poGvR||ST.tzSaving||document.hidden||Date.now()-(g.got||0)<60000) return; ST.poGvR=1;
+  post({type:'m.gw', token:ST.token, part:'grid', fresh:0}).then(function(j){ ST.poGvR=0; var o=ST.GW&&ST.GW.grid; if(!j||!j.ok||!o) return; j.got=Date.now(); if(o.at===j.at){ o.got=j.got; return; }
+    if(ST.tzSaving||ST.tzIn) return; ST.GW.grid=j; ST.GV=gwBuild(j); var ae=document.activeElement;
+    if((ST.route==='tzo'||ST.route==='today')&&$('modal').hidden&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render(); }, function(){ ST.poGvR=0; }); }
+setInterval(function(){ if(ST.token&&(ST.route==='tzo'||(ST.route==='today'&&ST.smM==='t'))){ try{ poGvRefresh(); poBg(); planLoad(); }catch(e){ console.error('poGvRefresh', e); } } }, 30000);
 
 /* ---------- Товар, якого немає на сайті, — клієнту (власник, 29.12.2026, 10:36) ----------
    На сайті — лише те, що в прайсі Grow. Є товари, створені для окремих клієнтів («Артикули і номенклатура», «Розподіл»), а також роздріб, насіння й інвентар florium.ua.
@@ -8437,7 +8444,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='182', VERN='', VERT=0;
+var APPV='183', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
