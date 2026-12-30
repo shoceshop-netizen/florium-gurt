@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zsmsYlz5fdyeTT+FxvTxsImcRHdIOGbQK5Du0t4PKSY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Zp/6/Wt1AnWhR6C98DpB7N+9SBIXE2Ic5+sfeKvhL3U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -5079,15 +5079,16 @@ function tzSale(k){
   modal('<h3>Гурт продав більше, ніж OPT</h3>'+
     '<p><b>'+esc(v.name+(v.size?' '+v.size:''))+'</b>: клієнти гурту замовили <b>'+int(F.sold)+'</b> шт, а на OPT у «Розподілі» <b>'+int(F.ob)+'</b> — більше на <b>'+int(F.osale)+'</b>. Кабінет сам нічого не змінює — вирішіть.</p>'+
     '<div class="sdec"><h4>1 · Продати — змінити розподіл</h4><p>OPT '+int(F.ob)+' → <b>'+int(F.sold)+'</b> у «Розподілі». Florium зараз '+int(A.f)+', має стати <b>'+int(A.t)+'</b>'+nzPk3(v,A.f,A.t)+': сорт піде в «Змінити в адмінці» — Настя змінює кількість на сайті й натискає ✓.</p><p class="sub">'+(F.raw>F.f?'Зараз '+int(F.raw-F.f)+' шт цього сорту нікому не віддано, тому '+(A.t>=A.f?'Florium не зменшується':'від Florium забираємо лише '+int(A.f-A.t))+': спершу беремо їх.':'Від Florium забираємо '+int(Math.max(0,A.f-A.t))+' шт.')+' Рахунок: '+tzFloWhy(v,A)+'.</p>'+
-      (A.raw<0?'<p class="r">Навіть із Florium 0 бракує '+int(-A.raw)+' шт — '+(gN(e.d)>0?'візьміть їх з DUTCH (там '+int(gN(e.d))+'), ':'')+'відмовте клієнтам або дозамовте в постачальника.</p>':'')+
-      '<button type="button" class="btn" data-tzsaleok="'+esc(k)+'">Продати: OPT '+int(F.sold)+'</button></div>'+
+      (A.raw<0?'<p class="r">Навіть із Florium 0 бракує '+int(-A.raw)+' шт — '+(gN(e.d)>0?'<b>'+int(Math.min(-A.raw, gN(e.d)))+' візьмемо з DUTCH</b> (там '+int(gN(e.d))+')'+(-A.raw>gN(e.d)?', решту ':'. Якщо з DUTCH брати не можна — '):'')+'відмовте клієнтам або дозамовте в постачальника.</p>':'')+
+      '<button type="button" class="btn" data-tzsaleok="'+esc(k)+'">Продати: OPT '+int(F.sold)+(tzSaleDu(v)?', з DUTCH беремо '+int(tzSaleDu(v))+' (DUTCH '+int(gN(e.d))+' → '+int(gN(e.d)-tzSaleDu(v))+')':'')+'</button></div>'+
     '<div class="sdec"><h4>2 · Відмовити клієнту — розподіл не міняти</h4><p>Зменште замовлення разом на <b>'+int(F.osale)+'</b> шт (найновіші зверху). Коли зменшите, сорт сам зникне з «Гурт продав більше, ніж OPT».</p>'+list+'</div>'+
     '<div class="mrow"><button type="button" class="btn ghost" data-m="close">Пізніше</button></div>');
 }
 function tzSaleApply(k){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e, F=tzFlo(v); if(!F||!(F.osale>0)){ closeModal(); toast('Уже вирішено — оновіть сторінку.', true); return; }
-  var n=F.sold, d={lite:1, name:v.name, size:v.size, opt:String(n), was:{o:e.oset?e.o:''}, sale:1};
-  closeModal(); tzLocal(k, {o:n}); render(); toast('OPT '+int(n)+' — записую в «Розподіл»…');
+  var n=F.sold, d={lite:1, name:v.name, size:v.size, opt:String(n), was:{o:e.oset?e.o:''}, sale:1}, du=tzSaleDu(v), lv={o:n};
+  if(du>0){ d.dutch=String(gN(e.d)-du); d.was.d=String(gN(e.d)); lv.d=gN(e.d)-du; }
+  closeModal(); tzLocal(k, lv); render(); toast('OPT '+int(n)+(du>0?', DUTCH '+int(lv.d):'')+' — записую в «Розподіл»…');
   ST.tzSaving=(ST.tzSaving||0)+1;
   ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: OPT '+int(n)+'. Florium — у «Змінити в адмінці».'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
     .catch(function(e2){ ST.tzSaving--; fail(e2); ST.gwFresh=true; route(); });
@@ -5463,7 +5464,7 @@ function nzSumHtml(v){
   if(!oSet){ var rest=Math.max(0,cap-sum); return '<div class="nzsum free">OPT не розписано — гурту решта: '+int(rest)+' з '+int(cap)+'</div>'; }
   var d=cap-sum;
   return d===0?'<div class="nzsum ok">✓ Розподілено '+int(sum)+' з '+int(cap)+'</div>':d>0?'<div class="nzsum free">Ще не розподілено '+int(d)+' з '+int(cap)+'</div>':
-    '<div class="nzsum bad">Більше, ніж є, на '+int(-d)+': спершу Florium, потім OPT — не нижче, ніж гурт уже продав ('+int(v.sold)+')</div>';
+    '<div class="nzsum bad">Більше, ніж є, на '+int(-d)+': спершу Florium, потім OPT — не нижче, ніж гурт уже продав ('+int(v.sold)+')'+duFixBtn(v)+'</div>';
 }
 function nzSave(k){
   var v=ST.GV&&ST.GV.by[k]; if(!v) return; var e=v.e, o=v.ov||{}, val=function(x){ return x==null?'':String(x); };
@@ -5858,6 +5859,20 @@ function mbFit(){ var m=$('modal'), b=m&&!m.hidden&&m.querySelector('.mbox'); if
     var w=b.offsetWidth; if(d<2||w>=max) return; b.style.width=Math.min(max, w+d+2)+'px'; } }
 (function(){ var raf=0, go=function(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; try{ mbFit(); }catch(e){ console.error('mbFit', e); } }); }; new MutationObserver(go).observe($('modal'), {childList:true, subtree:true, attributes:true, attributeFilter:['hidden','class']});
   window.addEventListener('resize', function(){ var b=$('modal').querySelector('.mbox'); if(b) b.style.width=''; go(); }); })();
+
+/* ---------- розкладено більше, ніж підтвердили, а на DUTCH є (власник, 30.12.2026, 15:16): зняти зайве з DUTCH одним кліком.
+   DUTCH сам не міняється ніколи — лише після цієї кнопки і «Так, зняти». ---------- */
+function duOver(v){ var F=v&&tzFlo(v); if(!F||!(F.raw<0)) return 0; return Math.min(-F.raw, gN(v.e.d)); }
+function duFixBtn(v){ var n=duOver(v); return n>0?'<div style="margin-top:8px"><button type="button" class="btn sm" data-dufix="'+esc(v.k)+'">Зняти '+int(n)+' з DUTCH</button> <span class="sub">DUTCH '+int(gN(v.e.d))+' → '+int(gN(v.e.d)-n)+', OPT і Florium не зміняться</span></div>':''; }
+function duFix(k){ var v=ST.GV&&ST.GV.by[k]; if(!v) return; var n=duOver(v), a=gN(v.e.d), b=a-n; if(!(n>0)){ toast('Тут уже нічого знімати — оновіть сторінку.', true); return; }
+  confirmBox('Зняти '+int(n)+' з DUTCH?', '<b>'+esc(v.name+(v.size?' · '+v.size:''))+'</b><br>Зараз розкладено на '+int(n)+' шт більше, ніж підтвердив постачальник.<br>DUTCH <b>'+int(a)+' → '+int(b)+'</b>. OPT і Florium не зміняться.', 'Так, зняти', function(){
+    var d={lite:1, name:v.name, size:v.size, dutch:String(b), was:{d:String(a)}}; closeModal(); tzLocal(k, {d:b}); if(ST.nzDraft) delete ST.nzDraft[k]; ST.nzDirty=false; render(); toast('DUTCH '+int(b)+' — записую в «Розподіл»…');
+    ST.tzSaving=(ST.tzSaving||0)+1;
+    ST.tzQ=(ST.tzQ||Promise.resolve()).then(function(){ return api('m.stkset', d); }).then(function(j){ ST.tzSaving--; if(j&&j.lite) ST.Gold=true; if(ST.GW) ST.GW.hist=null; toast('Записано: DUTCH '+int(b)+'.'); ST.tzNeedFresh=true; ST.tzDirty=true; tzInIdle(); })
+      .catch(function(e2){ ST.tzSaving--; fail(e2); ST.gwFresh=true; route(); }); }); }
+document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest&&ev.target.closest('[data-dufix]'); if(t) duFix(t.getAttribute('data-dufix')); });
+/* «Продати» в «Гурт продав більше, ніж OPT»: чого не вистачає навіть із Florium 0 — береться з DUTCH (спершу Florium, потім DUTCH — рішення 29.12.2026, 12:57) */
+function tzSaleDu(v){ var e=v.e, F=tzFlo(v); if(!F) return 0; var e2={}, q; for(q in e) e2[q]=e[q]; e2.so=true; e2.oset=true; e2.o=F.sold; var A=tzFlo(v,e2); return A&&A.raw<0?Math.min(-A.raw, gN(e.d)):0; }
 
 /* ---------- Під замовлення (21.12.2026): що клієнти замовили під замовлення, сорт + розмір разом; менеджер вирішує й позначає «Замовлено» ---------- */
 var POF=[['todo','Вирішити'],['can','Можна замовити'],['ordered','Замовлено'],['more','Дозамовити'],['no','Не можна'],['all','Усі']];
@@ -8421,7 +8436,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='179', VERN='', VERT=0;
+var APPV='180', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
