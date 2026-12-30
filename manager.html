@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Rc2yicg8KJ1xWj8Hmy6vrGpDNWv4LZLy6hwTjteyIBQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qntEs7AclrekPkQuXPpRtbWMzh4V4kiU1D3QYSd+XzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -4426,9 +4426,9 @@ function invParseLines(text){ var L=String(text||'').replace(/\r/g,'').split('\n
   var rows=[], bad=[], head='', hdr=null;
   L.forEach(function(raw){ var line=raw;
     if(tsv&&raw.indexOf('\t')>=0){ var cells=raw.split('\t').map(function(c){ return c.trim(); });
-      if(!hdr&&cells.some(function(c){ return /назва|сорт|найменування|cultivar|name|product|товар/i.test(c); })&&(!cells.some(function(c){ return /\d{2,}/.test(c); })||cells.filter(function(c){ return /назва|сорт|розмір|size|к-сть|кільк|ціна|price|постачальник|категорія|селекція/i.test(c); }).length>=3)){ hdr={}; cells.forEach(function(c,i){ if(hdr.n==null&&/назва|сорт|найменування|cultivar|name|product|товар/i.test(c)) hdr.n=i; else if(hdr.s==null&&/розмір|size|калібр|calib/i.test(c)) hdr.s=i; else if(/упаков|ящик|коробк|per box|per pack|в уп\.?/i.test(c)&&/к-?с?ть|кільк|qty|шт/i.test(c)) hdr.pack=i; else if(hdr.q==null&&/кільк|к-с?ть|qty|quantity|number|aantal|замовл|запит|запрос|потреб|заявк|order|request|besteld|bestelling|(^|[\s,])шт\.?$/i.test(c)&&!/ціна|price|св з|разом|сума|всього|total|№|номер|\bno\b/i.test(c)) hdr.q=i; else if(hdr.p==null&&/ціна|price|prijs/i.test(c)&&!/разом|сума|всього|total/i.test(c)) hdr.p=i; }); return; }
+      if(!hdr&&cells.some(function(c){ return /назва|сорт|найменування|cultivar|name|product|товар/i.test(c); })&&(!cells.some(function(c){ return /\d{2,}/.test(c); })||cells.filter(function(c){ return /назва|сорт|розмір|size|к-сть|кільк|ціна|price|постачальник|категорія|селекція/i.test(c); }).length>=3)){ hdr={}; cells.forEach(function(c,i){ if(hdr.n==null&&/назва|сорт|найменування|cultivar|name|product|товар/i.test(c)) hdr.n=i; else if(hdr.s==null&&/розмір|size|калібр|calib/i.test(c)) hdr.s=i; else if(/упаков|ящик|коробк|per box|per pack|в уп\.?/i.test(c)&&/к-?с?ть|кільк|qty|шт/i.test(c)) hdr.pack=i; else if(hdr.q==null&&/кільк|к-с?ть|qty|quantity|number|aantal|замовл|запит|запрос|потреб|заявк|\border(?:ed)?(?![a-zа-яіїєґ])|request|aanvraag|gekocht|besteld|bestelling|(^|[\s,])шт\.?$/i.test(c)&&!/ціна|price|св з|разом|сума|всього|total|№|номер|\bno\b|datum|date|дата|\bnr\b|number/i.test(c)) hdr.q=i; else if(hdr.p==null&&/ціна|price|prijs/i.test(c)&&!/разом|сума|всього|total/i.test(c)) hdr.p=i; else if(hdr.a==null&&/^(?:разом|сума|всього|вартість|total|totaal|bedrag|amount|subtotal)/i.test(c)) hdr.a=i; }); return; }
       if(hdr&&hdr.n!=null&&hdr.q==null&&(hdr.p!=null||hdr.pack!=null)){ hdr.list=true; return; }
-      if(hdr&&hdr.n!=null&&hdr.q!=null){ var nmv=cells[hdr.n]||'', qv=invNum(cells[hdr.q]||''); if(INVLET.test(nmv)&&qv>=1&&qv===Math.round(qv)){ var zz=hdr.s!=null?{size:cells[hdr.s]||'', rest:nmv}:invSize(nmv); rows.push({name:(head&&/^['‘’a-zа-яіїєґ]/.test(zz.rest)?head+' ':'')+zz.rest, size:zz.size, q:qv, p:hdr.p!=null&&!isNaN(invNum(cells[hdr.p]||''))?invNum(cells[hdr.p]):'', how:'tab', raw:raw}); } else if(nmv.trim()&&!String(cells[hdr.q]||'').trim()) hdr.noq=(hdr.noq||0)+1; else if(nmv.trim()) bad.push(raw); return; }
+      if(hdr&&hdr.n!=null&&hdr.q!=null){ var nmv=String(cells[hdr.n]||'').replace(/(['’"”])\s+(?:new|nieuw|нове|новинка)!?\s*$/i,'$1'), qv=invNum(cells[hdr.q]||''); if(INVLET.test(nmv)&&qv>=1&&qv===Math.round(qv)){ var zz=hdr.s!=null?{size:cells[hdr.s]||'', rest:nmv}:invSize(nmv); rows.push({name:(head&&/^['‘’a-zа-яіїєґ]/.test(zz.rest)?head+' ':'')+zz.rest, size:zz.size, q:qv, p:hdr.p!=null&&!isNaN(invNum(cells[hdr.p]||''))?invNum(cells[hdr.p]):'', per:(function(){ var pp=hdr.p!=null?invNum(cells[hdr.p]||''):NaN, a=hdr.a!=null?invNum(cells[hdr.a]||''):NaN; if(!(pp>0)||!(a>0)) return 0; var e=Math.max(0.011,a*0.002); return Math.abs(pp*qv-a)<=e?1:Math.abs(pp*qv/1000-a)<=e?1000:0; })(), how:'tab', raw:raw}); } else if(nmv.trim()&&!String(cells[hdr.q]||'').trim()) hdr.noq=(hdr.noq||0)+1; else if(nmv.trim()) bad.push(raw); return; }
       line=cells.join('  '); }
     var r=invLine(line, tsv);
     if(r.t==='head'){ head=r.h; return; }
@@ -4459,18 +4459,19 @@ function invSimilar(name, size, list){ var n=invNorm(name), z=invSz(size), W=inv
     var sc=ov*100-Math.min(d,99); if(ok&&sc>bs){ bs=sc; best=x; } }); return best; }
 /* ===== бланк-прайс із колонкою замовлення (23.12.2026, 14:50): постачальник надсилає весь прайс, а замовлення — цифри в колонці «Order».
    Беремо лише рядки, де кількість вписана. Рід — заголовок розділу; «–» — той самий вид, що вище; порожня назва — той самий сорт іншого розміру. */
-var INVCOL={n:/^(?:назва|сорт|найменування|товар|cultivar|variety|vari[eë]teit|naam|name|product|artikel(?:naam|omschrijving)?$|omschrijving|description|sorte|bezeichnung)/i,
+var INVCOL={n:/^(?:назва|сорт|найменування|наименование|номенклатура|товар|tulp(?:en)?:?$|narcis(?:sen)?:?$|cultivar|variety|vari[eë]teit|naam|name|product|artikel(?:naam|omschrijving)?$|omschrijving|description|sorte|bezeichnung)/i,
   s:/^(?:розмір|size|maat|sifting|ziftmaat|калібр|calib|gr[öo](?:ß|ss)e)/i, p:/^(?:ціна|price|prijs|preis|цена)/i,
-  q:/^(?:order(?:ed)?(?: (?:qty|quantity|aantal))?|bestel(?:ling|d|aantal)?|besteld aantal|aantal(?: stuks)?|quantity|qty\.?|menge|замовл\S*|кільк\S*|к-?с?ть)(?:[ ,(]+(?:шт|pcs|stuks?|bulbs|pieces)\.?\)?)?$/i};
+  q:/^(?:order \d{1,2} ?[\/\\-] ?(?:\d{1,2}|\+|op)\+?$|запит\S*|запрос\S*|заявк\S*|потреб\S*|request(?: .{0,26})?$|aanvraag\S*|gekocht(?: \d{4})?$|order(?:ed)?(?: (?:qty|quantity|aantal))?|bestel(?:ling|d|aantal)?|besteld aantal|aantal(?: stuks)?|quantity|qty\.?|menge|замовл\S*|кільк\S*|к-?с?ть)(?:[ ,(]+(?:шт|pcs|stuks?|bulbs|pieces)\.?\)?)?$/i};
 function invColOf(cells){ var H={n:null,s:null,p:null,q:null}; cells.forEach(function(c,i){ c=String(c||'').trim(); if(!c||c.length>40) return; ['n','s','p','q'].some(function(k){ if(H[k]==null&&INVCOL[k].test(c)){ H[k]=i; return true; } }); }); return H; }
 function invColName(i){ var s=''; i++; while(i>0){ s=String.fromCharCode(65+(i-1)%26)+s; i=Math.floor((i-1)/26); } return s; }
 function invClean(x){ return String(x==null?'':x).replace(/[\u2000-\u200b\u202f\u00a0]/g,' ').replace(/[®™©"‘’‚‛“”`´]/g,'').replace(/(^|\s)'|'(?=\s|$|\))/g,'$1').replace(/\s+/g,' ').trim(); }
-function invSizeN(z){ z=String(z==null?'':z).replace(/\s+/g,'').replace(/^(\d+(?:[.,]\d+)?)\/?(?:op|up|en\+|plus)$/i,'$1/+'); return z; }
+function invSizeN(z){ z=String(z==null?'':z).replace(/\s+/g,'').replace(/\\/g,'/').replace(/^(\d+)\/-$/,'$1/+').replace(/^(\d+(?:[.,]\d+)?)\/?(?:op|up|en\+|plus)$/i,'$1/+'); return z; }
 var INVDESC=/^(?:species|bal|cactus|decorati\S*|enkel\S*|dubbel\S*|single|double|mignon|pompon|topmix|halskraag|orchidee|pioen\S*|anemoon\S*|voorheen|groot\S*|klein\S*|type|vaste|small|large|mixtures?|meng\S*|in|en|of|op|and|with|met)$/i;
 /* gen(слово) — чи є такий рід у «Розподілі» */
 function invForm(M, H, hi, gen){ var G='', B='', N='', LS='', rows=[], skip=0, ref=/^\s*(?:zie|see|siehe|див)\b/i, dash=/^\s*[–—-]+(?:\s|$)/;
   var join=function(){ return Array.prototype.filter.call(arguments,function(x){ return x; }).join(' ').replace(/\s+/g,' ').trim(); };
-  for(var i=hi+1;i<M.length;i++){ var c=M[i], raw=String(c[H.n]==null?'':c[H.n]), nm=raw.trim(), sz=H.s==null?'':String(c[H.s]||'').trim(), pt=H.p==null?'':String(c[H.p]||'').trim(), p=pt?invNum(pt):NaN, qt=String(c[H.q]||'').trim(), q=qt?invNum(qt):NaN; if(!INVLET.test(nm)&&!dash.test(nm)) nm='';
+  var SC=-1; if(hi>=0) M[hi].forEach(function(x,j){ if(SC<0&&j!==H.q&&j!==H.p&&/^(?:разом|сума|всього|вартість|total|totaal|bedrag|amount|subtotal)/i.test(String(x||'').trim())) SC=j; });
+  for(var i=hi+1;i<M.length;i++){ var c=M[i], raw=String(c[H.n]==null?'':c[H.n]), nm=raw.trim().replace(/(['’"”])\s+(?:new|nieuw|нове|новинка)!?\s*$/i,'$1'), sz=H.s==null?(H.fs||''):String(c[H.s]||'').trim(), pt=H.p==null?'':String(c[H.p]||'').trim(), p=pt?invNum(pt):NaN, qt=String(c[H.q]||'').trim(), q=qt?invNum(qt):NaN; if(!INVLET.test(nm)&&!dash.test(nm)) nm='';
     var note=''; for(var k=H.q+1;k<c.length&&k<=H.q+3;k++){ var t=String(c[k]||'').trim(); if(t){ note=t; break; } }
     var has=!!(sz||pt||q>0);
     if(nm&&!has){ if(c.some(function(x,j){ return j!==H.n&&ref.test(String(x||'')); })) continue;   /* «див. інший рід» */
@@ -4485,7 +4486,7 @@ function invForm(M, H, hi, gen){ var G='', B='', N='', LS='', rows=[], skip=0, r
       if(dash.test(nm)) N=join(G,B,cl); else { N=join(G,cl); var qi=nm.search(/[‘’'“”"]/); B=qi===0?'':qi>0?invClean(nm.slice(0,qi)):/^[a-z]/.test(cl)?cl.split(' ')[0]:''; }
       if(G&&cl.toLowerCase().indexOf(G.split(' ')[0].toLowerCase()+' ')===0) N=cl; }
     if(sz) LS=sz; else if(!qt&&/^\d{1,2}\/(?:\d{1,2}|op|up|\+)$/.test(note)) LS=note;
-    if(q>=1&&q===Math.round(q)&&q<1e7&&INVLET.test(N)) rows.push({name:join(N, INVLET.test(note)&&note.length<=30?invClean(note):''), size:invSizeN(sz||LS), q:q, p:isNaN(p)?'':p, how:'form', raw:c.filter(function(x){ return x; }).join(' · ')});
+    if(q>=1&&q===Math.round(q)&&q<1e7&&INVLET.test(N)) rows.push({name:join(N, INVLET.test(note)&&note.length<=30?invClean(note):''), size:invSizeN(sz||LS), q:q, p:isNaN(p)?'':p, per:(function(){ var a=SC>=0?invNum(String(c[SC]||'')):NaN; if(!(a>0)||!(p>0)) return 0; var e=Math.max(0.011,a*0.002); return Math.abs(p*q-a)<=e?1:Math.abs(p*q/1000-a)<=e?1000:0; })(), how:'form', raw:c.filter(function(x){ return x; }).join(' · ')});
     else if(has) skip++; }
   return {rows:rows, skip:skip}; }
 /* CSV (Excel зберігає через «;» або «,») → таблиця через табуляцію: розділювач — той, якого в рядках однаково (від 2) */
@@ -4551,9 +4552,14 @@ function invDocNo(text){ var T=String(text||'').replace(/\u00a0/g,' '), m, d; if
 function invParse(text, o){ o=o||{}; var KP=o.cols?null:invKoop(text, o.gen)||invOrdb(text); if(KP) return KP; text=invCsv(text); var L=String(text||'').replace(/\r/g,'').split('\n'), T=L.filter(function(l){ return l.indexOf('\t')>=0; }), nz=L.filter(function(l){ return l.trim(); }).length;
   if(T.length<Math.max(2,nz/2)) return invParseLines(text);
   var M=L.map(function(l){ return l.split('\t').map(function(c){ return c.trim(); }); }), W=M.reduce(function(a,c){ return Math.max(a,c.length); },0), H=null, hi=-1, old=false;
-  for(var i=0;i<Math.min(M.length,60);i++){ var h=invColOf(M[i]); if(h.n!=null&&h.q!=null&&(h.s!=null||h.p!=null)){ H=h; hi=i; old=M[i].some(function(c){ return /назва|сорт|найменування|cultivar|name|product|товар/i.test(c); }); break; } }
+  for(var i=0;i<Math.min(M.length,60);i++){ var h=invColOf(M[i]); var oq=h.q!=null?String(M[i][h.q]).match(/^order\s+(\d.*)$/i):null; if(oq&&h.s==null){ h.fs=invSizeN(oq[1]); var ok=h.fs.replace(/\D/g,''); for(var oj=0;ok&&oj<M[i].length;oj++){ var oc=String(M[i][oj]||''); if(oj===h.q||oc.replace(/\D/g,'')!==ok) continue; if(/€|prijs|price/i.test(oc)){ h.p=oj; break; } if(/€|prijs|price/i.test(String(M[i][oj+1]||''))){ h.p=oj+1; break; } } }
+    if(h.n!=null&&h.q!=null&&(h.s!=null||h.p!=null||h.fs)){ H=h; hi=i; old=M[i].some(function(c){ return /назва|сорт|найменування|cultivar|name|product|товар/i.test(c); }); break; } }
   var lab=[]; for(var j=0;j<W;j++){ var t=hi>=0?M[hi][j]:''; if(!t) for(var k=Math.max(hi,0);k<M.length&&!t;k++) t=M[k][j]||''; if(t) lab.push([j, invColName(j)+' · '+(hi>=0&&M[hi][j]?'':'напр. ')+String(t).slice(0,24)]); }
   if(o.cols&&o.cols.n!=null&&o.cols.q!=null){ var R1=invForm(M, o.cols, hi, o.gen); return {rows:R1.rows, bad:[], list:false, noq:R1.skip, form:1, cols:o.cols, labels:lab}; }
+  if(H&&H.s==null){ var OQ=[]; M[hi].forEach(function(x,j){ var m=String(x||'').match(/^order\s+(\d.*)$/i); if(m) OQ.push([j, invSizeN(m[1])]); });
+    if(OQ.length){ var RR=[], SK=0; OQ.forEach(function(oq2){ var kk=oq2[1].replace(/\D/g,''), pc=null; for(var j=0;kk&&j<M[hi].length;j++){ var hc=String(M[hi][j]||''); if(/^order/i.test(hc)||hc.replace(/\D/g,'')!==kk) continue; pc=/€|prijs|price/i.test(hc)?j:/€|prijs|price/i.test(String(M[hi][j+1]||''))?j+1:j; break; }
+      var R2=invForm(M, {n:H.n, s:null, p:pc, q:oq2[0], fs:oq2[1]}, hi, o.gen); RR=RR.concat(R2.rows); SK=Math.max(SK, R2.skip); });
+      return {rows:RR, bad:[], list:!RR.length, noq:SK, form:1, cols:H, labels:lab}; } }
   if(H){ var bl=0, ds=0, all=0, od=0; M.slice(hi+1).forEach(function(c){ var has=(H.s!=null&&c[H.s])||(H.p!=null&&c[H.p]), n=String(c[H.n]||'').trim(); if(!has) return; all++; if(!n) bl++; else if(/^[–—-]+\s/.test(n)) ds++; if(invNum(c[H.q]||'')>0) od++; });
     if(!old||bl+ds>=5||(all>=8&&od>0&&od<all*0.5)){ var R=invForm(M, H, hi, o.gen); if(R.rows.length||!old) return {rows:R.rows, bad:[], list:!R.rows.length, noq:R.skip, form:1, cols:H, labels:lab}; } }
   var res=invParseLines(text), g=res.rows.filter(function(r){ return r.how==='guess'; }).length; res.labels=lab; res.cols=res.hdr&&res.hdr.n!=null?{n:res.hdr.n,s:res.hdr.s,p:res.hdr.p,q:res.hdr.q}:H||{};
@@ -4565,7 +4571,9 @@ function invParse(text, o){ o=o||{}; var KP=o.cols?null:invKoop(text, o.gen)||in
 function invIndex(){ var R=ST.GV.R, g6=function(r,k){ return R[k]<0?'':String(r[R[k]+1]==null?'':r[R[k]+1]).replace(/^'/,'').trim(); }, ix={by:{}, nm:{}, bs:{}, cats:{}, sups:{}}; ST.GV.rows.forEach(function(r){ var nm=R.name<0?'':String(r[R.name+1]==null?'':r[R.name+1]).replace(/^'/,''), sz=R.size<0?'':String(r[R.size+1]==null?'':r[R.size+1]).replace(/^'/,''), sp=roSupOf(r), k=invKey(nm,sz);
     (ix.by[k]=ix.by[k]||[]).push({sup:sp, nm:nm, sz:sz, conf:R.conf<0?0:gN(r[R.conf+1]), ord:R.ord<0?0:gN(r[R.ord+1]), cat:g6(r,'cat'), art:g6(r,'fsku'), note:g6(r,'note')}); (ix.bs[supKeyA(sp)]=ix.bs[supKeyA(sp)]||[]).push({nm:nm, sz:sz, n:invNorm(nm), szn:invSz(sz), conf:R.conf<0?0:gN(r[R.conf+1]), ord:R.ord<0?0:gN(r[R.ord+1])}); (ix.nm[invNorm(nm)]=ix.nm[invNorm(nm)]||[]).push({sup:sp, sz:sz, cat:g6(r,'cat')});
     var c=R.cat<0?'':String(r[R.cat+1]==null?'':r[R.cat+1]).trim(); if(c) ix.cats[c]=(ix.cats[c]||0)+1; if(sp) ix.sups[sp]=(ix.sups[sp]||0)+1; }); return ix; }
-function invStatus(r){ if(r.twin) return {st:'similar', t:'УВАГА: у документі двічі «'+r.name+'» з різною ціною; ціна '+r.p+' у «Розподілі» — в «'+r.twin.nm+'»'}; var S=ST.INV, ix=S.ix, sup=S.sup.trim(), k=invKey(r.name,r.size), same=(ix.by[k]||[]), mine=same.filter(function(x){ return supSame(x.sup, sup); })[0];
+function invStatus(r){ var x=invStatus0(r); if(r.tw&&!r.on&&x.st!=='plus') x={st:'size', t:'СХОЖЕ, ВЖЕ ЗАПИСАНО: у «Розподілі» цей сорт є'+(r.tw.sz?' з розміром «'+r.tw.sz+'»':'')+' і в ньому стоїть стільки ж, '+int(r.tw.q)+' шт. Галочку знято, щоб не подвоїти. Якщо це справді інший розмір — поставте галочку'};
+  if(r.p1) x={st:x.st, t:x.t+' · ЦІНА: у файлі '+String(r.p1).replace('.',',')+' за 1 шт → у «Розподіл» піде '+inv8Eur(+r.p)+' за 1000'}; return x; }
+function invStatus0(r){ if(r.twin) return {st:'similar', t:'УВАГА: у документі двічі «'+r.name+'» з різною ціною; ціна '+r.p+' у «Розподілі» — в «'+r.twin.nm+'»'}; var S=ST.INV, ix=S.ix, sup=S.sup.trim(), k=invKey(r.name,r.size), same=(ix.by[k]||[]), mine=same.filter(function(x){ return supSame(x.sup, sup); })[0];
   if(sup&&mine){ var qq=+String(r.q).replace(/\D/g,'')||0; var ko=S.kind==='order', w0=ko?mine.ord:mine.conf; if(!r.on&&(r.dup==='так само'||r.dup==='інша кількість')) return {st:'plus', t:r.dup==='так само'?'вже записано: у рядку стоїть стільки ж, '+int(w0)+' шт':'вже записано, але кількість інша: у рядку '+int(w0)+', у файлі '+int(qq)}; return {st:'plus', t:'є в «Розподілі» від цього постачальника — додасться +'+int(qq)+' шт до його рядка'+(S.kind?' ('+(ko?'замовили':'підтвердили')+' '+int(w0)+' → '+int(w0+qq)+')':'')+(r.dup?(r.dup==='так само'?' · стільки вже й стоїть у рядку':r.dup==='інша кількість'?' · файл уже записаний, у рядку інша кількість':' · вже записане: '+r.dup):S.kind?rdInvNote(ko, mine, qq):'')+(r.two?' · УВАГА: у документі двічі ця назва з різною ціною — перевірте':'')}; }
   if(sup&&r.near) return {st:'similar', t:'схоже на «'+r.near.nm+'»'+(r.near.sz?' '+r.near.sz:'')+' '};
   var sim=sup&&!r.src?invSimilar(r.name, r.size, ix.bs[supKeyA(sup)]):null; if(sim) return {st:'similar', t:'схоже на «'+sim.nm+'» '};
@@ -4610,10 +4618,16 @@ function invBody(){ var S=ST.INV; if(!S.rows.length) return '<p class="sub">Не
 function invPicked(){ return ST.INV.rows.filter(function(r){ return r.on&&invStatus(r).st!=='have'; }); }
 function invSum(){ var S=ST.INV, e=$('invsum'); if(!e) return; var c={have:0,new:0,warn:0}; S.rows.forEach(function(r){ var st=invStatus(r).st; if(st==='have'||st==='plus') c.have++; else if(st==='other'||st==='size'||st==='similar') c.warn++; else c.new++; });
   inv2Head(); var P=invPicked(); e.textContent='Рядків: '+S.rows.length+' · додасться до наявних: '+c.have+' · нових: '+(c.new+c.warn)+(c.warn?' (перевірте '+c.warn+')':'')+' · до запису: '+P.length+' сорт., '+int(P.reduce(function(t,r){ return t+(+String(r.q).replace(/\D/g,'')||0); },0))+' шт'; }
+/* ціна за 1 шт у файлі іноземного постачальника → у «Ціна за 1000» пишемо ×1000 (у «Розподілі» іноземці — € за 1000, українські — грн за 1 шт) */
+function inv9Per(){ var S=ST.INV; if(!S||!S.rows||supUA(String(S.sup||'').trim())) return; S.rows.forEach(function(r){ var p=+String(r.p==null?'':r.p).replace(',','.'); if(r.per===1&&p>0&&!r.p1){ r.p1=p; r.p=Math.round(p*1000*100)/100; r.per=1000; } }); }
+/* той самий сорт цього постачальника вже є з іншим записом розміру і тією самою кількістю — найпевніше, файл уже записано (напр. через Claude) */
+function inv9Twin(){ var S=ST.INV; if(!S||!S.rows||!S.ix) return; var sup=String(S.sup||'').trim(), ko=S.kind==='order'; if(!sup) return;
+  S.rows.forEach(function(r){ r.tw=null; if(inv6Mine(r)) return; var L=(S.ix.nm[invNorm(r.name)]||[]).filter(function(x){ return supSame(x.sup, sup); }), q=+String(r.q).replace(/\D/g,'')||0;
+    var m=L.filter(function(x){ var y=(S.ix.by[invKey(r.name, x.sz)]||[]).filter(function(z){ return supSame(z.sup, sup); })[0]; return y&&q>0&&(ko?y.ord:y.conf)===q; })[0]; if(m){ r.tw={sz:m.sz||'', q:q}; r.on=false; } }); }
 function invParseNow(){ var S=ST.INV, t=$('invtext'); if(t) S.text=t.value; inv8Kind(); if(!invKindOk()) return; if(!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; } inv3Sup(); var res=invParse(S.text,{cols:S.cols, gen:inv4Gen()}); S.labels=res.labels||null; S.fcols=res.cols||null; S.form=!!res.form; S.unsure=res.unsure||0; S.l4=null; S.supAuto=0;
   if(res.list&&!res.rows.length){ toast('Це прайс, а не замовлення: колонки «Кількість» (скільки замовили) немає, є лише кількість в упаковці чи ящику. У «Розподіл» прайс не записуємо.', true); return; }
   S.noq=res.noq;
-  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true, src:r.how==='form'||r.how==='koop'?{name:r.name,size:r.size}:null}; }); S.bad=res.bad; inv4Sup(); S.step='review'; S.isNew=false; S.dups=null; inv2Fix(); inv3Fill();
+  S.rows=res.rows.map(function(r){ return {name:r.name, size:r.size, q:r.q, p:r.p, per:r.per, how:r.how, raw:r.raw, cat:'', on:true, src:r.how==='form'||r.how==='koop'?{name:r.name,size:r.size}:null}; }); S.bad=res.bad; inv4Sup(); S.step='review'; S.isNew=false; S.dups=null; inv2Fix(); inv3Fill(); inv9Per(); inv9Twin();
   var ord={new:0, size:1, other:1, similar:2, bad:3, have:4}; S.rows=S.rows.map(function(r,i){ return {r:r, i:i, o:ord[invStatus(r).st]}; }).sort(function(a,b){ return a.o-b.o||a.i-b.i; }).map(function(x){ return x.r; }); invDefaults(); invRender(); invSum(); inv2Dup(); }
 function prxAi(){ if(!invKindOk()) return; var S=ST.INV, t=$('invtext'); if(t) S.text=t.value;
   if(!S.pdf&&!String(S.text||'').trim()){ toast('Додайте файл або вставте текст рахунку.', true); return; }
@@ -4634,7 +4648,7 @@ function prxFile(f){ var S=ST.INV; if(!f||!S) return; var nm=String(f.name||'ф�
   if(/\.(xls)$/.test(low)){ toast('Старий формат .xls — збережіть як .xlsx або вставте текст.', true); return; }
   if(!/\.(csv|txt|tsv)$/.test(low)){ toast(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/.test(low)?'Фото прочитати не можу — потрібен PDF, Excel (.xlsx) або CSV.':'Такий файл не підходить — потрібен PDF, Excel (.xlsx) або CSV.', true); return; }
   f.text().then(function(t){ S.pdf=''; S.text=String(t).slice(0,250000); done(); }, function(){ toast('Не вдалося прочитати файл.', true); }); }
-function invDefaults(){ ST.INV.rows.forEach(function(r){ if(!r.touched) r.on=inv2On(r); }); }
+function invDefaults(){ ST.INV.rows.forEach(function(r){ if(!r.touched) r.on=r.tw?false:inv2On(r); }); }
 function invSend(){ if(!invKindOk()) return; var S=ST.INV, sup=S.sup.trim(); if(sup.length<2){ toast('Вкажіть постачальника.', true); var e=$('invsup'); if(e) e.focus(); return; }
   var P=invPicked(); if(!P.length){ toast(inv2None(), true); return; } if(inv2Guard(P)) return;
   for(var i=0;i<P.length;i++){ var r=P[i], q=String(r.q).replace(/[\s\u00a0]/g,''), pr=String(r.p==null?'':r.p).replace(/[\s\u00a0]/g,'').replace(',','.');
@@ -8238,7 +8252,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='174', VERN='', VERT=0;
+var APPV='175', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
