@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Gnd2wGyHyn1deHsbZBA7/vMy7Ix91Dhh+KBypF54x3c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-fROJblQyhVX66qoqVHz/RBHmJTXFKfrbbUKpRa0u7VA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1165,7 +1165,7 @@ body.sm #nav{overflow:visible}
 .smmore summary{padding:9px 14px;border-radius:12px;font-weight:700;color:#CFE3D5;white-space:nowrap}
 .smmore summary:hover{background:rgba(255,255,255,.08);color:#fff}.smmore summary.on{background:#fff;color:var(--forest)}
 @media (max-width:760px){.smsw button{padding:7px 8px;font-size:13px}.smr .btn{flex:1 1 100%}}
-body.sm #mode,.smsw[hidden]{display:none}
+.smsw[hidden]{display:none}
 body.smtoday #dtiles{display:none}
 .niqk{display:block;margin-top:4px;font-size:12.5px}
 </style>
@@ -6962,6 +6962,9 @@ function nzEdSizeSave(){ var v=ST.GV&&ST.GV.by[ST.nzSel]; if(!v) return; var g=f
    Відео — з тестового кабінету: постачальники й ціни в них вигадані. Нічого в Grow не пише; стан — у localStorage цього браузера. */
 var WN_VER='2026-12-21', WN_SHOW='2026-12-22';   /* WN_VER — відмітки «перевірено» (нові кроки додаються до них); WN_SHOW — коли тур відкривається сам ще раз */
 var WN_ALL=[
+ {id:'sm3', d:'2026-12-30', r:'today', t:'#mode', m:'#mode', v:'wn-sm3', h:'Простий вигляд: «Гурт», «Товар і закупівля», «Для складу» — і свої справи в кожному',
+  w:'У простому вигляді тепер ті самі три головні кнопки, що й у повному. Кожна відкриває «Сьогодні» свого розділу: у «Гурті» — клієнти й оплати, у «Товар і закупівля» — сорти й те, що треба замовити, у «Для складу» — чого мало, що замовити і що запізнюється. Вкладки розділу стоять поруч із «Сьогодні».',
+  q:['Натисніть «Гурт», «Товар і закупівля» або «Для складу» вгорі.','«Відкрити» біля справи веде одразу в потрібний список.','«← Сьогодні» повертає до справ цього ж розділу.']},
  {id:'buy', d:'2026-12-30', r:'tzo', t:'.posrc', alt:'.poh1', m:'#nav a[href="#tzo"]', v:'wn-buy', h:'«Треба замовити» — один список, замовляємо лише в «Товар і закупівля»',
   w:'У «Гурті» сторінки «Під замовлення» більше немає: замовляють постачальникам тільки в «Товар і закупівля», у вкладці «Треба замовити». Там разом усе, що треба замовити: що гурт продав більше, ніж OPT, і взяти нізвідки (ні на Florium, ні на DUTCH); що клієнти замовили під замовлення; і що варто дозамовити за прогнозом — коли гурт уже продав 80 % від OPT. Кнопки ті самі, що й були: у «Розподіл» нічого не пишеться, доки не натиснете «Так, записати» у вікні перевірки.',
   q:['«Товар і закупівля» → «Треба замовити».','Угорі чотири кнопки: «Усе», «Продали більше — взяти нізвідки», «Під замовлення клієнтів», «За прогнозом».','«Замовити N шт» відкриває дозамовлення цьому постачальнику з уже вписаною кількістю.','Старе посилання «Гурт → Під замовлення» відкриває цей самий список.']},
@@ -7170,25 +7173,45 @@ document.addEventListener('change', function(ev){ var t=ev.target, a=t&&t.getAtt
 function smKey(){ return 'fgsimple:'+(ST.phone||ST.name||''); }
 function smOn(){ if(!ST.token) return false; var k=smKey(); if(ST.smK!==k){ ST.smK=k; try{ ST.sm=localStorage.getItem(k)==='1'; }catch(e){ ST.sm=false; } } return !!ST.sm; }
 function smSet(v){ ST.smK=smKey(); ST.sm=!!v; try{ localStorage.setItem(ST.smK, v?'1':'0'); }catch(e){} if(v) go('today'); else if(ST.route==='today') go('clients'); else render(); }
-var SM_TABS=[['today','Сьогодні'],['clients','Клієнти'],['pay','Оплати'],['ships','Відправки'],['tzs','Товар']];
-var SM_MORE=[['calls','Зареєстровані'],['grow','Залишки гурту'],['stock','Склад'],['an','Аналітика'],['deleted','Видалені і чорний список'],['nis','Насіння та інвентар'],['bkm','Для складу']];
+var SM_TABS=[['today','Сьогодні'],['clients','Клієнти'],['pay','Оплати'],['ships','Відправки']];
+/* 30.12.2026, 13:43 (власник): і в простому вигляді три головні кнопки — «Гурт», «Товар і закупівля», «Для складу»; у «Сьогодні» кожного розділу свої справи */
+var SM_NAME={g:'Гурт', t:'Товар і закупівля', b:'Для складу'};
+function smMode(){ if(tzOn()||niOn()) ST.smM='t'; else if(bkOn()) ST.smM='b'; else if(ST.route!=='today') ST.smM='g'; return ST.smM||'g'; }
+var SM_MORE=[['calls','Зареєстровані'],['grow','Залишки гурту'],['stock','Склад'],['an','Аналітика'],['deleted','Видалені і чорний список']];
 /* справи на сьогодні — з того, що кабінет уже вміє рахувати; нічого не пише */
-function smJobs(){ var D=dockData(), A=D?clientAgg(D):null, J=[], n, c=function(f){ return A.filter(function(x){ return cfilt(x,f); }); };
+function smJobs(){ var m=smMode(); if(m==='t') return smJobsT(); if(m==='b') return smJobsB();
+  var D=dockData(), A=D?clientAgg(D):null, J=[], n, c=function(f){ return A.filter(function(x){ return cfilt(x,f); }); };
   if(A){ var L=c('new'); if(L.length) J.push({n:L.length, h:'Нові замовлення', s:'Подзвонити клієнту й прийняти: '+plural(L.reduce(function(a,x){ return a+x.fresh; },0),'замовлення','замовлення','замовлень')+'.', cf:'new', hot:1});
     L=c('pay'); if(L.length) J.push({n:L.length, h:'Надіслати рахунок', s:'Замовлення прийнято, клієнт чекає реквізити.', cf:'pay', hot:1});
     L=c('reqs'); if(L.length) J.push({n:L.length, h:'Перевірити оплату', s:'Реквізити надіслано — подивитись, чи прийшли гроші.', cf:'reqs'});
     L=c('ready'); if(L.length) J.push({n:L.length, h:'Товар приїхав — взяти в роботу', s:'Передати замовлення складу на збір.', cf:'ready', hot:1});
     L=c('packed'); if(L.length) J.push({n:L.length, h:'Готово до відправки', s:'Зібрано — оформити відправку.', cf:'packed'}); }
-  if(ST.GV){ try{ n=nzAll().filter(function(v){ return NZV[1][2](v, nzStat(v)); }).length; if(n) J.push({n:n, h:'Сорти, де є що зробити', s:'Взяти з Florium чи DUTCH, дозамовити або переробити розподіл.', sm:'sorts', hot:1}); }catch(e){ console.error('smJobs sorts', e); } }
-  if(ST.D.po){ try{ n=poTodo().n; if(n) J.push({n:n, h:'Під замовлення — вирішити', s:'Клієнти замовили те, чого немає в «Розподілі».', sm:'po'}); }catch(e){ console.error('smJobs po', e); } }
-  return {J:J, wait:!A, grid:!!ST.GV}; }
+  return {J:J, wait:!A, grid:true}; }
+function smJobsT(){ var J=[], n, B=null;
+  if(ST.GV){ try{ n=nzAll().filter(function(v){ return NZV[1][2](v, nzStat(v)); }).length; if(n) J.push({n:n, h:'Сорти, де є що зробити', s:'Взяти з Florium чи DUTCH, дозамовити або переробити розподіл.', sm:'sorts', hot:1}); }catch(e){ console.error('smJobs sorts', e); }
+    try{ B=poBuyList(); }catch(e){ console.error('smJobs buy', e); } }
+  if(B&&B.a.length) J.push({n:B.a.length, h:'Гурт продав більше, ніж OPT, — взяти нізвідки', s:'Ні на Florium, ні на DUTCH немає: замовити, відмовити клієнту чи дати підміну.', sm:'over', hot:1});
+  if(ST.D.po){ try{ n=poTodo().n; if(n) J.push({n:n, h:'Під замовлення клієнтів — вирішити', s:'Клієнти замовили те, чого немає в «Розподілі».', sm:'po', hot:1}); n=poNotIn().length; if(n) J.push({n:n, h:'Позначено «Замовлено», але в «Розподіл» не записано', s:'Запишіть у «Розподіл», щоб кількість стала в «Замовили».', sm:'po'}); }catch(e){ console.error('smJobs po', e); } }
+  if(B&&B.c.length) J.push({n:B.c.length, h:'За прогнозом — можна дозамовити', s:'Гурт уже продав 80 % і більше від OPT.', sm:'fc'});
+  return {J:J, wait:!ST.GV&&!ST.D.po, grid:!!ST.GV}; }
+function smJobsB(){ var M=ST.MAT, J=[], n; if(!M||!M.items) return {J:J, wait:true, grid:true};
+  try{ var A=M.items.filter(function(x){ return !x.off; }), O=bkOrds();
+    n=O.filter(bkLate).length; if(n) J.push({n:n, h:'Замовлення запізнюються', s:'Мали приїхати раніше — уточнити в постачальника або записати, що приїхало.', sm:'bklate', hot:1});
+    n=A.filter(bkLow).length; if(n) J.push({n:n, h:'Мало на складі', s:'Менше від мінімуму, закінчилось або не вистачить на замовлення.', sm:'bklow', hot:1});
+    n=A.filter(function(x){ return bkNeed(x)>0; }).length; if(n) J.push({n:n, h:'Треба замовити', s:'Позиції, де вписано, скільки замовити.', sm:'bkneed'});
+    n=O.filter(function(o){ return o.go>0&&!bkLate(o); }).length; if(n) J.push({n:n, h:'Їде до нас', s:'Замовлено й ще не приїхало — коли приїде, запишіть.', sm:'bkgo'});
+  }catch(e){ console.error('smJobs bk', e); }
+  return {J:J, wait:false, grid:true}; }
 function viewToday(){ var T=smJobs(), d=new Date(), wd=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'][d.getDay()];
-  var h='<div class="smt"><h1 class="h1">Сьогодні</h1><p class="sub smd">'+wd.charAt(0).toUpperCase()+wd.slice(1)+', '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+(T.wait?' · рахую справи…':' · '+(T.J.length?plural(T.J.length,'справа','справи','справ')+'. Зверху найтерміновіше.':'справ немає.'))+'</p>';
+  var h='<div class="smt"><h1 class="h1">Сьогодні · '+esc(SM_NAME[smMode()])+'</h1><p class="sub smd">'+wd.charAt(0).toUpperCase()+wd.slice(1)+', '+('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+(T.wait?' · рахую справи…':' · '+(T.J.length?plural(T.J.length,'справа','справи','справ')+'. Зверху найтерміновіше.':'справ немає.'))+'</p>';
   if(T.wait) return h+'<div class="empty">Завантаження…</div></div>';
   h+=T.J.length?'<div class="smj">'+T.J.map(function(j){ return '<div class="smr'+(j.hot?' hot':'')+'"><b class="smn">'+int(j.n)+'</b><div class="smx"><b>'+esc(j.h)+'</b><span>'+esc(j.s)+'</span></div><button type="button" class="btn" '+(j.cf?'data-smcf="'+j.cf+'"':'data-sm="'+j.sm+'"')+'>Відкрити</button></div>'; }).join('')+'</div>':'<div class="empty">Усе зроблено. Нові справи з’являться тут самі.</div>';
-  return h+(T.grid?'':'<p class="sub smd">Сорти ще рахуються — з’являться за кілька секунд.</p>')+'<p class="sub smd">Це простий вигляд. Усі вкладки й фільтри, як раніше, — кнопка «Повний» угорі.</p></div>'; }
+  return h+(T.grid?'':'<p class="sub smd">Сорти ще рахуються — з’являться за кілька секунд.</p>')+'<p class="sub smd">Тут справи розділу «'+esc(SM_NAME[smMode()])+'». Справи інших розділів — кнопки «Гурт», «Товар і закупівля», «Для складу» вгорі. Усі вкладки й фільтри, як раніше, — кнопка «Повний».</p></div>'; }
 /* фонове завантаження для «Сьогодні»: ті самі запити, що й у звичайних вкладках */
-function smLoad(){ dockLoad(true); try{ poBg(); }catch(e){}
+function smLoad(){ var m=smMode(), re=function(){ if(ST.route==='today') render(); };
+  if(m==='b'){ if(!ST.MAT||Date.now()-(ST.smB||0)>120000){ ST.smB=Date.now(); try{ bkLoad().then(re, function(e){ console.error('today mat', e); }); }catch(e){ console.error('today mat', e); } } return; }
+  if(m==='g'){ dockLoad(true); return; }
+  try{ poBg(); }catch(e){}
   if(!ST.smG||Date.now()-ST.smG>120000){ ST.smG=Date.now(); try{ gwLoad('tzs').then(function(){ if(ST.route==='today') render(); }, function(e){ console.error('today grid', e); }); }catch(e){ console.error('today grid', e); } } }
 (function(){
   var route0=route, render0=render, nav0=navPaint;
@@ -7201,8 +7224,10 @@ function smLoad(){ dockLoad(true); try{ poBg(); }catch(e){}
     if(!sw){ sw=document.createElement('div'); sw.className='mode smsw'; sw.id='smsw'; sw.setAttribute('role','group'); sw.setAttribute('aria-label','Вигляд кабінету'); var me=document.querySelector('.top .me'); if(me) me.insertBefore(sw, me.firstChild); }   /* у блоці з іменем і «Оновити» — шапка не стає вищою */
     sw.hidden=!on; if(!on) return; var s=smOn();
     sw.innerHTML='<button type="button" data-smv="1" class="'+(s?'on':'')+'" aria-pressed="'+s+'" title="Лише головне: справи на сьогодні і п’ять розділів">Простий</button><button type="button" data-smv="0" class="'+(s?'':'on')+'" aria-pressed="'+!s+'" title="Усі вкладки й фільтри, як раніше">Повний</button>';
-    $('mode').hidden=s; document.body.classList.toggle('sm', s); if(!s) return;
+    $('mode').hidden=false; document.body.classList.toggle('sm', s); if(!s) return;
+    var md=smMode(); Array.prototype.forEach.call($('mode').querySelectorAll('[data-mode]'), function(b){ b.classList.toggle('on', b.getAttribute('data-mode')===md); });
     if(tzOn()||niOn()||bkOn()){ $('nav').insertAdjacentHTML('afterbegin','<a href="#today" class="smback">← Сьогодні</a>'); return; }
+    if(md!=='g'){ $('nav').innerHTML='<a href="#today" class="on">Сьогодні</a>'+(md==='t'?TABS_T:TABS_B).map(function(t){ return '<a href="#'+t[0]+'">'+esc(t[1])+'</a>'; }).join(''); return; }
     var r=ST.route, cur=qOn()?'':r==='order'||r==='client'||r==='oedit'||r==='import'?'clients':r, more=SM_MORE.some(function(t){ return t[0]===cur; });
     $('nav').innerHTML=SM_TABS.map(function(t){ var bn=t[0]==='clients'?needN():0; return '<a href="#'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+esc(t[1])+(bn?'<i>'+bn+'</i>':'')+'</a>'; }).join('')+
       '<details class="smmore"><summary class="'+(more?'on':'')+'">Ще</summary><div class="smmenu">'+SM_MORE.map(function(t){ return '<a href="#'+t[0]+'" class="'+(cur===t[0]?'on':'')+'">'+esc(t[1])+'</a>'; }).join('')+'</div></details>'; };
@@ -7210,7 +7235,10 @@ function smLoad(){ dockLoad(true); try{ poBg(); }catch(e){}
     if(!t){ var d=document.querySelector('.smmore[open]'); if(d&&!(ev.target.closest&&ev.target.closest('.smmore summary'))) d.open=false; return; }
     if((a=t.getAttribute('data-smv'))!=null){ smSet(a==='1'); return; }
     if((a=t.getAttribute('data-smcf'))){ ST.cf=a; ST.cmode='cl'; qallSet(''); go('clients'); return; }
-    a=t.getAttribute('data-sm'); if(a==='sorts'){ ST.nzv='todo'; ST.nzq=''; ST.nzcat=''; ST.nzsup=''; ST.nzlim=0; go('tzs'); } else if(a==='po') go('tzo'); });
+    a=t.getAttribute('data-sm'); if(a==='over'||a==='fc'){ ST.posrc=a; go('tzo'); } else if(a==='bklow'||a==='bkneed'){ ST.bkv=a.slice(2); ST.bkq=''; go('bkm'); } else if(a==='bklate'||a==='bkgo'){ ST.bkov=a.slice(2); go('bko'); } else if(a==='sorts'){ ST.nzv='todo'; ST.nzq=''; ST.nzcat=''; ST.nzsup=''; ST.nzlim=0; go('tzs'); } else if(a==='po'){ ST.posrc='po'; go('tzo'); } });
+  /* три головні кнопки в простому вигляді відкривають «Сьогодні» свого розділу */
+  document.addEventListener('click', function(ev){ var t=ev.target&&ev.target.closest?ev.target.closest('#mode [data-mode]'):null; if(!t||!smOn()) return; ev.stopPropagation(); ev.preventDefault(); ST.smM=t.getAttribute('data-mode'); if(ST.qall) qallSet('');
+    if(ST.route==='today'){ smLoad(); render(); } else { ST.route='today'; go('today'); } }, true);
 })();
 
 /* ===== Дозамовлення → «Розподіл» і «Чекає розподілу» (рішення власника 22.12.2026, 11:40) =====
@@ -8307,7 +8335,7 @@ new MutationObserver(function(L){ if(SK.skip){ SK.skip=false; SK.m.forEach(funct
 
 /* ===== НОВА ВЕРСІЯ КАБІНЕТУ (23.12.2026): вкладка, відкрита з учора, рахує за старими правилами. Раз на 3 хв і коли повертаються до вкладки
    порівнюємо свою версію з ver.txt на сайті; є новіша — смужка вгорі з кнопкою «Оновити». Сама сторінка не перезавантажується, щоб не загубити вписане. ===== */
-var APPV='176', VERN='', VERT=0;
+var APPV='177', VERN='', VERT=0;
 function verCheck(){ if(VERN||Date.now()-VERT<60000) return; VERT=Date.now(); fetch('ver.txt?'+VERT,{cache:'no-store'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){ t=String(t).trim(); if(/^\d{1,5}$/.test(t)&&+t>+APPV){ VERN=t; verBar(); } }).catch(function(){}); }
 function verBar(){ if(!VERN||$('verbar')) return; var b=document.createElement('div'); b.id='verbar'; b.setAttribute('role','status');
   b.innerHTML='<span><b>Вийшла нова версія кабінету.</b> Ця вкладка рахує за старими правилами — оновіть сторінку.</span><button type="button" class="btn sm" id="verbtn">Оновити</button>'; document.body.appendChild(b); }
